@@ -12,8 +12,8 @@ test('task engine executes only registered handlers and persists lifecycle', asy
   const db=new DatabaseConnection(path.join(root,'db.sqlite'));
   try {
     const migrations=await db.migrate();
-    assert.equal(migrations.length,4);
-    assert.equal((await db.migrate()).length,4);
+    assert.equal(migrations.length,5);
+    assert.equal((await db.migrate()).length,5);
     const tasks=new TaskRepository(db.db);
     const runs=new AgentRunRepository(db.db);
     const engine=new TaskExecutionEngine({tasks,agentRuns:runs});

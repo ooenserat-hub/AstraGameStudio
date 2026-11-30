@@ -43,6 +43,24 @@ function applyOperation(scene, operation) {
   }
 
   switch (operation.type) {
+    case 'CREATE_OBJECT': {
+      const object = operation.object;
+      if (!object || typeof object !== 'object' || !['rect','circle','triangle'].includes(object.type) ||
+          typeof object.id !== 'string' || !object.id.trim() || object.id.length > 64 ||
+          scene.objects.some(item => item.id === object.id) ||
+          ![object.x, object.y, object.width, object.height].every(Number.isFinite) ||
+          object.width <= 0 || object.height <= 0 || object.x < 0 || object.y < 0 ||
+          object.x + object.width > scene.width || object.y + object.height > scene.height ||
+          typeof object.color !== 'string' || !/^#[0-9a-fA-F]{6}$/.test(object.color)) {
+        throw new SceneTransactionError('Invalid new scene object');
+      }
+      const groupId = object.groupId ?? null;
+      assertGroupUnlocked(scene, groupId, 'create object in group');
+      const order = object.order ?? scene.objects.length;
+      if (!Number.isInteger(order) || order < 0 || order > 10000) throw new SceneTransactionError('Invalid object order');
+      scene.objects.push({ ...clone(object), groupId, order });
+      return;
+    }
     case 'MOVE_GROUP': {
       const groupId = requireId(operation.groupId, 'group id');
       const parentId = operation.parentId === null ? null : requireId(operation.parentId, 'parent id');
@@ -52,6 +70,40 @@ function applyOperation(scene, operation) {
       const order = operation.order ?? 0;
       if (!Number.isInteger(order) || order < 0 || order > 10000) throw new SceneTransactionError('Invalid group order');
       if (!moveGroup(scene, groupId, parentId, order)) throw new SceneTransactionError('Group or target parent not found', 'SCENE_REFERENCE_NOT_FOUND');
+      return;
+    }
+    case 'SET_OBJECT_PROPERTIES': {
+      const object = findById(scene.objects, requireId(operation.objectId, 'object id'), 'object');
+      assertGroupUnlocked(scene, object.groupId, 'edit object');
+      const patch = operation.patch;
+      if (!patch || typeof patch !== 'object' || Array.isArray(patch)) throw new SceneTransactionError('Invalid object property patch');
+      const allowed = new Set(['x','y','width','height','color']);
+      for (const key of Object.keys(patch)) if (!allowed.has(key)) throw new SceneTransactionError('Unsupported object property: ' + key);
+      const next = { ...object, ...patch };
+      if (![next.x,next.y,next.width,next.height].every(Number.isFinite) || next.x < 0 || next.y < 0 || next.width <= 0 || next.height <= 0 ||
+          next.x + next.width > scene.width || next.y + next.height > scene.height ||
+          typeof next.color !== 'string' || !/^#[0-9a-fA-F]{6}$/.test(next.color)) throw new SceneTransactionError('Object properties are outside valid scene bounds');
+      Object.assign(object, patch);
+      return;
+    }
+    case 'SET_OBJECT_PROPERTIES_BATCH': {
+      if (!Array.isArray(operation.items) || operation.items.length < 1 || operation.items.length > 500) throw new SceneTransactionError('Invalid object property batch');
+      const ids = operation.items.map(item => requireId(item?.objectId, 'object id'));
+      if (new Set(ids).size !== ids.length) throw new SceneTransactionError('Duplicate object in property batch');
+      const updates = operation.items.map(entry => {
+        const object = findById(scene.objects, entry.objectId, 'object');
+        assertGroupUnlocked(scene, object.groupId, 'edit object');
+        const patch = entry.patch;
+        if (!patch || typeof patch !== 'object' || Array.isArray(patch)) throw new SceneTransactionError('Invalid object property patch');
+        const allowed = new Set(['x','y','width','height','color']);
+        for (const key of Object.keys(patch)) if (!allowed.has(key)) throw new SceneTransactionError('Unsupported object property: ' + key);
+        const next = { ...object, ...patch };
+        if (![next.x,next.y,next.width,next.height].every(Number.isFinite) || next.x < 0 || next.y < 0 || next.width <= 0 || next.height <= 0 ||
+            next.x + next.width > scene.width || next.y + next.height > scene.height ||
+            typeof next.color !== 'string' || !/^#[0-9a-fA-F]{6}$/.test(next.color)) throw new SceneTransactionError('Object properties are outside valid scene bounds');
+        return { object, patch };
+      });
+      for (const update of updates) Object.assign(update.object, update.patch);
       return;
     }
     case 'MOVE_OBJECT': {
@@ -79,6 +131,26 @@ function applyOperation(scene, operation) {
         assertGroupUnlocked(scene, object.groupId, 'move object from group');
         object.groupId = groupId;
       }
+      return;
+    }
+    case 'CREATE_GROUP': {
+      const group = operation.group;
+      if (!group || typeof group !== 'object' || typeof group.id !== 'string' || !group.id.trim() || group.id.length > 80 ||
+          scene.groups.some(item => item.id === group.id) || typeof group.name !== 'string' || !group.name.trim() || group.name.length > 60) {
+        throw new SceneTransactionError('Invalid new scene group');
+      }
+      const parentId = group.parentId ?? null;
+      assertGroupUnlocked(scene, parentId, 'create child group');
+      if (parentId !== null) findById(scene.groups, parentId, 'parent group');
+      if (!Array.isArray(operation.objectIds) || operation.objectIds.length < 1 || operation.objectIds.length > 500) throw new SceneTransactionError('A group must contain at least one object');
+      const ids = [...new Set(operation.objectIds.map(id => requireId(id, 'object id')))];
+      if (ids.length !== operation.objectIds.length) throw new SceneTransactionError('Duplicate object in group selection');
+      const members = ids.map(id => findById(scene.objects, id, 'object'));
+      for (const object of members) { assertGroupUnlocked(scene, object.groupId, 'move object into new group'); }
+      const order = group.order ?? scene.groups.filter(item => item.parentId === parentId).length;
+      if (!Number.isInteger(order) || order < 0 || order > 10000) throw new SceneTransactionError('Invalid group order');
+      scene.groups.push({ id: group.id, name: group.name.trim(), visible: group.visible ?? true, locked: group.locked ?? false, parentId, order });
+      for (const object of members) object.groupId = group.id;
       return;
     }
     case 'SET_GROUP_STATE': {
@@ -110,6 +182,15 @@ function applyOperation(scene, operation) {
       assertGroupUnlocked(scene, object.groupId, 'reorder object');
       if (!Number.isInteger(operation.order) || operation.order < 0 || operation.order > 10000) throw new SceneTransactionError('Invalid object layer order');
       object.order = operation.order;
+      return;
+    }
+    case 'REORDER_OBJECTS': {
+      if (!Array.isArray(operation.objectIds) || operation.objectIds.length !== scene.objects.length || operation.objectIds.length > 500) throw new SceneTransactionError('Object ordering must include every scene object exactly once');
+      const ids = [...new Set(operation.objectIds.map(id => requireId(id, 'object id')))];
+      if (ids.length !== scene.objects.length) throw new SceneTransactionError('Object ordering contains duplicate IDs');
+      const ordered = ids.map(id => findById(scene.objects, id, 'object'));
+      ordered.forEach((object, index) => { assertGroupUnlocked(scene, object.groupId, 'reorder object'); object.order = index; });
+      scene.objects = ordered;
       return;
     }
     case 'REORDER_GROUP': {
@@ -172,6 +253,8 @@ export class SceneTransactionEngine {
   }
 
   get revision() { return this.#revision; }
+  get canUndo() { return this.#undo.length > 0; }
+  get canRedo() { return this.#redo.length > 0; }
 
   getSnapshot() {
     return { revision: this.#revision, scene: clone(this.#scene) };

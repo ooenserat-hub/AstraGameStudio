@@ -24,6 +24,7 @@ async function navigate(name){
 }
 try{await api('/health');state.textContent='API connected · localhost';state.classList.add('ok');}
 catch{state.textContent='API offline';state.classList.add('error');}
-document.querySelectorAll('nav button').forEach(button=>button.addEventListener('click',()=>navigate(button.dataset.screen)));
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('/sw.js').catch(error => console.warn('Offline shell unavailable:', error?.name || 'registration failed'));
 await navigate('dashboard');
+document.querySelectorAll('nav button').forEach(button=>button.addEventListener('click',()=>navigate(button.dataset.screen)));
+window.__astraReady = true;

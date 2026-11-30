@@ -90,7 +90,7 @@ function requireString(value, field, max = 256) {
 }
 function validateSceneDocument(scene) {
   if (!scene || typeof scene !== 'object' || Array.isArray(scene) || ![1,2,3].includes(scene.version) || !Array.isArray(scene.objects) || scene.objects.length > 500) {
-    throw Object.assign(new Error('scene must be a version 1 or 2 document with at most 500 objects'), { status: 400 });
+    throw Object.assign(new Error('scene must be a version 1, 2 or 3 document with at most 500 objects'), { status: 400 });
   }
   const groups = scene.version >= 2 ? scene.groups : [];
   if (scene.version >= 2 && (!Array.isArray(groups) || groups.length > 100)) throw Object.assign(new Error('scene v2 requires at most 100 groups'), { status: 400 });
@@ -255,6 +255,12 @@ export async function createAstraApi({ databasePath = path.join(DEFAULT_DATA, 'a
         for (const file of inventory.files) extracted.push(await assetMetadataExtractor.extract(scanRoot, file));
         const sync = assets.upsertDiscovered(projectId, extracted);
         send(response, 200, { project: { id: project.id, name: project.name }, ...sync, scannedFiles: inventory.scannedFiles, truncated: inventory.truncated });
+      } else if (request.method === 'GET' && url.pathname.startsWith('/api/v1/scenes/') && url.pathname.endsWith('/transactions') && url.pathname.split('/').length === 6) {
+        const projectId = requireString(url.searchParams.get('projectId'), 'projectId', 64);
+        const sceneId = url.pathname.split('/')[4];
+        const history = scenes.history(projectId, sceneId, 100);
+        if (!history) throw Object.assign(new Error('Scene not found'), { status: 404 });
+        send(response, 200, { items: history });
       } else if (request.method === 'GET' && url.pathname === '/api/v1/scenes') {
         const projectId = requireString(url.searchParams.get('projectId'), 'projectId', 64);
         if (!projects.getById(projectId)) throw Object.assign(new Error('Project record not found'), { status: 404 });
@@ -271,7 +277,8 @@ export async function createAstraApi({ databasePath = path.join(DEFAULT_DATA, 'a
         const name = requireString(body.name, 'name', 80);
         if (!projects.getById(projectId)) throw Object.assign(new Error('Project record not found'), { status: 404 });
         const scene = validateSceneDocument(body.scene);
-        const saved = scenes.save({ projectId, name, scene });
+        const transactionId = body.transactionId == null ? randomUUID() : requireString(body.transactionId, 'transactionId', 100);
+        const saved = scenes.save({ projectId, name, scene, transactionId });
         send(response, 201, { scene: saved });
       } else if (request.method === 'PUT' && /^\/api\/v1\/scenes\/[^/]+$/.test(url.pathname)) {
         const body = await readJson(request);
@@ -280,7 +287,9 @@ export async function createAstraApi({ databasePath = path.join(DEFAULT_DATA, 'a
         const sceneId = url.pathname.split('/').pop();
         if (!projects.getById(projectId)) throw Object.assign(new Error('Project record not found'), { status: 404 });
         const scene = validateSceneDocument(body.scene);
-        const saved = scenes.save({ projectId, id: sceneId, name, scene });
+        const expectedRevision = body.expectedRevision;
+        const transactionId = requireString(body.transactionId, 'transactionId', 100);
+        const saved = scenes.save({ projectId, id: sceneId, name, scene, expectedRevision, transactionId });
         if (!saved) throw Object.assign(new Error('Scene not found'), { status: 404 });
         send(response, 200, { scene: saved });
       } else if (request.method === 'GET' && url.pathname === '/api/v1/games') {
@@ -400,7 +409,12 @@ export async function createAstraApi({ databasePath = path.join(DEFAULT_DATA, 'a
       }
     } catch (error) {
       status = error.status || (error instanceof TypeError ? 400 : 500);
-      if (!response.headersSent) send(response, status, { error: status >= 500 ? 'INTERNAL_ERROR' : 'REQUEST_ERROR', message: status >= 500 ? 'An internal error occurred. Check local diagnostics.' : error.message });
+      if (!response.headersSent) send(response, status, {
+        error: status >= 500 ? 'INTERNAL_ERROR' : (error.code || 'REQUEST_ERROR'),
+        message: status >= 500 ? 'An internal error occurred. Check local diagnostics.' : error.message,
+        ...(error.expectedRevision !== undefined ? { expectedRevision: error.expectedRevision } : {}),
+        ...(error.currentRevision !== undefined ? { currentRevision: error.currentRevision } : {}),
+      });
       else response.destroy(error);
     } finally {
       try {

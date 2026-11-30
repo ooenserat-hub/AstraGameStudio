@@ -169,6 +169,64 @@ test('handles 1000 sequential transactions with bounded journal and history', ()
   assert.equal(engine.getSnapshot().scene.objects[0].order, 899);
 });
 
+test('creates scene objects and applies validated property patches atomically', () => {
+  const engine = new SceneTransactionEngine(fixture());
+  const result = engine.execute(transaction('tx-create-object', [
+    { type: 'CREATE_OBJECT', object: { id: 'new-shape', type: 'triangle', x: 100, y: 100, width: 50, height: 40, color: '#abcdef' } },
+    { type: 'SET_OBJECT_PROPERTIES', objectId: 'new-shape', patch: { x: 120, y: 130, color: '#123456' } },
+  ]));
+  const created = result.scene.objects.find(item => item.id === 'new-shape');
+  assert.equal(created.x, 120);
+  assert.equal(created.y, 130);
+  assert.equal(created.color, '#123456');
+  const before = engine.getSnapshot();
+  assert.throws(() => engine.execute(transaction('tx-invalid-patch', [
+    { type: 'SET_OBJECT_PROPERTIES', objectId: 'new-shape', patch: { width: 5000 } },
+  ], 1)), /valid scene bounds/);
+  assert.deepEqual(engine.getSnapshot(), before);
+});
+
+test('applies multi-object transform patches atomically in a single transaction', () => {
+  const engine = new SceneTransactionEngine(fixture());
+  const result = engine.execute(transaction('tx-batch-transform', [{
+    type: 'SET_OBJECT_PROPERTIES_BATCH',
+    items: [
+      { objectId: 'a', patch: { x: 50, y: 60 } },
+      { objectId: 'b', patch: { x: 80, y: 90 } },
+    ],
+  }]));
+  assert.deepEqual(result.scene.objects.map(item => [item.x,item.y]), [[50,60],[80,90]]);
+  const before = engine.getSnapshot();
+  assert.throws(() => engine.execute(transaction('tx-batch-invalid', [{
+    type: 'SET_OBJECT_PROPERTIES_BATCH',
+    items: [ { objectId:'a', patch:{x:10} }, { objectId:'b', patch:{x:5000} } ],
+  }], 1)), /valid scene bounds/);
+  assert.deepEqual(engine.getSnapshot(), before);
+});
+
+test('creates a group around selected objects and enforces inherited locks', () => {
+  const engine = new SceneTransactionEngine(fixture());
+  const created = engine.execute(transaction('tx-create-group', [
+    { type: 'CREATE_GROUP', group: { id: 'new-group', name: 'Selection' }, objectIds: ['a', 'b'] },
+  ]));
+  assert.deepEqual(created.scene.objects.map(item => item.groupId), ['new-group', 'new-group']);
+  engine.execute(transaction('tx-lock-new-group', [
+    { type: 'SET_GROUP_STATE', groupId: 'new-group', patch: { locked: true } },
+  ], 1));
+  assert.throws(() => engine.execute(transaction('tx-edit-locked-member', [
+    { type: 'SET_OBJECT_PROPERTIES', objectId: 'a', patch: { x: 10 } },
+  ], 2)), error => error.code === 'SCENE_NODE_LOCKED');
+});
+
+test('reorders all objects in one validated transaction', () => {
+  const engine = new SceneTransactionEngine(fixture());
+  const result = engine.execute(transaction('tx-reorder-all', [
+    { type: 'REORDER_OBJECTS', objectIds: ['b', 'a'] },
+  ]));
+  assert.deepEqual(result.scene.objects.map(item => item.id), ['b', 'a']);
+  assert.deepEqual(result.scene.objects.map(item => item.order), [0, 1]);
+});
+
 test('keeps the event listener from breaking a committed transaction', () => {
   const engine = new SceneTransactionEngine(fixture());
   engine.subscribe(() => { throw new Error('observer failure'); });

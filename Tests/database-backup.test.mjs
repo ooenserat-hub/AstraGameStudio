@@ -22,10 +22,10 @@ test('creates a consistent SQLite backup with schema metadata and SHA-256 checks
     const manager = new DatabaseBackupManager({ databasePath: dbPath });
     const result = await manager.createBackup(connection);
     assert.equal(result.manifest.format, 'AstraGameStudio.SQLiteBackup');
-    assert.equal(result.manifest.schemaVersion, 4);
+    assert.equal(result.manifest.schemaVersion, 5);
     assert.ok(result.manifest.sha256.length === 64);
     const validated = await manager.validateBackup(result.backupPath);
-    assert.equal(validated.inspection.schemaVersion, 4);
+    assert.equal(validated.inspection.schemaVersion, 5);
   } finally { connection.close(); await rm(root, { recursive: true, force: true }); }
 });
 

@@ -58,7 +58,7 @@ test('API serves the UI and connects health, project, engine and diagnostics rou
     assert.equal(backupResponse.status, 201);
     const backupResult = await backupResponse.json();
     assert.equal(backupResult.backup.manifest.format, 'AstraGameStudio.SQLiteBackup');
-    assert.equal(backupResult.backup.manifest.schemaVersion, 4);
+    assert.equal(backupResult.backup.manifest.schemaVersion, 5);
 
     const records = await fetch(base + '/api/v1/diagnostics').then(r => r.json());
     assert.ok(records.items.length >= 1);

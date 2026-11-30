@@ -25,9 +25,10 @@ Build an independent, AI-assisted game creation platform above Unreal Engine 5. 
 ## Current technical baseline
 - Runtime and API are Node.js ES modules.
 - Tests use Node's built-in test runner: `node --test Tests/*.test.mjs`.
-- Scene document compatibility: v1 and v2 legacy inputs normalize in memory to v3 hierarchy.
+- Scene document compatibility: v1 and v2 legacy inputs normalize to v3 hierarchy; Scene Studio saves v3 by default.
 - Scene hierarchy code: `Games/SceneRuntime/scene-hierarchy.mjs`.
-- Transaction core: `Games/SceneRuntime/scene-transactions.mjs`.
+- Transaction core: `Games/SceneRuntime/scene-transactions.mjs`; Scene Studio uses it for edits, drag, ordering and in-memory Undo/Redo.
+- Scene persistence uses SQLite revision compare-and-swap and a save/idempotency journal; granular operation replay and durable Undo/Redo are still pending.
 - Browser API/static serving: `Platform/Api/server.mjs`.
 - Offline shell cache: `Editor/Web/sw.js`.
 

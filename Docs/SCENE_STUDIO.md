@@ -41,13 +41,17 @@ Open **Scene Studio** in the local app. Select a project, create a scene, add re
 
 ## Transaction engine v4 foundation
 - `Games/SceneRuntime/scene-transactions.mjs` provides atomic in-memory scene transactions over normalized v3 documents.
-- Supported operations: move groups, move one or many objects, update group state, reorder objects/groups, delete objects, ungroup containers while promoting their direct children, and delete only empty groups.
+- Supported operations: create objects/groups, patch object properties singly or in batches, move groups/objects, multi-object reparent, update group state, reorder objects/groups, delete objects, ungroup containers while promoting their direct children, and delete only empty groups.
 - Each transaction validates against an expected scene revision, applies to a private working copy, validates the final hierarchy, and publishes only after commit.
 - Transaction IDs are idempotent within the engine instance; reusing an ID with different operations is rejected.
 - Undo/Redo use bounded snapshots and keep revision numbers monotonic. A bounded journal records commits and history actions.
-- The module is served to the browser and included in the offline shell cache. It is not yet wired into the Scene Studio editing controls or persisted as a durable server-side transaction journal.
+- The module is served to the browser and included in the offline shell cache. Scene Studio now uses it for object creation, validated property edits, group creation/state/ungroup, object deletion, layer reorder, drag transforms and engine-backed Undo/Redo.
+- SQLite migration 005 adds a durable scene revision and append-only scene transaction journal. Scene updates use compare-and-swap revision checks and transaction IDs for idempotent retries. The editor sends the revision it loaded and reports conflicts instead of silently overwriting another editor's changes.
+- The durable journal currently records scene create/save snapshots and payload hashes; granular engine operations are committed in the browser engine but are not yet persisted individually or replayed server-side. Browser Undo/Redo history is in-memory and resets when the scene is reloaded.
 
 ## Current limits
 - 2D primitives only; no imported sprite rendering, resize handles, physics engine, animation timeline, tilemaps or 3D scene graph.
-- Legacy v1 documents remain readable; newly created scenes currently use v2; v3 is an API/engine foundation and is not yet the editor default.
+- Legacy v1/v2 documents remain readable. Scene Studio normalizes loaded scenes to v3 hierarchy and saves v3 documents by default.
 - Scene documents are platform data; the current runtime can playtest these documents, but there is no Unreal scene import/export pipeline yet.
+- The current group selector is flat: nested group tree navigation, group-to-group drag/drop reparenting and independent nested layer stacks are not implemented.
+- Revision conflicts require the editor to reload the latest scene before retrying; there is no automatic three-way merge.

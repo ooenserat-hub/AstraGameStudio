@@ -81,7 +81,7 @@ test('Scene Studio browser flow: create, drag, reorder, undo/redo, save and relo
     await cdp('Runtime.enable');
     await cdp('Emulation.setDeviceMetricsOverride', { width: 1440, height: 1200, deviceScaleFactor: 1, mobile: false });
     await cdp('Page.navigate', { url: base + '/' });
-    await delay(500);
+    await evaluate(`new Promise((resolve,reject)=>{const started=Date.now();const wait=()=>{if(window.__astraReady===true){resolve(true);return;}if(Date.now()-started>10000){reject(new Error('Astra app did not finish initial navigation'));return;}setTimeout(wait,50)};wait()})`);
     await evaluate(`document.querySelector('nav button[data-screen="sceneStudio"]').click(); true`);
     await evaluate(`new Promise((resolve,reject)=>{const started=Date.now();const wait=()=>{const s=document.querySelector('#scene-project');if(s){resolve(true);return;}if(Date.now()-started>8000){reject(new Error('Scene Studio did not mount: '+document.querySelector('#screen').innerText));return;}setTimeout(wait,50)};wait()})`);
     await evaluate(`(()=>{const s=document.querySelector('#scene-project');s.value=${JSON.stringify(project.id)};s.dispatchEvent(new Event('change',{bubbles:true}));return true})()`);
@@ -98,6 +98,7 @@ test('Scene Studio browser flow: create, drag, reorder, undo/redo, save and relo
     await delay(250);
     let savedList = await (await fetch(base + '/api/v1/scenes?projectId=' + encodeURIComponent(project.id))).json();
     assert.equal(savedList.items.length, 1, 'scene saved to isolated database');
+    assert.equal(savedList.items[0].revision, 1, 'new scene starts at revision one');
     let savedData = await (await fetch(base + '/api/v1/scenes/' + encodeURIComponent(savedList.items[0].id) + '?projectId=' + encodeURIComponent(project.id))).json();
     assert.deepEqual(savedData.scene.scene.objects.map(item => item.type), ['rect', 'circle', 'triangle'], 'Undo restored the previous layer order before save');
 
@@ -107,13 +108,16 @@ test('Scene Studio browser flow: create, drag, reorder, undo/redo, save and relo
     savedData = await (await fetch(base + '/api/v1/scenes/' + encodeURIComponent(savedList.items[0].id) + '?projectId=' + encodeURIComponent(project.id))).json();
     assert.equal(savedData.scene.scene.objects.length, 3);
     assert.deepEqual(savedData.scene.scene.objects.map(item => item.type), ['triangle', 'rect', 'circle'], 'Redo reapplied the layer order and persisted it');
+    assert.equal(savedData.scene.revision, 2, 'second editor save advances the durable revision');
+    const initialHistory = await (await fetch(base + '/api/v1/scenes/' + encodeURIComponent(savedList.items[0].id) + '/transactions?projectId=' + encodeURIComponent(project.id))).json();
+    assert.equal(initialHistory.items.length, 2, 'both scene saves are recorded in the durable transaction journal');
     assert.ok(savedData.scene.scene.objects[0].x > 198 && savedData.scene.scene.objects[0].y > 156, 'pointer drag changed and persisted the triangle position');
     await evaluate(`document.querySelector('#scene-list').value=${JSON.stringify(savedList.items[0].id)};document.querySelector('#scene-load').click();true`);
     await delay(200);
     await evaluate(`document.querySelector('#group-create').click();document.querySelector('#scene-save').click();true`);
     await delay(250);
     savedData = await (await fetch(base + '/api/v1/scenes/' + encodeURIComponent(savedList.items[0].id) + '?projectId=' + encodeURIComponent(project.id))).json();
-    assert.equal(savedData.scene.scene.version, 2, 'legacy scene was normalized to v2 on editor load');
+    assert.equal(savedData.scene.scene.version, 3, 'legacy scene was normalized to hierarchy v3 on editor load');
     assert.equal(savedData.scene.scene.groups.length, 1, 'group persisted');
     assert.equal(savedData.scene.scene.objects.filter(item => item.groupId === savedData.scene.scene.groups[0].id).length, 3, 'all scene objects assigned to group');
     const groupControlState = await evaluate(`document.querySelector('#group-select').value + '|' + document.querySelector('#group-visibility').textContent`);
