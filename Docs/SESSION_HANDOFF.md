@@ -8,8 +8,8 @@ Last verified: 2026-11-30
 - Secondary Termux clone: `/data/data/com.termux/files/home/AstraGameStudio` (stale; still at bootstrap commit and must not be used as the current source of truth).
 - Base `main`: `854f8394df70f4bc0912ed60ecc45c9fed8056ca`.
 - Active working branch: `work/scene-transaction-engine-v4`.
-- Latest implementation commit: update after this working batch is committed.
-- Work is local only; it has not been pushed or merged.
+- Latest implementation commit: `d53790e7d63cba120c7174e5ed7a75b48d539021` (`feat(scene): wire editor transactions and durable scene revisions`).
+- Working tree is clean. Work is local only; it has not been pushed or merged.
 
 ## Product goal and architecture
 AstraGameStudio is an independent AI-assisted game creation platform above Unreal Engine 5. It owns editor/workflow, project model, automation and AI integration. Unreal remains the external engine/runtime. Target development host is Windows; initial game outputs are Windows and Android. Do not replace Unreal or create a custom renderer as an MVP shortcut.
