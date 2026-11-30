@@ -1,0 +1,18 @@
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+const targets = await fetch('http://127.0.0.1:9222/json').then(r => r.json());
+const page = targets.find(t => t.type === 'page');
+if (!page) throw new Error('Chrome page target not found');
+const ws = new WebSocket(page.webSocketDebuggerUrl);
+await new Promise((resolve, reject) => { ws.onopen=resolve; ws.onerror=reject; });
+let nextId=0; const pending=new Map();
+ws.onmessage=e=>{ const m=JSON.parse(e.data); if(m.id && pending.has(m.id)){ const p=pending.get(m.id); pending.delete(m.id); m.error?p.reject(new Error(m.error.message)):p.resolve(m.result); } };
+const send=(method,params={})=>new Promise((resolve,reject)=>{const id=++nextId;pending.set(id,{resolve,reject});ws.send(JSON.stringify({id,method,params}));});
+await send('Page.enable'); await send('Runtime.enable');
+await send('Page.navigate',{url:'http://127.0.0.1:8790/game/'});
+await sleep(1800);
+const initial=await send('Runtime.evaluate',{expression:`({title:document.title,canvas:!!document.querySelector('#game'),width:document.querySelector('#game')?.clientWidth,height:document.querySelector('#game')?.clientHeight,errors:document.querySelector('#headline')?.textContent})`,returnByValue:true});
+const start=await send('Runtime.evaluate',{expression:`document.querySelector('#start').click(); document.dispatchEvent(new KeyboardEvent('keydown',{key:' ',bubbles:true})); ({overlayHidden:document.querySelector('#overlay').classList.contains('hidden'),startText:document.querySelector('#start').textContent})`,returnByValue:true});
+await sleep(7000);
+const result=await send('Runtime.evaluate',{expression:`({score:document.querySelector('#score').textContent,lives:document.querySelector('#lives').textContent,level:document.querySelector('#level').textContent,best:document.querySelector('#best').textContent,overlayHidden:document.querySelector('#overlay').classList.contains('hidden'),canvasWidth:document.querySelector('#game').width,canvasHeight:document.querySelector('#game').height})`,returnByValue:true});
+console.log(JSON.stringify({initial:initial.result?.value,start:start.result?.value,after7s:result.result?.value},null,2));
+ws.close();

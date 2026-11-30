@@ -1,0 +1,50 @@
+# Secrets and local configuration
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.keystore
+*.jks
+*.p12
+*.pfx
+
+# Dependencies and caches
+node_modules/
+.npm/
+.cache/
+.turbo/
+.vite/
+coverage/
+.playwright/
+.test-results/
+
+# Local databases and runtime state
+*.sqlite
+*.sqlite-*
+*.db
+*.db-*
+*.log
+*.pid
+.DS_Store
+Thumbs.db
+
+# Build outputs and generated binaries
+**/bin/
+**/obj/
+**/Intermediate/
+**/Saved/
+**/DerivedDataCache/
+**/.gradle/
+**/build/
+**/dist/
+*.apk
+*.aab
+*.idsig
+*.zip
+
+# Unreal generated content (keep .uproject, Config, Content, Source)
+Binaries/
+.vs/
+*.sln
+*.suo

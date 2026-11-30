@@ -1,0 +1,12 @@
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+const targets=await fetch('http://127.0.0.1:9222/json').then(r=>r.json()); const page=targets.find(t=>t.type==='page'); if(!page)throw Error('No page');
+const ws=new WebSocket(page.webSocketDebuggerUrl); await new Promise((a,b)=>{ws.onopen=a;ws.onerror=b});
+let seq=0;const pending=new Map();ws.onmessage=e=>{const m=JSON.parse(e.data);if(m.id&&pending.has(m.id)){const p=pending.get(m.id);pending.delete(m.id);m.error?p.reject(Error(m.error.message)):p.resolve(m.result)}};
+const send=(method,params={})=>new Promise((resolve,reject)=>{const id=++seq;pending.set(id,{resolve,reject});ws.send(JSON.stringify({id,method,params}))});
+await send('Page.enable');await send('Runtime.enable');await send('Network.enable');
+await send('Page.navigate',{url:'http://127.0.0.1:8790/game/'});await sleep(1800);
+const sw=await send('Runtime.evaluate',{expression:`navigator.serviceWorker.ready.then(async r=>({state:r.active?.state,scope:r.scope,cache:await caches.open('astra-shell-v1').then(c=>c.keys()).then(k=>k.map(x=>new URL(x.url).pathname))}))`,awaitPromise:true,returnByValue:true});
+await send('Network.emulateNetworkConditions',{offline:true,latency:0,downloadThroughput:0,uploadThroughput:0,connectionType:'none'});
+await send('Page.navigate',{url:'http://127.0.0.1:8790/game/'});await sleep(1500);
+const offline=await send('Runtime.evaluate',{expression:`({title:document.title,canvas:!!document.querySelector('#game'),text:document.querySelector('#headline')?.textContent,swController:!!navigator.serviceWorker.controller})`,returnByValue:true});
+console.log(JSON.stringify({serviceWorker:sw.result?.value,offlinePage:offline.result?.value},null,2));ws.close();

@@ -1,0 +1,21 @@
+{
+  "id": "/",
+  "name": "AstraGameStudio",
+  "short_name": "Astra Studio",
+  "description": "Local-first game development workspace and Starfall arcade game.",
+  "lang": "en",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#f5f7fb",
+  "theme_color": "#635bff",
+  "orientation": "any",
+  "icons": [
+    {
+      "src": "/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

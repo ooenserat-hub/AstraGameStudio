@@ -1,0 +1,262 @@
+import { createCamera, screenToWorld, zoomAt, panBy } from '/scene-camera.mjs';
+import { normalizeScene, createGroup, ungroup, setGroupState, groupForObject } from '/scene-groups.mjs';
+
+function newObject(type, index) {
+  return { id: 'obj-' + Date.now() + '-' + index, type, x: 150 + index * 24, y: 120 + index * 18, width: 90, height: 70, color: ['#6657d9','#22a06b','#e18a35','#2878c7'][index % 4] };
+}
+
+export async function renderSceneStudio({ api, root }) {
+  const projects = (await api('/projects')).items || [];
+  root.innerHTML = `
+    <div class="heading"><div><div class="section-kicker">2D composition · Scene documents</div><h1>Scene Studio</h1><p class="muted">Create and edit simple 2D scenes, place primitive objects, and save them to your local project database.</p></div><span class="pill">Scene format v2 · Groups</span></div>
+    <section class="panel">
+      <div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(190px,1fr))">
+        <label class="field">Project<select id="scene-project"><option value="">Choose project</option></select></label>
+        <label class="field">Saved scene<select id="scene-list"><option value="">New scene</option></select></label>
+        <label class="field">Scene name<input id="scene-name" maxlength="80" value="Untitled Scene"></label>
+      </div>
+      <div class="actions" style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px">
+        <button id="scene-new" type="button">New scene</button><button id="scene-load" type="button">Load selected</button><button id="scene-undo" type="button" disabled>Undo</button><button id="scene-redo" type="button" disabled>Redo</button><button id="scene-save" class="primary" type="button">Save scene</button><button id="scene-run" type="button">Run scene</button>
+      </div>
+      <p id="scene-message" class="muted" role="status" aria-live="polite"></p>
+    </section>
+    <div class="grid" style="grid-template-columns:minmax(0,2fr) minmax(230px,1fr);align-items:start">
+      <section class="panel"><div class="heading"><div><h2>Scene viewport</h2><p class="muted">Select and drag objects to reposition them. Use Undo/Redo or Ctrl+Z / Ctrl+Y. This is a 2D editor viewport, not an Unreal viewport.</p></div><span id="scene-object-count" class="pill">0 objects</span></div>
+        <canvas id="scene-canvas" width="900" height="560" style="display:block;width:100%;height:auto;min-height:280px;background:#111827;border:1px solid #344054;border-radius:12px;touch-action:none" aria-label="2D scene viewport"></canvas>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px"><button id="camera-zoom-out" type="button" aria-label="Zoom out">−</button><button id="camera-zoom-in" type="button" aria-label="Zoom in">+</button><button id="camera-reset" type="button">Reset view</button><button id="camera-pan-toggle" type="button" aria-pressed="false">Pan view</button><span id="camera-status" class="helper">100% · Scroll to zoom · Space+drag to pan</span></div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px"><button data-add="rect" type="button">Add rectangle</button><button data-add="circle" type="button">Add circle</button><button data-add="triangle" type="button">Add triangle</button><button id="layer-up" type="button" disabled>Bring forward</button><button id="layer-down" type="button" disabled>Send backward</button><button id="layer-front" type="button" disabled>Bring to front</button><button id="layer-back" type="button" disabled>Send to back</button><button id="scene-delete" type="button">Delete selected</button><select id="group-select" aria-label="Scene group"><option value="">No group selected</option></select><button id="group-create" type="button">Group all ungrouped</button><button id="group-ungroup" type="button">Ungroup selected</button><button id="group-visibility" type="button">Hide group</button><button id="group-lock" type="button">Lock group</button></div>
+      </section>
+      <section class="panel"><h2>Object properties</h2><div id="scene-properties"><div class="empty-state"><strong>No object selected</strong><span>Add an object or select one in the viewport.</span></div></div></section>
+    </div>`;
+  const $ = selector => root.querySelector(selector);
+  const projectSelect = $('#scene-project'), sceneList = $('#scene-list'), canvas = $('#scene-canvas'), ctx = canvas.getContext('2d');
+  const message = $('#scene-message'), properties = $('#scene-properties');
+  for (const project of projects) { const option = document.createElement('option'); option.value = project.id; option.textContent = project.name; projectSelect.append(option); }
+  let scene = { version: 2, width: 900, height: 560, background: '#182235', groups: [], objects: [] };
+  let selectedId = null;
+  const undoStack = [], redoStack = [];
+  let drag = null;
+  let pan = null;
+  let spaceDown = false;
+  let panMode = false;
+  let camera = createCamera();
+  const selected = () => scene.objects.find(item => item.id === selectedId) || null;
+  function snapshot() { return JSON.stringify({ scene, selectedId }); }
+  function checkpoint() {
+    undoStack.push(snapshot());
+    if (undoStack.length > 100) undoStack.shift();
+    redoStack.length = 0;
+    updateHistoryButtons();
+  }
+  function restoreSnapshot(value) {
+    const state = JSON.parse(value);
+    scene = state.scene;
+    selectedId = state.selectedId;
+    draw(); renderProperties(); updateHistoryButtons();
+  }
+  function clearHistory() { undoStack.length = 0; redoStack.length = 0; updateHistoryButtons(); }
+  function updateHistoryButtons() {
+    $('#scene-undo').disabled = undoStack.length === 0;
+    $('#scene-redo').disabled = redoStack.length === 0;
+  }
+  function updateLayerButtons() {
+    const index = scene.objects.findIndex(item => item.id === selectedId);
+    const valid = index >= 0;
+    $('#layer-up').disabled = !valid || index === scene.objects.length - 1;
+    $('#layer-down').disabled = !valid || index === 0;
+    $('#layer-front').disabled = !valid || index === scene.objects.length - 1;
+    $('#layer-back').disabled = !valid || index === 0;
+  }
+  function moveLayer(destination) {
+    const from = scene.objects.findIndex(item => item.id === selectedId);
+    if (from < 0) return;
+    const to = Math.max(0, Math.min(scene.objects.length - 1, destination(from)));
+    if (to === from) return;
+    checkpoint();
+    const [item] = scene.objects.splice(from, 1);
+    scene.objects.splice(to, 0, item);
+    draw();
+    status('Layer order changed. Save the scene to persist it.');
+  }
+  function undo() {
+    if (!undoStack.length) return;
+    redoStack.push(snapshot());
+    restoreSnapshot(undoStack.pop());
+    status('Change undone.');
+  }
+  function redo() {
+    if (!redoStack.length) return;
+    undoStack.push(snapshot());
+    restoreSnapshot(redoStack.pop());
+    status('Change restored.');
+  }
+  function pointInObject(x, y, item) {
+    if (item.type === 'circle') {
+      const rx = item.width / 2, ry = item.height / 2;
+      if (!rx || !ry) return false;
+      return ((x - item.x - rx) / rx) ** 2 + ((y - item.y - ry) / ry) ** 2 <= 1;
+    }
+    if (item.type === 'triangle') {
+      const ax = item.x + item.width / 2, ay = item.y;
+      const bx = item.x + item.width, by = item.y + item.height;
+      const cx = item.x, cy = item.y + item.height;
+      const cross = (px, py, x1, y1, x2, y2) => (px - x2) * (y1 - y2) - (x1 - x2) * (py - y2);
+      const d1 = cross(x,y,ax,ay,bx,by), d2 = cross(x,y,bx,by,cx,cy), d3 = cross(x,y,cx,cy,ax,ay);
+      return !((d1 < 0 || d2 < 0 || d3 < 0) && (d1 > 0 || d2 > 0 || d3 > 0));
+    }
+    return x >= item.x && x <= item.x + item.width && y >= item.y && y <= item.y + item.height;
+  }
+  function status(text, error = false) { message.textContent = text; message.className = error ? 'muted error' : 'muted'; }
+  function updateCameraStatus() { $('#camera-status').textContent = Math.round(camera.zoom * 100) + '% · Scroll to zoom · Space+drag to pan'; }
+  function setCamera(next) { camera = next; updateCameraStatus(); draw(); }
+  function draw() {
+    ctx.setTransform(1,0,0,1,0,0);
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    ctx.fillStyle = scene.background; ctx.fillRect(0, 0, canvas.width, canvas.height);
+    ctx.setTransform(camera.zoom,0,0,camera.zoom,camera.x,camera.y);
+    ctx.fillStyle = scene.background; ctx.fillRect(0,0,scene.width,scene.height);
+    ctx.strokeStyle = '#ffffff12'; ctx.lineWidth = 1 / camera.zoom;
+    for (let x = 0; x <= scene.width; x += 30) { ctx.beginPath(); ctx.moveTo(x,0); ctx.lineTo(x,scene.height); ctx.stroke(); }
+    for (let y = 0; y <= scene.height; y += 30) { ctx.beginPath(); ctx.moveTo(0,y); ctx.lineTo(scene.width,y); ctx.stroke(); }
+    for (const item of scene.objects) {
+      const group = groupForObject(scene, item);
+      if (group && !group.visible) continue;
+      ctx.fillStyle = item.color; ctx.strokeStyle = item.id === selectedId ? '#ffffff' : '#0b1020'; ctx.lineWidth = item.id === selectedId ? 3 : 1.5;
+      ctx.beginPath();
+      if (item.type === 'circle') ctx.ellipse(item.x + item.width/2, item.y + item.height/2, Math.max(1,item.width/2), Math.max(1,item.height/2), 0, 0, Math.PI*2);
+      else if (item.type === 'triangle') { ctx.moveTo(item.x+item.width/2,item.y); ctx.lineTo(item.x+item.width,item.y+item.height); ctx.lineTo(item.x,item.y+item.height); ctx.closePath(); }
+      else ctx.rect(item.x,item.y,item.width,item.height);
+      ctx.fill(); ctx.stroke();
+    }
+    ctx.setTransform(1,0,0,1,0,0);
+    $('#scene-object-count').textContent = scene.objects.length + ' objects';
+    updateLayerButtons();
+    renderGroupControls();
+    updateCameraStatus();
+  }
+  function renderGroupControls() {
+    const select = $('#group-select'), previous = select.value;
+    select.replaceChildren(new Option('No group selected', ''));
+    for (const group of scene.groups || []) select.append(new Option(group.name + (group.locked ? ' · Locked' : '') + (!group.visible ? ' · Hidden' : ''), group.id));
+    const selectedGroup = selected() ? groupForObject(scene, selected()) : null;
+    select.value = selectedGroup?.id || (scene.groups.some(group => group.id === previous) ? previous : '');
+    const group = scene.groups.find(item => item.id === select.value);
+    $('#group-ungroup').disabled = !selectedGroup;
+    $('#group-visibility').disabled = !group;
+    $('#group-lock').disabled = !group;
+    $('#group-visibility').textContent = group?.visible ? 'Hide group' : 'Show group';
+    $('#group-lock').textContent = group?.locked ? 'Unlock group' : 'Lock group';
+  }
+  function renderProperties() {
+    const item = selected(); properties.replaceChildren();
+    if (!item) { const empty = document.createElement('div'); empty.className = 'empty-state'; const h = document.createElement('strong'); h.textContent = 'No object selected'; const p = document.createElement('span'); p.textContent = 'Select an object to edit its position, size and color.'; empty.append(h,p); properties.append(empty); return; }
+    const group = groupForObject(scene, item);
+    const form = document.createElement('div'); form.className = 'task-form';
+    const fields = [['x','Position X'],['y','Position Y'],['width','Width'],['height','Height']];
+    for (const [key,label] of fields) {
+      const wrap = document.createElement('label'); wrap.className = 'field'; wrap.textContent = label;
+      const input = document.createElement('input'); input.type = 'number'; input.min = key === 'width' || key === 'height' ? '1' : '0'; input.max = key === 'x' || key === 'width' ? String(scene.width) : String(scene.height); input.value = item[key]; input.disabled = Boolean(group?.locked); input.addEventListener('change', () => { if (group?.locked) return; const value = Number(input.value); if (!Number.isFinite(value)) return; const next = Math.max(key === 'x' || key === 'y' ? 0 : 1, Math.min(key === 'x' || key === 'width' ? scene.width : scene.height, value)); const nextWidth = key === 'width' ? next : item.width, nextHeight = key === 'height' ? next : item.height; if (nextWidth > scene.width || nextHeight > scene.height) return; checkpoint(); item[key] = key === 'x' ? Math.min(next, scene.width-item.width) : key === 'y' ? Math.min(next, scene.height-item.height) : next; if (key === 'width') item.x = Math.min(item.x, scene.width-nextWidth); if (key === 'height') item.y = Math.min(item.y, scene.height-nextHeight); input.value = item[key]; draw(); renderProperties(); });
+      wrap.append(input); form.append(wrap);
+    }
+    const colorWrap = document.createElement('label'); colorWrap.className = 'field'; colorWrap.textContent = 'Fill color';
+    const color = document.createElement('input'); color.type = 'color'; color.value = item.color; color.disabled = Boolean(group?.locked); color.addEventListener('change', () => { checkpoint(); item.color = color.value; draw(); }); colorWrap.append(color); form.append(colorWrap);
+    const kind = document.createElement('p'); kind.className = 'helper'; kind.textContent = 'Type: ' + item.type + ' · ID: ' + item.id; form.append(kind); properties.append(form);
+  }
+  function add(type) { if (!projectSelect.value) return status('Choose a project first.', true); if (scene.objects.length >= 500) return status('Scene object limit reached.', true); checkpoint(); const item = newObject(type,scene.objects.length); scene.objects.push(item); selectedId=item.id; draw(); renderProperties(); status(type + ' added. Save the scene to persist your changes.'); }
+  async function refreshList(selectId = '') {
+    if (!projectSelect.value) { sceneList.replaceChildren(new Option('New scene','')); return; }
+    const data = await api('/scenes?projectId=' + encodeURIComponent(projectSelect.value));
+    sceneList.replaceChildren(new Option('New scene',''));
+    for (const item of data.items) { const option = new Option(item.name,item.id); sceneList.append(option); }
+    sceneList.value = selectId;
+  }
+  projectSelect.addEventListener('change', async () => { try { await refreshList(); clearHistory(); scene = {version:2,width:900,height:560,background:'#182235',groups:[],objects:[]}; selectedId=null; draw(); renderProperties(); status('Project changed. Create a new scene or load a saved one.'); } catch(error) { status(error.message,true); } });
+  $('#scene-undo').addEventListener('click', undo); $('#scene-redo').addEventListener('click', redo);
+  $('#layer-up').addEventListener('click', () => moveLayer(index => index + 1));
+  $('#layer-down').addEventListener('click', () => moveLayer(index => index - 1));
+  $('#layer-front').addEventListener('click', () => moveLayer(() => scene.objects.length - 1));
+  $('#layer-back').addEventListener('click', () => moveLayer(() => 0));
+  $('#group-create').addEventListener('click', () => {
+    const members = scene.objects.filter(item => !item.groupId);
+    if (!members.length) return status('No ungrouped objects to group.', true);
+    if (scene.groups.length >= 100) return status('Group limit reached.', true);
+    checkpoint();
+    const id = createGroup(scene, members.map(item => item.id), 'Group ' + (scene.groups.length + 1));
+    draw(); $('#group-select').value = id; renderGroupControls(); status('Grouped ' + members.length + ' objects. Save to persist.');
+  });
+  $('#group-select').addEventListener('change', () => {
+    const group = scene.groups.find(item => item.id === $('#group-select').value);
+    if (group) selectedId = scene.objects.find(item => item.groupId === group.id)?.id || null;
+    draw(); renderProperties();
+  });
+  $('#group-ungroup').addEventListener('click', () => {
+    const group = selected() ? groupForObject(scene, selected()) : null;
+    if (!group) return;
+    checkpoint(); ungroup(scene, group.id); draw(); renderProperties(); status('Group dissolved; objects remain in the scene.');
+  });
+  $('#group-visibility').addEventListener('click', () => {
+    const group = scene.groups.find(item => item.id === $('#group-select').value); if (!group) return;
+    checkpoint(); setGroupState(scene, group.id, { visible: !group.visible }); draw(); status('Group visibility updated. Save to persist.');
+  });
+  $('#group-lock').addEventListener('click', () => {
+    const group = scene.groups.find(item => item.id === $('#group-select').value); if (!group) return;
+    checkpoint(); setGroupState(scene, group.id, { locked: !group.locked }); draw(); status('Group lock updated. Save to persist.');
+  });
+  window.addEventListener('keydown', event => { const target=event.target; if (target instanceof HTMLElement && (target.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(target.tagName))) return; if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'z') { event.preventDefault(); event.shiftKey ? redo() : undo(); } else if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'y') { event.preventDefault(); redo(); } });
+  $('#scene-new').addEventListener('click', () => { checkpoint(); scene={version:2,width:900,height:560,background:'#182235',groups:[],objects:[]}; selectedId=null; $('#scene-name').value='Untitled Scene'; sceneList.value=''; draw(); renderProperties(); status('New empty scene ready.'); });
+  $('#scene-load').addEventListener('click', async () => {
+    if (!projectSelect.value || !sceneList.value) return status('Choose a project and a saved scene.',true);
+    try { const data=await api('/scenes/'+encodeURIComponent(sceneList.value)+'?projectId='+encodeURIComponent(projectSelect.value)); scene=normalizeScene(data.scene.scene); clearHistory(); $('#scene-name').value=data.scene.name; selectedId=null; draw(); renderProperties(); status('Scene loaded from local database.'); } catch(error) { status(error.message,true); }
+  });
+  $('#scene-save').addEventListener('click', async () => {
+    if (!projectSelect.value) return status('Choose a project before saving.',true);
+    const name=$('#scene-name').value.trim(); if (!name) return status('Scene name is required.',true);
+    const button=$('#scene-save'); button.disabled=true;
+    try {
+      const body={projectId:projectSelect.value,name,scene};
+      const saved=sceneList.value
+        ? await api('/scenes/'+encodeURIComponent(sceneList.value),{method:'PUT',body:JSON.stringify(body)})
+        : await api('/scenes',{method:'POST',body:JSON.stringify(body)});
+      await refreshList(saved.scene.id); status('Saved "'+saved.scene.name+'" to the project database.');
+    } catch(error) { status(error.message,true); }
+    finally { button.disabled=false; }
+  });
+  for (const button of root.querySelectorAll('[data-add]')) button.addEventListener('click',()=>add(button.dataset.add));
+  $('#scene-run').addEventListener('click',()=>{ if(!projectSelect.value||!sceneList.value){status('Save the scene first, then run it.',true);return;} const url='/scene/?projectId='+encodeURIComponent(projectSelect.value)+'&sceneId='+encodeURIComponent(sceneList.value); window.open(url,'_blank','noopener'); });
+  $('#scene-delete').addEventListener('click',()=>{ if(!selectedId)return; const group=selected()?groupForObject(scene,selected()):null; if(group?.locked)return status('Unlock this group before deleting its objects.',true); checkpoint(); scene.objects=scene.objects.filter(item=>item.id!==selectedId); selectedId=null; draw(); renderProperties(); status('Object removed. Save to persist.'); });
+  function canvasPoint(event) { const rect=canvas.getBoundingClientRect(); return { x:(event.clientX-rect.left)*canvas.width/rect.width, y:(event.clientY-rect.top)*canvas.height/rect.height }; }
+  function worldPoint(event) { return screenToWorld(canvasPoint(event),camera); }
+  canvas.addEventListener('pointerdown',event=>{
+    if (event.button === 1 || event.button === 2 || (event.button === 0 && (spaceDown || panMode))) {
+      const point=canvasPoint(event); pan={pointerId:event.pointerId,lastX:point.x,lastY:point.y}; canvas.setPointerCapture(event.pointerId); event.preventDefault(); return;
+    }
+    if (event.button !== 0) return;
+    const point=worldPoint(event), hit=[...scene.objects].reverse().find(item=>{const group=groupForObject(scene,item);return (!group || (group.visible && !group.locked)) && pointInObject(point.x,point.y,item);});
+    selectedId=hit?.id||null; draw(); renderProperties();
+    if(hit){ checkpoint(); const group=groupForObject(scene,hit); drag={id:hit.id,pointerId:event.pointerId,startX:point.x,startY:point.y,objectX:hit.x,objectY:hit.y,moved:false,members:(group?scene.objects.filter(item=>item.groupId===group.id):[hit]).map(item=>({id:item.id,x:item.x,y:item.y}))}; canvas.setPointerCapture(event.pointerId); }
+  });
+  canvas.addEventListener('pointermove',event=>{
+    if (pan && event.pointerId === pan.pointerId) { const point=canvasPoint(event); setCamera(panBy(camera,point.x-pan.lastX,point.y-pan.lastY)); pan.lastX=point.x; pan.lastY=point.y; return; }
+    if(!drag || event.pointerId !== drag.pointerId)return; const point=worldPoint(event), item=scene.objects.find(value=>value.id===drag.id); if(!item)return;
+    let dx=point.x-drag.startX,dy=point.y-drag.startY; if(Math.abs(dx)+Math.abs(dy)>1)drag.moved=true;
+    const minX=Math.min(...drag.members.map(member=>member.x)),minY=Math.min(...drag.members.map(member=>member.y));
+    const maxX=Math.max(...drag.members.map(member=>member.x+scene.objects.find(item=>item.id===member.id).width));
+    const maxY=Math.max(...drag.members.map(member=>member.y+scene.objects.find(item=>item.id===member.id).height));
+    dx=Math.max(-minX,Math.min(scene.width-maxX,dx)); dy=Math.max(-minY,Math.min(scene.height-maxY,dy));
+    for (const origin of drag.members) { const member=scene.objects.find(value=>value.id===origin.id); if(member){member.x=origin.x+dx;member.y=origin.y+dy;} } draw();
+  });
+  function finishDrag(event, cancelled = false){ if(!drag || (event && event.pointerId !== drag.pointerId))return; const current=drag; drag=null; if(cancelled){for(const origin of current.members){const member=scene.objects.find(value=>value.id===origin.id);if(member){member.x=origin.x;member.y=origin.y;}}undoStack.pop();updateHistoryButtons();draw();renderProperties();status('Move cancelled.');return;} if(current.moved){renderProperties();status('Object moved. Save the scene to persist its new position.');} else {undoStack.pop();updateHistoryButtons();} }
+  canvas.addEventListener('pointerup',event=>{ if(pan && event.pointerId===pan.pointerId)pan=null; finishDrag(event); });
+  canvas.addEventListener('pointercancel',event=>{ if(pan && event.pointerId===pan.pointerId)pan=null; finishDrag(event,true); });
+  canvas.addEventListener('contextmenu',event=>event.preventDefault());
+  canvas.addEventListener('wheel',event=>{ event.preventDefault(); const point=canvasPoint(event); setCamera(zoomAt(camera,point,event.deltaY<0?1.1:1/1.1)); },{passive:false});
+  $('#camera-zoom-in').addEventListener('click',()=>setCamera(zoomAt(camera,{x:canvas.width/2,y:canvas.height/2},1.2)));
+  $('#camera-zoom-out').addEventListener('click',()=>setCamera(zoomAt(camera,{x:canvas.width/2,y:canvas.height/2},1/1.2)));
+  $('#camera-reset').addEventListener('click',()=>setCamera(createCamera()));
+  $('#camera-pan-toggle').addEventListener('click',()=>{panMode=!panMode;$('#camera-pan-toggle').setAttribute('aria-pressed',String(panMode));$('#camera-pan-toggle').textContent=panMode?'Pan mode: ON':'Pan view';});
+  window.addEventListener('keydown',event=>{if(event.code==='Space' && !/^(INPUT|TEXTAREA|SELECT)$/.test(event.target?.tagName||'')){spaceDown=true;event.preventDefault();}});
+  window.addEventListener('keyup',event=>{if(event.code==='Space')spaceDown=false;});
+  window.addEventListener('blur',()=>{spaceDown=false;pan=null;});
+  if (!projects.length) { projectSelect.disabled=true; $('#scene-save').disabled=true; status('Create a project before using Scene Studio.'); }
+  draw(); renderProperties();
+}

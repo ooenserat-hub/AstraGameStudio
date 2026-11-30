@@ -1,0 +1,19 @@
+{
+  "id": "starfall",
+  "name": "Starfall",
+  "description": "2D arcade survival shooter built with HTML Canvas and JavaScript.",
+  "runtime": "web-canvas-2d",
+  "entry": "/game/",
+  "assets": [
+    "/game.css",
+    "/game.js"
+  ],
+  "targets": [
+    "Web",
+    "Windows (browser)",
+    "Android (browser/PWA candidate)"
+  ],
+  "status": "playable",
+  "engine": "Standalone Web Runtime",
+  "version": "1.0.0"
+}
