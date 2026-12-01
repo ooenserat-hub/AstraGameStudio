@@ -1,7 +1,7 @@
-﻿# MASTER CONTINUITY & RECOVERY PROTOCOL
-## AstraGameStudio â€” Permanent Engineering Handoff
+# MASTER CONTINUITY & RECOVERY PROTOCOL
+## AstraGameStudio - Permanent Engineering Handoff
 
-> Durable project handoff. Update only with verified repository and test evidence.
+This file is the durable project handoff. Update it only with verified repository and test evidence.
 
 ## 1. Mission
 Continue the existing AstraGameStudio project toward a professional commercial game-development platform and a publishable Android Survival game. Do not restart the project, replace its architecture, or repeatedly create foundational prototypes.
@@ -16,40 +16,71 @@ Continue the existing AstraGameStudio project toward a professional commercial g
 - ElectronicCorrespondence remains an independent project.
 
 ## 3. Repository identity
-- Repository: `ooenserat-hub/AstraGameStudio`
-- Verified local working branch at 2026-12-01: `work/scene-transaction-engine-v4`
-- Pre-continuity baseline HEAD: `f047a68` (`docs: refresh verified scene engineering handoff`).`r`n- Initial continuity protocol commit: `6c5f343` (`docs: add permanent engineering continuity protocol`), pushed to `origin/work/scene-transaction-engine-v4`.
-- Remote: `origin` â†’ `https://github.com/ooenserat-hub/AstraGameStudio.git`
-- Previous workstation path: `C:\Users\user2\AstraGameStudio`
-- The local branch and working tree are authoritative for this checkpoint; remote publication must be separately verified.
-- Repository visibility was reported as Public by GitHub metadata on 2026-12-01. Review visibility before adding confidential material.
+- Repository: ooenserat-hub/AstraGameStudio
+- Verified branch: work/scene-transaction-engine-v4
+- Verified HEAD before this checkpoint update: ddbb63a06a53e0ca4b5cfe51e6433be59dd34993
+- Remote: origin (https://github.com/ooenserat-hub/AstraGameStudio.git)
+- Previous workstation path: C:\Users\user2\AstraGameStudio
+- Repository visibility reported by GitHub metadata on 2026-12-01: Public. Review visibility before adding confidential material.
 - Never assume an old branch, commit, local path, or artifact still exists without checking.
 
 ## 4. Verified local baseline at 2026-12-01
-The local repository at `C:\Users\user2\AstraGameStudio` contains a substantial implementation beyond the currently inspected GitHub `main` documentation snapshot.
+The local repository contains a substantial implementation beyond the documentation-only snapshot previously observed on GitHub main.
 
-Verified by local directory listing:
-- `Source/`, `Platform/`, `Editor/`, `Games/`, `Android/`, `Integrations/`, `SDK/`, `Templates/`, `Tests/`, and `Tools/`.
-- Existing tracked modifications and numerous untracked implementation/test files were present before this continuity file was added.
-- Relevant scene and asset files include `Games/SceneRuntime/scene-transactions.mjs`, `Platform/Engines/exr-integrity-validator.mjs`, `Platform/Engines/gltf-validation-engine.mjs`, `Tests/scene-history-manager.test.mjs`, and `Tests/scene-durable-history.test.mjs`.
+Verified local areas:
+- Source, Platform, Editor, Games, Android, Integrations, SDK, Templates, Tests, and Tools.
+- Scene transaction engine: Games/SceneRuntime/scene-transactions.mjs.
+- Scene hierarchy: Games/SceneRuntime/scene-hierarchy.mjs.
+- OpenEXR validator: Platform/Engines/exr-integrity-validator.mjs.
+- Khronos glTF validator: Platform/Engines/gltf-validation-engine.mjs.
+- Durable scene history and recovery tests are present.
 
-Important: these files were observed in the local working tree, but their tests and remote publication have not yet been re-run/verified in this checkpoint. Do not discard, reset, clean, or overwrite the pre-existing working changes.
+The following commits were pushed to the feature branch:
+- c64fd31 docs: record continuity publication checkpoint
+- 065d4df test: harden OpenEXR integrity validation
+- ddbb63a test: align acceptance checks with current game registry
 
-## 5. Engineering continuation sequence
-1. Preserve and inspect the current local working tree and recover branch/commit history.
-2. Verify Scene Hierarchy v1/v2/v3 and scene transaction implementation.
-3. Verify Undo/Redo, durable history, Atomic Rollback, and Recovery.
-4. Complete OpenEXR validation and memory-safety testing, including real files and malformed inputs.
-5. Validate real GLB and Blender assets.
-6. Run performance and stress tests.
-7. Run integration and regression tests.
-8. Build the complete Survival gameplay loop.
-9. Test on Android devices.
-10. Verify release APK and publishing requirements.
+The branch is published and tracks origin/work/scene-transaction-engine-v4.
 
-Do not skip recovery and evidence gathering to jump into new implementation.
+## 5. Latest verified engineering checkpoint
+Full automated test suite:
+- Command: node --test --test-concurrency=1 Tests/*.test.mjs
+- Result: 187 passed, 0 failed, 0 skipped.
+- Serial execution is the accepted full-suite command because parallel browser tests caused resource contention and timing failures on this workstation.
+- Focused scene, GLB, and EXR regression group: 50 passed, 0 failed.
+- Browser Game API acceptance: 1 passed, 0 failed.
+- Afterfall desktop/mobile Playwright acceptance: 1 passed, 0 failed.
+- API domain and Godot adapter regression tests: 7 passed, 0 failed.
 
-## 6. Non-negotiable engineering rules
+OpenEXR work:
+- Reject duplicate channel names.
+- Validate pLinear and reserved channel descriptor bytes.
+- Validate both dataWindow and displayWindow extents.
+- Reject pixel counts above 268,435,456.
+- Added binary OpenEXR fixture tests for valid scanline files, non-zero data windows, pixel types, sampling, malformed headers, invalid channels, invalid dimensions, truncated payloads, and oversized chunk tables.
+- No standalone .exr files were found in the repository. Generated fixtures are not equivalent to files exported by Blender or Material Maker; real exporter-produced EXR validation remains open.
+
+Scene and GLB work:
+- Scene hierarchy, transactions, atomic rejection, Undo/Redo, durable history across API restarts, recovery, and real-binary GLB fixture validation passed the recorded test groups.
+- Do not claim physical Blender-exported assets have been accepted until such assets are tested.
+
+## 6. Afterfall Android debug package evidence
+- Project: Games/Afterfall (browser Canvas 2D game) and Android/Afterfall (native Android WebView wrapper).
+- Package ID: com.astragamestudio.afterfall
+- Version: 0.1.0, versionCode 1.
+- Min SDK 23, target SDK 35, compile SDK 36.
+- APK: Android/Afterfall/build/Afterfall-debug.apk
+- Size: 16,925 bytes.
+- SHA-256: 84ABB7DA1B08062FC115F4BA7D58582799CFE27A8EB71D4C9F23154A2FA95B48
+- APK signature verification: v1, v2, and v3 passed.
+- Zip alignment verification passed.
+- AAPT package metadata and permissions were inspected; no Android permissions were declared.
+- The package is a local offline WebView shell around the Canvas 2D game. It is NOT an Unreal Engine build and is NOT a release APK.
+- No ADB device was attached to the Windows workstation during verification. Physical installation, Android lifecycle, rendering, touch behavior, frame pacing, battery/thermal behavior, and resume/pause remain unverified.
+- UnrealEditor.exe was not found in the standard Epic Games UE 5.4, 5.5, or 5.6 install paths on BLADE. This was not an exhaustive drive-wide search, so Unreal Engine availability remains unverified.
+- Do not commit APKs, generated build output, or signing keys.
+
+## 7. Non-negotiable engineering rules
 - Inspect before modifying.
 - Preserve existing implementations and all pre-existing uncommitted changes.
 - No unsupported completion claims.
@@ -63,17 +94,17 @@ Do not skip recovery and evidence gathering to jump into new implementation.
 - Never commit credentials, signing keys, private tokens, or secrets.
 - Keep generated binaries and engine distributions out of Git unless a documented licensing and repository decision explicitly permits them.
 
-## 7. Session recovery procedure
+## 8. Session recovery procedure
 At the beginning of every new conversation:
 A. Read this document.
 B. Inspect the actual local repository and GitHub remote.
 C. Identify current branch, HEAD commit, upstream tracking state, working tree status, recent commits, changed files, open pull requests, and latest CI results.
-D. Inspect local working tree because GitHub alone cannot reveal uncommitted changes.
-E. Compare actual implementation against the last checkpoint.
+D. Inspect the local working tree because GitHub alone cannot reveal uncommitted changes.
+E. Compare actual implementation against the previous checkpoint.
 F. Classify work as VERIFIED, INCOMPLETE, BLOCKED, or UNVERIFIED.
 G. Resume from the exact next unfinished task.
 
-## 8. Session checkpoint requirements
+## 9. Session checkpoint requirements
 At the end of every work session, record:
 - Last verified commit and branch.
 - Remote publication status.
@@ -88,10 +119,10 @@ At the end of every work session, record:
 
 Do not overwrite a newer checkpoint with stale information. Keep dated history in the execution journal or commit history.
 
-## 9. Evidence and recovery priority
+## 10. Evidence and recovery priority
 The source repository, reproducible build/test output, and verified CI evidence are the sources of truth. Historical conversation context is supplementary. If information is missing, investigate it. Do not invent it. A remembered test count or commit identifier is not evidence until tied to an actual source revision and test run.
 
-## 10. Definition of done
+## 11. Definition of done
 A feature is complete only when:
 - Its implementation exists in the identified source revision.
 - Its integration works.
@@ -100,7 +131,7 @@ A feature is complete only when:
 - Evidence is recorded.
 - Its status is reflected in the project checkpoint.
 
-## 11. Current next action
-Inspect the current scene/asset engine implementation and its tests without disturbing the existing dirty working tree. Establish the exact implemented state, run the focused tests, and record verified results. Then continue the Android Survival gameplay and release path.
+## 12. Current next action
+Inspect the Afterfall Android wrapper and build pipeline for release readiness, then arrange a physical Android device test. Separately verify whether a supported Unreal Engine 5 installation and Android toolchain are available; the current Canvas 2D WebView APK must not be mistaken for the Unreal-based commercial game target.
 
 **CONTINUE EXISTING WORK. DO NOT RESTART. DO NOT LOSE THE MISSION.**
