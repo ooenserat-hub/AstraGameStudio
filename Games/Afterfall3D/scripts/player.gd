@@ -37,7 +37,11 @@ var model_root: Node3D
 var survival: AfterfallSurvivalEngine
 var weapon_system: Node
 var traversal: Variant
-var water_contact_count := 0
+var _water_contacts: Dictionary = {}
+var _anonymous_water_contact_counter := 0
+var water_contact_count: int:
+    get:
+        return _water_contacts.size()
 var active_vehicle: Node3D
 var body_collision: CollisionShape3D
 
@@ -227,14 +231,31 @@ func activate_traversal_anchor(anchor: Node3D) -> bool:
             return traversal.begin_climb(self, anchor.global_position, anchor.global_basis.z)
     return false
 
-func enter_water(surface_y: float) -> void:
-    water_contact_count += 1
+func enter_water(surface_y: float, source_id: int = 0) -> void:
+    var contact_id := source_id
+    if contact_id <= 0:
+        _anonymous_water_contact_counter += 1
+        contact_id = -_anonymous_water_contact_counter
+    _water_contacts[contact_id] = surface_y
     traversal.enter_water(surface_y)
 
-func exit_water() -> void:
-    water_contact_count = maxi(0, water_contact_count - 1)
-    if water_contact_count == 0:
+func exit_water(source_id: int = 0) -> void:
+    var contact_id := source_id
+    if contact_id <= 0:
+        var contact_ids: Array = _water_contacts.keys()
+        for index in range(contact_ids.size() - 1, -1, -1):
+            var candidate_id := int(contact_ids[index])
+            if candidate_id < 0:
+                contact_id = candidate_id
+                break
+    if contact_id == 0 or not _water_contacts.has(contact_id):
+        return
+    _water_contacts.erase(contact_id)
+    if _water_contacts.is_empty():
         traversal.exit_water()
+        return
+    var remaining_ids: Array = _water_contacts.keys()
+    traversal.enter_water(float(_water_contacts[remaining_ids.back()]))
 
 func _on_traversal_mode_changed(_previous: int, current: int) -> void:
     if not is_instance_valid(animator):

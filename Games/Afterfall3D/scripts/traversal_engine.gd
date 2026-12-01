@@ -160,9 +160,6 @@ func tick(body: CharacterBody3D, delta: float, movement: Vector2, descend: bool,
             body.velocity.z = horizontal.z * parachute_horizontal_speed
             body.velocity.y = maxf(-parachute_sink_speed, body.velocity.y - 1.4 * delta)
         Mode.SWIM, Mode.DIVE:
-            if body.global_position.y > water_surface_y + 1.2:
-                exit_water()
-                return false
             if dive:
                 _set_mode(Mode.DIVE)
             elif mode == Mode.DIVE and not dive:

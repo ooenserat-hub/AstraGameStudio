@@ -16,6 +16,7 @@ var _biome_ids: Array[String] = []
 var _macro_regions: Array[Dictionary] = []
 var _landmarks: Array[Dictionary] = []
 var _regions: Dictionary = {}
+var _water_bodies_by_volume: Dictionary = {}
 var _last_center := Vector2i(2147483647, 2147483647)
 var _refresh_timer := 0.0
 var _height_noise: FastNoiseLite
@@ -130,6 +131,7 @@ func _refresh_regions() -> void:
         if not wanted.has(existing):
             var old_root: Node3D = _regions[existing]
             if is_instance_valid(old_root):
+                _release_region_water_contacts(old_root)
                 old_root.queue_free()
             _regions.erase(existing)
             region_unloaded.emit(existing)
@@ -421,8 +423,9 @@ func _build_river_feature(root: Node3D, cell: Vector2i) -> void:
         var mid_z := (mid_left_z + mid_right_z) * 0.5
         var surface_y := (_height_at(x0, center_z0) + _height_at(x1, center_z1)) * 0.5 + 0.18
         area.position = Vector3(mid_x - origin_x, surface_y, mid_z - origin_z)
-        area.body_entered.connect(_on_water_body_entered.bind(surface_y + root.global_position.y))
-        area.body_exited.connect(_on_water_body_exited)
+        var volume_id := area.get_instance_id()
+        area.body_entered.connect(_on_water_body_entered.bind(surface_y + root.global_position.y, volume_id))
+        area.body_exited.connect(_on_water_body_exited.bind(volume_id))
         root.add_child(area)
         volume_count += 1
 
@@ -466,8 +469,9 @@ func _build_still_water_feature(root: Node3D, biome_id: String) -> void:
     volume_shape.shape = volume
     volume_shape.position.y = -20.0
     water_volume.add_child(volume_shape)
-    water_volume.body_entered.connect(_on_water_body_entered.bind(water.position.y + root.global_position.y))
-    water_volume.body_exited.connect(_on_water_body_exited)
+    var volume_id := water_volume.get_instance_id()
+    water_volume.body_entered.connect(_on_water_body_entered.bind(water.position.y + root.global_position.y, volume_id))
+    water_volume.body_exited.connect(_on_water_body_exited.bind(volume_id))
     root.add_child(water_volume)
 
 func _build_landmark_for_cell(root: Node3D, cell: Vector2i, near_player: bool) -> void:
@@ -678,13 +682,42 @@ func _make_frog(parent: Node3D, at: Vector3, scale_value: float) -> void:
     _add_mesh(frog, eye, Vector3(-0.13, 0.16, -0.12), Vector3.ONE, Color(0.91, 0.84, 0.55))
     _add_mesh(frog, eye, Vector3(0.13, 0.16, -0.12), Vector3.ONE, Color(0.91, 0.84, 0.55))
 
-func _on_water_body_entered(body: Node3D, surface_y: float) -> void:
-    if body.has_method("enter_water"):
-        body.enter_water(surface_y)
+func _release_region_water_contacts(region_root: Node3D) -> void:
+    for candidate in region_root.find_children("*", "Area3D", true, false):
+        var water_area := candidate as Area3D
+        if not is_instance_valid(water_area) or not water_area.is_in_group("water_volume"):
+            continue
+        var volume_id := water_area.get_instance_id()
+        var tracked_bodies: Dictionary = _water_bodies_by_volume.get(volume_id, {})
+        for body_reference in tracked_bodies.values():
+            var body = body_reference.get_ref()
+            if is_instance_valid(body) and body.has_method("exit_water"):
+                body.exit_water(volume_id)
+        _water_bodies_by_volume.erase(volume_id)
+        # Also reconcile physics overlaps in case an enter signal was queued but not dispatched yet.
+        for body in water_area.get_overlapping_bodies():
+            if is_instance_valid(body) and body.has_method("exit_water"):
+                body.exit_water(volume_id)
 
-func _on_water_body_exited(body: Node3D) -> void:
-    if body.has_method("exit_water"):
-        body.exit_water()
+func _on_water_body_entered(body: Node3D, surface_y: float, volume_id: int) -> void:
+    if not is_instance_valid(body):
+        return
+    var tracked_bodies: Dictionary = _water_bodies_by_volume.get(volume_id, {})
+    tracked_bodies[body.get_instance_id()] = weakref(body)
+    _water_bodies_by_volume[volume_id] = tracked_bodies
+    if body.has_method("enter_water"):
+        body.enter_water(surface_y, volume_id)
+
+func _on_water_body_exited(body: Node3D, volume_id: int) -> void:
+    var tracked_bodies: Dictionary = _water_bodies_by_volume.get(volume_id, {})
+    if is_instance_valid(body):
+        tracked_bodies.erase(body.get_instance_id())
+    if tracked_bodies.is_empty():
+        _water_bodies_by_volume.erase(volume_id)
+    else:
+        _water_bodies_by_volume[volume_id] = tracked_bodies
+    if is_instance_valid(body) and body.has_method("exit_water"):
+        body.exit_water(volume_id)
 
 func _make_tree(parent: Node3D, at: Vector3, scale_value: float, biome_id: String) -> void:
     var trunk := CylinderMesh.new()
