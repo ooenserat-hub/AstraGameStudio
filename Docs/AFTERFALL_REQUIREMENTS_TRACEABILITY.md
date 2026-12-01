@@ -48,11 +48,11 @@
 | Weapon catalog | Pistol, patrol rifle, shotgun, bolt-action rifle | PARTIAL | Melee weapon variants, defensive equipment, progression and loot tables |
 | Fire, reload, ammo and switching | Runtime weapon system and tests | IMPLEMENTED — VERIFIED for current slice | Edge cases: empty magazine, interrupted reload, switching during reload, reserve caps and persistence |
 | Mobile aiming and multi-touch | Independent movement/aim controls | PARTIAL | Real-device multi-touch, safe-area, sensitivity, camera and orientation tests |
-| Hitscan damage | Physics ray queries and infected integration test | IMPLEMENTED — VERIFIED for tested lane | Cover/material rules, head/body zones, range falloff and deterministic spread tests |
+| Hitscan damage and impact feedback | Physics ray queries, infected damage integration, transient impact mesh/light and confirmed-hit marker; 34/34 focused Node source-contract regressions pass | PARTIAL — engine runtime pending | Verify in-engine hit effects, cover/material rules, head/body zones, range falloff, deterministic spread and VFX lifecycle/performance |
 | Projectile ballistics | No projectile simulation confirmed | PLANNED | Velocity, gravity, drag, collision, damage transfer and deterministic tests |
 | Penetration and ricochet | Not implemented | PLANNED | Material penetration budgets, energy loss, ricochet angles and abuse/performance limits |
 | Recoil and weapon handling | Procedural visual recoil | PARTIAL | Camera recoil, per-weapon handling, aim sway, movement penalties and tuning |
-| Audio and animation | Procedural arm poses and light flashes | PARTIAL | Licensed/original weapon audio, shell ejection, authored animations, hit/death reactions |
+| Audio and animation | Procedural arm poses, muzzle flash, transient surface-impact mesh/light and hit marker | PARTIAL | Licensed/original weapon audio, shell ejection, authored animations, hit/death reactions and Android VFX profiling |
 | Attachments, durability and maintenance | Not implemented | PLANNED | Attachment compatibility, stat modifiers, wear, repair and save/load |
 | Loot and pickup ecosystem | Fixed pickup locations | PARTIAL | Containers, randomized tables, rarity, respawn, world persistence and inventory UI |
 | Combat AI and encounter variety | Basic infected pursuit/combat | PARTIAL | Navigation around obstacles, archetype behaviors, telegraphs, squad logic and encounter director |
@@ -73,7 +73,7 @@
 | Requirement | Current evidence | Status | Remaining acceptance work |
 |---|---|---|---|
 | Godot project and Android export configuration | Godot 4.7.2 project and export preset are present locally | PARTIAL | Reconfirm clean import/export from committed tree and resolve all warnings |
-| Automated Godot tests | 14/14 current Godot runtime tests passed sequentially, including new curved-river seam/volume test | PARTIAL | Repeat from clean checkout, add negative-coordinate/corner/stream-unload water cases and platform-specific tests |
+| Automated Godot tests | Runtime test scripts exist, including water-contact registry; Godot 4.7.2 executable was unavailable during this audit, so no engine test was run now | BLOCKED / NOT VERIFIED in this audit | Run clean headless import and all runtime scripts on Godot 4.7.2; add negative-coordinate/corner/stream-unload water cases and platform-specific tests |
 | Node.js integration tests | 34/34 focused Afterfall Node tests passed; full repository test suite not run | PARTIAL | Run full project suite when appropriate and retain per-test CI evidence |
 | Android install and runtime | No physical-device evidence in this audit | BLOCKED / NOT VERIFIED | Install, launch, input, lifecycle, graphics, memory, thermal and FPS tests |
 | Performance budgets | Streaming/LOD design exists | NOT VERIFIED | Measure frame time, memory, draw calls, physics and loading on target Android tiers |
@@ -100,7 +100,7 @@
 
 1. Establish a clean, repeatable baseline test run and reconcile documentation with actual code.
 2. Complete and verify the global terrain/water/ecology vertical slice (not every biome at once).
-3. Complete weapon/combat behavior and mobile aiming; resolve all unverified impact feedback assertions.
+3. Complete weapon/combat behavior and mobile aiming; impact feedback source contract now passes, but in-engine VFX and Android performance remain unverified.
 4. Upgrade the ground vehicle to a robust gameplay system before adding more vehicle classes.
 5. Build water and air vehicle vertical slices.
 6. Turn macro-regions into actual playable mission regions with persistence.

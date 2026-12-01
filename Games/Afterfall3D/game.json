@@ -23,9 +23,13 @@
     "scripts/traversal_engine.gd",
     "scripts/ground_vehicle.gd",
     "scripts/world_region_streamer.gd",
+    "scripts/world_road_network.gd",
     "world/world_manifest.json"
   ],
-  "targets": ["Android", "Windows"],
+  "targets": [
+    "Android",
+    "Windows"
+  ],
   "status": "alpha-playable",
   "engine": "Godot Engine 4.7.2",
   "renderer": "gl_compatibility",

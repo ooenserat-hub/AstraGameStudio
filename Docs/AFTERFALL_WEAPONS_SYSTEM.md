@@ -25,6 +25,7 @@
 - Weapon-model recoil kick with time-based recovery.
 - Short muzzle flash using a transient OmniLight3D.
 - Separate fire and reload arm poses in the shared character animator.
+- Transient impact mesh and short-lived point light at each confirmed physics-ray surface hit.
 - Confirmed-hit marker only when a ray actually damages an infected.
 - Shotgun pellet spread includes horizontal and vertical variation; it remains an approximation, not a ballistic simulation.
 
@@ -35,9 +36,9 @@
 - Desktop aiming without the touch stick continues to use movement-facing fallback; mouse cursor ray aiming is not implemented.
 
 ## Verification status
-- Previously passed: Godot 4.7.2 headless import, weapon unit test, hitscan integration, survival test (16 checks), main-scene runtime smoke test, Node suite (15/15), and git diff --check.
-- New aim-controller test has been added and must pass in the current verification run before this change is considered validated.
-- Android device export, multi-touch hardware behavior and performance testing have not been completed.
+- Current repository verification: 34/34 focused Afterfall Node tests pass, including the combat-feedback assertion and water lifecycle regressions.
+- `gdparse` accepts the updated `weapon_system.gd`; this is a syntax check, not a Godot engine import or runtime test.
+- Godot headless runtime, clean editor import, Android export/install, physical-device multi-touch behavior and performance testing were not rerun in this audit.
 
 ## Known limitations — not complete
 - Weapon meshes are primitive blockouts, not final realistic weapon models.
@@ -50,7 +51,7 @@
 
 ## Next engineering priorities
 1. Verify touch aim and independent movement on a real Android device, then tune layout/sensitivity from device results.
-2. Add weapon audio, impact effects and shell ejection with mobile performance limits.
+2. Add weapon audio and shell ejection; profile transient impact VFX under sustained automatic fire on Android.
 3. Replace blockout meshes and procedural poses with production assets and rigged animations.
 4. Add melee weapon variants, defensive equipment and inventory/loot integration.
 5. Start vehicle engineering only after combat passes on-device testing.

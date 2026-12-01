@@ -49,10 +49,13 @@ test('game manifest inventories every shipped Godot source file', async () => {
   assert.equal(manifest.id, 'afterfall-3d');
   assert.equal(manifest.runtime, 'godot-4');
   assert.equal(manifest.engineVersion, '4.7.2-stable');
-  for (const file of ['project.godot','scenes/main.tscn','scripts/game.gd','scripts/player.gd','scripts/infected.gd','scripts/scrap_pickup.gd','scripts/touch_controls.gd','scripts/ground_vehicle.gd']) {
+  for (const file of ['project.godot','scenes/main.tscn','scripts/game.gd','scripts/player.gd','scripts/infected.gd','scripts/scrap_pickup.gd','scripts/touch_controls.gd','scripts/ground_vehicle.gd','scripts/world_road_network.gd']) {
     assert.ok(manifest.assets.includes(file), file);
     assert.ok((await stat(path.join(GAME, file))).isFile(), file);
   }
+  const { readdir } = await import('node:fs/promises');
+  const runtimeScripts = (await readdir(path.join(GAME, 'scripts'))).filter(file => file.endsWith('.gd')).map(file => `scripts/${file}`);
+  for (const file of runtimeScripts) assert.ok(manifest.assets.includes(file), `unlisted runtime script: ${file}`);
 });
 
 test('first drivable field vehicle integrates with player entry, exit, keyboard and Android touch controls', async () => {
