@@ -1,6 +1,8 @@
 extends Node
 class_name AfterfallRiggedCharacterAnimator
 
+signal action_finished(action: String)
+
 const RETARGETER := preload("res://scripts/rigged_animation_retargeter.gd")
 
 var animation_player: AnimationPlayer
@@ -10,6 +12,7 @@ var moving := false
 var traversal_pose := "ground"
 var action_active := false
 var last_rejection := ""
+var active_action := ""
 
 const LOCOMOTION := {
     "hero_idle": "Idle_relaxed",
@@ -78,6 +81,7 @@ func play_action(action: String) -> bool:
         last_rejection = "missing_action_clip:" + clip
         return false
     action_active = true
+    active_action = action
     _play_clip(clip, false)
     return true
 
@@ -115,6 +119,9 @@ func _has_clip(clip: String) -> bool:
 func _on_animation_finished(_clip_name: StringName) -> void:
     if action_active:
         action_active = false
+        var completed_action := active_action
+        active_action = ""
+        action_finished.emit(completed_action)
         if traversal_pose != "ground" and TRAVERSAL_CLIPS.has(traversal_pose):
             _play_clip(String(TRAVERSAL_CLIPS[traversal_pose]), true)
         else:

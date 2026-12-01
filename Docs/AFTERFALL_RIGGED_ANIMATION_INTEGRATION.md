@@ -66,3 +66,17 @@ Select and validate distinct CC0/free hero and infected meshes on the same 66-bo
 `scripts/character_animator.gd` retains its existing public methods and procedural implementation. It can now accept an optional rigged backend through `configure_rigged(AnimationPlayer, Skeleton3D, infected_profile)`. When configured, the old `Animator` interface delegates movement, traversal and actions to the rigged controller; when not configured, the procedural path remains unchanged. This creates a controlled migration seam without switching the current roster to one generic mannequin.
 
 `tests/rigged_character_animator_test.gd` checks hero and infected animation selection, unsupported-action rejection, animation-finished handoff to traversal, the legacy Animator delegation path, and the unchanged procedural factory fallback.
+
+## Action completion and infected death lifecycle
+
+The shared Animator contract now exposes action_finished(action). The procedural backend emits it when a timed action reaches its end; the rigged backend forwards the AnimationPlayer.animation_finished event for the active action. The legacy Animator adapter forwards the same signal so gameplay code does not need to know which animation backend is active.
+
+infected.gd uses this completion contract for death:
+- A lethal hit enters a terminal dead state and clears pending attack/windup state.
+- The infected actor is removed from the live combat target group and its collision layers, masks and hitboxes are disabled immediately.
+- The death action is allowed to finish while the corpse remains visible.
+- The corpse is freed on the death action completion signal. A configurable 2.25-second watchdog prevents a missing or broken animation event from leaking corpses indefinitely.
+
+tests/infected_death_lifecycle_test.gd validates target removal, physics isolation, hitbox disablement, visible death playback and cleanup. tests/rigged_character_animator_test.gd validates action completion events from both the rigged controller and the legacy adapter.
+
+The watchdog is a safety bound, not a substitute for a correctly authored death clip. Production character assets must still be validated for death animation duration and skeleton compatibility before being enabled in the live roster.

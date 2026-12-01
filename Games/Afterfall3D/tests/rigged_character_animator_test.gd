@@ -20,6 +20,8 @@ func _run_tests() -> void:
     var hero_result: Dictionary = hero.configure(player, skeleton, false)
     assert(hero_result.success and hero_result.loaded == 35, "Hero animator must install all source clips")
     assert(hero.get_capabilities().actions.attack == "Punch_jab_left_2")
+    var hero_completed_actions: Array[String] = []
+    hero.action_finished.connect(func(action: String): hero_completed_actions.append(action))
     assert(hero.play_action("attack"), "Hero melee attack must be supported")
     assert(player.current_animation == "Punch_jab_left_2")
     assert(not hero.play_action("fire"), "Do not fake unsupported gunfire animation")
@@ -27,6 +29,7 @@ func _run_tests() -> void:
     assert(hero.set_traversal_pose("climb"), "Climb animation must be supported")
     player.advance(player.get_animation("Punch_jab_left_2").length + 0.1)
     assert(player.current_animation == "Move_climb_up_1_m")
+    assert(hero_completed_actions == ["attack"], "Rigged action completion must be emitted to lifecycle listeners")
     assert(not hero.set_traversal_pose("swim"), "Swimming must be rejected until a real swim clip exists")
     hero.set_traversal_pose("ground")
     hero.set_moving(true)
@@ -58,6 +61,8 @@ func _run_tests() -> void:
     var legacy_result: Dictionary = legacy_animator.call("configure_rigged", legacy_player, legacy_skeleton, false)
     print("LEGACY_CONFIGURED ", legacy_result)
     assert(legacy_result.success, "Existing Animator node must accept rigged backend")
+    var legacy_completed_actions: Array[String] = []
+    legacy_animator.action_finished.connect(func(action: String): legacy_completed_actions.append(action))
     print("LEGACY_STAGE_ACTION")
     legacy_animator.call("play_action", "attack")
     assert(legacy_player.current_animation == "Punch_jab_left_2", "Existing gameplay method must delegate to rigged backend")
@@ -65,6 +70,7 @@ func _run_tests() -> void:
     assert(legacy_player.current_animation == "Punch_jab_left_2", "Legacy movement call must not interrupt attack")
     var legacy_controller: Node = legacy_animator.get("rigged_controller")
     legacy_controller.call("_on_animation_finished", "Punch_jab_left_2")
+    assert(legacy_completed_actions == ["attack"], "Legacy Animator must forward rigged action completion")
     legacy_animator.call("set_traversal_pose", "climb")
     assert(legacy_player.current_animation == "Move_climb_up_1_m", "Legacy traversal method must delegate to rigged backend")
 

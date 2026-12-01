@@ -9,6 +9,7 @@ signal defeated(position: Vector3)
 @export var attack_interval := 1.1
 @export var attack_range := 1.55
 @export var attack_windup := 0.32
+@export_range(0.5, 5.0, 0.05) var death_cleanup_delay := 2.25
 
 const CHARACTER_FACTORY = preload("res://scripts/character_factory.gd")
 var character_id := "hollow_man"
@@ -21,6 +22,8 @@ var dead := false
 var knockback := Vector3.ZERO
 var body_material: StandardMaterial3D
 var animator: Node
+var _death_cleanup_tween: Tween
+var _death_finalized := false
 
 func configure_character(data: Dictionary) -> void:
     character_id = String(data.id)
@@ -119,8 +122,8 @@ func take_damage(amount: int) -> void:
         dead = true
         if is_instance_valid(animator):
             animator.play_action("death")
+        _begin_death_lifecycle()
         defeated.emit(global_position)
-        queue_free()
 
 func _build_body() -> void:
     var model := CHARACTER_FACTORY.build_enemy_model(character_id)
@@ -133,3 +136,31 @@ func _build_body() -> void:
     shape.shape = capsule_shape
     shape.position.y = 0.82
     add_child(shape)
+
+func _begin_death_lifecycle() -> void:
+    windup_timer = 0.0
+    attack_timer = 0.0
+    velocity = Vector3.ZERO
+    knockback = Vector3.ZERO
+    remove_from_group("infected")
+    set_collision_layer(0)
+    set_collision_mask(0)
+    for child in find_children("*", "CollisionShape3D", true, false):
+        (child as CollisionShape3D).set_deferred("disabled", true)
+    if is_instance_valid(animator) and animator.has_signal("action_finished"):
+        animator.action_finished.connect(_on_animation_action_finished)
+    _death_cleanup_tween = create_tween()
+    _death_cleanup_tween.tween_interval(death_cleanup_delay)
+    _death_cleanup_tween.tween_callback(_finalize_death)
+
+func _on_animation_action_finished(action: String) -> void:
+    if dead and action == "death":
+        _finalize_death()
+
+func _finalize_death() -> void:
+    if _death_finalized:
+        return
+    _death_finalized = true
+    if is_instance_valid(_death_cleanup_tween):
+        _death_cleanup_tween.kill()
+    queue_free()

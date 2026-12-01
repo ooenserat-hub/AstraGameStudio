@@ -1,5 +1,7 @@
 extends Node
 
+signal action_finished(action: String)
+
 const RIGGED_CONTROLLER_SCRIPT := preload("res://scripts/rigged_character_animator.gd")
 
 var torso: Node3D
@@ -22,6 +24,8 @@ func _process(delta: float) -> void:
     phase += delta * (5.2 if infected else 7.0)
     if action_time > 0.0:
         action_time = maxf(0.0, action_time - delta)
+        if action_time <= 0.0:
+            action_finished.emit(action_name)
     if not is_instance_valid(torso):
         return
     var gait := sin(phase) * move_amount
@@ -131,8 +135,12 @@ func configure_rigged(animation_player: AnimationPlayer, skeleton: Skeleton3D, u
         rigged_controller.queue_free()
     rigged_controller = RIGGED_CONTROLLER_SCRIPT.new()
     add_child(rigged_controller)
+    rigged_controller.action_finished.connect(_on_rigged_action_finished)
     var result: Dictionary = rigged_controller.configure(animation_player, skeleton, use_infected_profile)
     if not result.get("success", false):
         rigged_controller.queue_free()
         rigged_controller = null
     return result
+
+func _on_rigged_action_finished(action: String) -> void:
+    action_finished.emit(action)
