@@ -76,7 +76,10 @@ Scene and GLB work:
 - Zip alignment verification passed.
 - AAPT package metadata and permissions were inspected; no Android permissions were declared.
 - The package is a local offline WebView shell around the Canvas 2D game. It is NOT an Unreal Engine build and is NOT a release APK.
-- No ADB device was attached to the Windows workstation during verification. Physical installation, Android lifecycle, rendering, touch behavior, frame pacing, battery/thermal behavior, and resume/pause remain unverified.
+- No ADB device was attached to the Windows workstation during verification. The Android phone RMX3710 was reachable through its Termux Desktop Commander agent.
+- The debug APK was transferred to the phone at ~/storage/shared/Download/Afterfall-debug-0.1.0.apk and its SHA-256 was rechecked on-device against the Windows build. termux-open was invoked to present the APK to Android; pm path did not report the package as installed at checkpoint time, so installation is NOT confirmed and requires the user's approval in the Android installer.
+- The Windows host had approximately 0.12 GiB free RAM. An Android 36.1 system image exists but no AVD is configured; do not start an emulator under this memory condition.
+- Physical installation, Android lifecycle, rendering, touch behavior, frame pacing, battery/thermal behavior, and resume/pause remain unverified.
 - UnrealEditor.exe was not found in the standard Epic Games UE 5.4, 5.5, or 5.6 install paths on BLADE. This was not an exhaustive drive-wide search, so Unreal Engine availability remains unverified.
 - Do not commit APKs, generated build output, or signing keys.
 
@@ -132,6 +135,6 @@ A feature is complete only when:
 - Its status is reflected in the project checkpoint.
 
 ## 12. Current next action
-Inspect the Afterfall Android wrapper and build pipeline for release readiness, then arrange a physical Android device test. Separately verify whether a supported Unreal Engine 5 installation and Android toolchain are available; the current Canvas 2D WebView APK must not be mistaken for the Unreal-based commercial game target.
+Complete user-approved installation of the transferred debug APK on the RMX3710, then verify launch, touch controls, lifecycle, and rendering on the physical device. Do not claim installation until package presence and launch are confirmed. Separately establish the Unreal Engine 5 production path: UnrealEditor.exe was not found in standard install paths and must be located or installed before claiming an Unreal-based game build. The current Canvas 2D WebView APK is only a playable alpha shell, not the commercial Unreal game target.
 
 **CONTINUE EXISTING WORK. DO NOT RESTART. DO NOT LOSE THE MISSION.**

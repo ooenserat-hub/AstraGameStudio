@@ -27,3 +27,14 @@
 
 ### Next action
 Inspect the Android wrapper lifecycle and reproducible build process, then test on a physical Android device when ADB connectivity is available. Separately verify Unreal Engine 5 and Android toolchain availability; do not misrepresent the current Canvas 2D APK as the final Unreal-based commercial game.
+
+
+## 2026-12-01 - RMX3710 debug APK transfer checkpoint
+
+- Confirmed the connected Android Termux host reports model RMX3710.
+- Transferred the verified debug APK to ~/storage/shared/Download/Afterfall-debug-0.1.0.apk.
+- Recomputed SHA-256 on the phone; it exactly matches the Windows build: 84ABB7DA1B08062FC115F4BA7D58582799CFE27A8EB71D4C9F23154A2FA95B48.
+- Invoked termux-open for the APK. Package installation is not confirmed: pm path com.astragamestudio.afterfall returned no installed package path at checkpoint time. User approval in Android's installer is still required.
+- Windows host BLADE had approximately 0.12 GiB free RAM. An Android 36.1 emulator system image is present, but no AVD exists; emulator startup was deliberately avoided due to low free memory.
+- UnrealEditor.exe was not found in the standard UE 5.4, 5.5, and 5.6 installation paths. This was not an exhaustive search of all drives.
+- Next: complete user-approved APK installation on RMX3710 and verify app launch/touch/lifecycle. Keep the current WebView Canvas 2D alpha distinct from the final Unreal Engine commercial game.
