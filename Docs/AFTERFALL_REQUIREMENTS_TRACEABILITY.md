@@ -20,7 +20,7 @@
 | Continuous terrain across region borders | Shared world-coordinate height sampling and continuity tests | IMPLEMENTED — VERIFIED for tested seams | Extend coverage to negative coordinates, corners, mixed biome transitions and long-distance travel |
 | Mountains, ridges and valleys | Procedural noise/ridge/valley height field | PARTIAL | Distinct authored landform profiles, cliffs, plateaus, ravines, canyons, dunes, badlands, volcanic fields, islands and caves |
 | Plains, grasslands and forests | Biome selection and placeholder features | PARTIAL | Distinct biome material/shape profiles, density rules, transitions and authored set dressing |
-| Rivers, streams, lakes and waterfalls | Procedural thin water strips plus Area3D volumes for selected river/wetland/delta/lake-labelled cells; player water callbacks connect to swim/dive state | PARTIAL | Real river paths/flow/shore geometry, water shape matching rendered mesh, currents, lakes/waterfalls, underwater visibility, and edge/overlap tests |
+| Rivers, streams, lakes and waterfalls | Curved deterministic river mesh follows a shared world-coordinate centerline across streamed cells; riverbed is lowered, per-segment Area3D volumes trigger swim/dive, adjacent-cell seam tested | PARTIAL | Authored tributaries/branching, accurate bank/shore collision, water flow/current visuals, lake placement/shoreline, waterfalls, underwater rendering and streaming unload/re-entry edge tests |
 | Ocean, coast, reefs and underwater caves | Catalog entries only | PLANNED | Connected water topology, buoyancy, underwater visibility, oxygen, marine ecology and vehicle support |
 | Desert, oasis and arid regions | Biome labels and early terrain selection | PARTIAL | Dunes, rock strata, heat exposure, sand traversal, oasis water/resource logic |
 | Snow, glacier, arctic and blizzard | Biome labels only; no complete climate gameplay verified | PLANNED | Snow surfaces, cold exposure, visibility, ice friction, blizzard navigation and shelter gameplay |
@@ -73,8 +73,8 @@
 | Requirement | Current evidence | Status | Remaining acceptance work |
 |---|---|---|---|
 | Godot project and Android export configuration | Godot 4.7.2 project and export preset are present locally | PARTIAL | Reconfirm clean import/export from committed tree and resolve all warnings |
-| Automated Godot tests | Existing suite covers several current systems | PARTIAL | Repeat all tests from clean checkout, record per-test output and add missing edge cases |
-| Node.js integration tests | Existing project tests | NOT VERIFIED in this audit | Re-run and record exact totals |
+| Automated Godot tests | 14/14 current Godot runtime tests passed sequentially, including new curved-river seam/volume test | PARTIAL | Repeat from clean checkout, add negative-coordinate/corner/stream-unload water cases and platform-specific tests |
+| Node.js integration tests | 34/34 focused Afterfall Node tests passed; full repository test suite not run | PARTIAL | Run full project suite when appropriate and retain per-test CI evidence |
 | Android install and runtime | No physical-device evidence in this audit | BLOCKED / NOT VERIFIED | Install, launch, input, lifecycle, graphics, memory, thermal and FPS tests |
 | Performance budgets | Streaming/LOD design exists | NOT VERIFIED | Measure frame time, memory, draw calls, physics and loading on target Android tiers |
 | Asset licensing/provenance | Policy specified in manifest/docs | PARTIAL | Asset-by-asset source/license register and release audit |

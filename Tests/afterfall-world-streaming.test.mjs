@@ -49,6 +49,12 @@ test('streaming runtime is attached to the real Afterfall main scene and discove
   assert.match(streamer, /func _build_terrain_mesh\(/);
   assert.match(streamer, /create_trimesh_shape\(\)/);
   assert.match(streamer, /get_noise_2d\(/);
+  assert.match(streamer, /func _river_center_z\(/);
+  assert.match(streamer, /func _river_intersects_region\(/);
+  assert.match(streamer, /func _build_river_feature\(/);
+  assert.match(streamer, /RiverSurface/);
+  assert.match(streamer, /RiverWaterVolume_/);
+  assert.match(streamer, /river_bed_mask/);
   assert.match(streamer, /streaming\.get\("region_size_meters"/);
   assert.match(streamer, /streaming\.get\("max_resident_region_roots"/);
   assert.match(streamer, /macro_regions/);
@@ -87,4 +93,20 @@ test('world manifest and runtime script exist as native project assets', async (
   for (const file of ['world/world_manifest.json','scripts/world_region_streamer.gd','scenes/main.tscn','tests/biome_atlas_test.gd','tests/biome_ecology_test.gd','tests/landmark_runtime_test.gd']) {
     assert.ok((await stat(path.join(GAME, file))).isFile(), file);
   }
+});
+
+test('curved river runtime has cross-region continuity and real swim/dive trigger coverage', async () => {
+  const [streamer, runtimeTest] = await Promise.all([
+    read('scripts/world_region_streamer.gd'),
+    read('tests/river_runtime_test.gd')
+  ]);
+  assert.match(streamer, /func _river_center_z\(/);
+  assert.match(streamer, /func _river_surface_sample\(/);
+  assert.match(streamer, /func _river_intersects_region\(/);
+  assert.match(streamer, /func _build_river_feature\(/);
+  assert.match(streamer, /RiverSurface/);
+  assert.match(streamer, /RiverWaterVolume_/);
+  assert.match(streamer, /river_bed_mask/);
+  assert.match(runtimeTest, /streamed region seam/);
+  assert.match(runtimeTest, /continuous swim\/dive trigger volumes/);
 });

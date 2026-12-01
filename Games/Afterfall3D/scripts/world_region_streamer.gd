@@ -267,10 +267,11 @@ func _height_at(world_x: float, world_z: float) -> float:
     var mountain_mask := smoothstep(0.05, 0.58, continental)
     var ridges: float = pow(1.0 - abs(_height_noise.get_noise_2d(world_x * 1.8, world_z * 1.8)), 3.0)
     var mountain_height := mountain_mask * (12.0 + ridges * 42.0)
-    var river_axis := sin(world_x * 0.0017) * 85.0
+    var river_axis := _river_center_z(world_x)
     var river_distance: float = absf(world_z - river_axis)
     var valley_mask := 1.0 - smoothstep(28.0, 115.0, river_distance)
-    return (broad + detail + mountain_height - valley_mask * 9.0) * blend
+    var river_bed_mask := 1.0 - smoothstep(5.0, 12.0, river_distance)
+    return (broad + detail + mountain_height - valley_mask * 9.0 - river_bed_mask * 1.8) * blend
 
 func _biome_for_cell(cell: Vector2i) -> String:
     var macro_x := floori(float(cell.x) / 4.0)
@@ -324,36 +325,150 @@ func _build_biome_features(root: Node3D, cell: Vector2i, biome_id: String, near_
             at.y = _height_at(root.global_position.x + at.x, root.global_position.z + at.z)
             _add_rock(root, at, rng.randf_range(0.7, 2.0), _ground_color(biome_id).darkened(0.18))
 
-    if biome_id.contains("river") or biome_id.contains("wetland") or biome_id.contains("swamp") or biome_id.contains("delta") or biome_id == "lake":
-        var water_mesh := BoxMesh.new()
-        water_mesh.size = Vector3(region_size, 0.035, region_size * 0.14)
-        var water := MeshInstance3D.new()
-        water.mesh = water_mesh
-        water.position = Vector3(0.0, _height_at(root.global_position.x, root.global_position.z) + 0.12, 0.0)
-        var water_material := StandardMaterial3D.new()
-        water_material.albedo_color = Color(0.08, 0.27, 0.34, 0.78)
-        water_material.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-        water_material.roughness = 0.24
-        water.material_override = water_material
-        root.add_child(water)
-        var surface_y := water.position.y
-        var water_volume := Area3D.new()
-        water_volume.name = "WaterVolume"
-        water_volume.collision_layer = 0
-        water_volume.collision_mask = 1
-        water_volume.add_to_group("water_volume")
-        var volume_shape := CollisionShape3D.new()
-        var volume_box := BoxShape3D.new()
-        volume_box.size = Vector3(region_size, 40.0, region_size * 0.14)
-        volume_shape.shape = volume_box
-        volume_shape.position.y = surface_y - 19.5
-        water_volume.add_child(volume_shape)
-        water_volume.body_entered.connect(_on_water_body_entered.bind(surface_y + root.global_position.y))
-        water_volume.body_exited.connect(_on_water_body_exited)
-        root.add_child(water_volume)
+    if _river_intersects_region(cell):
+        _build_river_feature(root, cell)
+    elif biome_id in ["wetland", "swamp", "mangrove", "lake", "oasis"]:
+        _build_still_water_feature(root, biome_id)
 
     _build_ecology_features(root, biome_id, near_player, rng)
     _build_landmark_for_cell(root, cell, near_player)
+
+func _river_center_z(world_x: float) -> float:
+    return sin(world_x * 0.0017) * 85.0
+
+func _river_surface_sample(world_x: float) -> Vector3:
+    var center_z := _river_center_z(world_x)
+    return Vector3(world_x, _height_at(world_x, center_z) + 0.18, center_z)
+
+func _river_intersects_region(cell: Vector2i) -> bool:
+    var half := region_size * 0.5
+    var origin_x := (float(cell.x) + 0.5) * region_size
+    var origin_z := (float(cell.y) + 0.5) * region_size
+    for sample_index in range(17):
+        var world_x := origin_x - half + region_size * float(sample_index) / 16.0
+        if absf(_river_center_z(world_x) - origin_z) <= half + 7.0:
+            return true
+    return false
+
+func _build_river_feature(root: Node3D, cell: Vector2i) -> void:
+    const SEGMENTS := 32
+    const HALF_WIDTH := 7.0
+    const WATER_DEPTH := 40.0
+    var half := region_size * 0.5
+    var origin_x := (float(cell.x) + 0.5) * region_size
+    var origin_z := (float(cell.y) + 0.5) * region_size
+    var step := region_size / float(SEGMENTS)
+    var surface := SurfaceTool.new()
+    surface.begin(Mesh.PRIMITIVE_TRIANGLES)
+    var material := StandardMaterial3D.new()
+    material.albedo_color = Color(0.035, 0.24, 0.34, 0.84)
+    material.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+    material.roughness = 0.18
+    material.metallic = 0.08
+    var volume_count := 0
+
+    for segment_index in range(SEGMENTS):
+        var x0 := origin_x - half + float(segment_index) * step
+        var x1 := x0 + step
+        var center_z0 := _river_center_z(x0)
+        var center_z1 := _river_center_z(x1)
+        var left_z0 := maxf(center_z0 - HALF_WIDTH, origin_z - half) - origin_z
+        var right_z0 := minf(center_z0 + HALF_WIDTH, origin_z + half) - origin_z
+        var left_z1 := maxf(center_z1 - HALF_WIDTH, origin_z - half) - origin_z
+        var right_z1 := minf(center_z1 + HALF_WIDTH, origin_z + half) - origin_z
+        var width0 := right_z0 - left_z0
+        var width1 := right_z1 - left_z1
+        if maxf(width0, width1) < 0.25:
+            continue
+
+        var y0 := _height_at(x0, center_z0) + 0.18
+        var y1 := _height_at(x1, center_z1) + 0.18
+        var left0 := Vector3(x0 - origin_x, y0, left_z0)
+        var right0 := Vector3(x0 - origin_x, y0, right_z0)
+        var left1 := Vector3(x1 - origin_x, y1, left_z1)
+        var right1 := Vector3(x1 - origin_x, y1, right_z1)
+        surface.set_normal(Vector3.UP)
+        surface.add_vertex(left0)
+        surface.set_normal(Vector3.UP)
+        surface.add_vertex(right0)
+        surface.set_normal(Vector3.UP)
+        surface.add_vertex(left1)
+        surface.set_normal(Vector3.UP)
+        surface.add_vertex(left1)
+        surface.set_normal(Vector3.UP)
+        surface.add_vertex(right0)
+        surface.set_normal(Vector3.UP)
+        surface.add_vertex(right1)
+
+        var area := Area3D.new()
+        area.name = "RiverWaterVolume_%02d" % segment_index
+        area.collision_layer = 0
+        area.collision_mask = 1
+        area.add_to_group("water_volume")
+        var segment_direction := Vector3(x1 - x0, 0.0, center_z1 - center_z0).normalized()
+        area.rotation.y = atan2(-segment_direction.z, segment_direction.x)
+        var mid_x := (x0 + x1) * 0.5
+        var mid_center_z := _river_center_z(mid_x)
+        var mid_left_z := maxf(mid_center_z - HALF_WIDTH, origin_z - half)
+        var mid_right_z := minf(mid_center_z + HALF_WIDTH, origin_z + half)
+        var clipped_width := maxf(0.5, mid_right_z - mid_left_z)
+        var volume_shape := CollisionShape3D.new()
+        var volume_box := BoxShape3D.new()
+        volume_box.size = Vector3(step + 0.1, WATER_DEPTH, clipped_width)
+        volume_shape.shape = volume_box
+        volume_shape.position.y = -WATER_DEPTH * 0.5
+        area.add_child(volume_shape)
+        var mid_z := (mid_left_z + mid_right_z) * 0.5
+        var surface_y := (_height_at(x0, center_z0) + _height_at(x1, center_z1)) * 0.5 + 0.18
+        area.position = Vector3(mid_x - origin_x, surface_y, mid_z - origin_z)
+        area.body_entered.connect(_on_water_body_entered.bind(surface_y + root.global_position.y))
+        area.body_exited.connect(_on_water_body_exited)
+        root.add_child(area)
+        volume_count += 1
+
+    if volume_count == 0:
+        return
+    var water_mesh := MeshInstance3D.new()
+    water_mesh.name = "RiverSurface"
+    water_mesh.mesh = surface.commit()
+    water_mesh.material_override = material
+    root.add_child(water_mesh)
+    root.set_meta("river_volume_count", volume_count)
+    root.set_meta("river_west_sample", _river_surface_sample(origin_x - half))
+    root.set_meta("river_east_sample", _river_surface_sample(origin_x + half))
+    root.set_meta("river_channel_width_m", HALF_WIDTH * 2.0)
+
+func _build_still_water_feature(root: Node3D, biome_id: String) -> void:
+    var water_mesh := CylinderMesh.new()
+    water_mesh.top_radius = 26.0 if biome_id == "lake" else 13.0
+    water_mesh.bottom_radius = water_mesh.top_radius
+    water_mesh.height = 0.08
+    water_mesh.radial_segments = 32
+    var water := MeshInstance3D.new()
+    water.name = "StillWaterSurface"
+    water.mesh = water_mesh
+    water.position = Vector3(0.0, _height_at(root.global_position.x, root.global_position.z) + 0.12, 0.0)
+    var water_material := StandardMaterial3D.new()
+    water_material.albedo_color = Color(0.06, 0.25, 0.32, 0.82)
+    water_material.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+    water_material.roughness = 0.2
+    water.material_override = water_material
+    root.add_child(water)
+    var water_volume := Area3D.new()
+    water_volume.name = "StillWaterVolume"
+    water_volume.collision_layer = 0
+    water_volume.collision_mask = 1
+    water_volume.add_to_group("water_volume")
+    var volume_shape := CollisionShape3D.new()
+    var volume := CylinderShape3D.new()
+    volume.radius = water_mesh.top_radius
+    volume.height = 40.0
+    volume_shape.shape = volume
+    volume_shape.position.y = -20.0
+    water_volume.add_child(volume_shape)
+    water_volume.body_entered.connect(_on_water_body_entered.bind(water.position.y + root.global_position.y))
+    water_volume.body_exited.connect(_on_water_body_exited)
+    root.add_child(water_volume)
 
 func _build_landmark_for_cell(root: Node3D, cell: Vector2i, near_player: bool) -> void:
     if _landmarks.is_empty() or _macro_regions.size() < 9:
