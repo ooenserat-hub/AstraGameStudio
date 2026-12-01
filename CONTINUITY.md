@@ -135,7 +135,7 @@ A feature is complete only when:
 - Its status is reflected in the project checkpoint.
 
 ## 12. Current next action
-Continue GitHub-side game and platform engineering. Prioritize closing gameplay and production-quality gaps in Afterfall, validating durable progression and gameplay balance, and strengthening engine-neutral production workflows. Android APK installation and physical-device validation are explicitly deferred until the user resumes APK work. The current Canvas 2D/WebView build remains an alpha shell, not the commercial Unreal Engine game target.
+Continue GitHub-side Afterfall production engineering. Next priority: implement a validated survivor inventory and crafting loop with deterministic gameplay acceptance, then add mission/objective progression and balance coverage. Android APK installation and physical-device validation are explicitly deferred until the user resumes APK work. The current Canvas 2D/WebView build remains an alpha shell, not the commercial Unreal Engine game target.
 **CONTINUE EXISTING WORK. DO NOT RESTART. DO NOT LOSE THE MISSION.**
 
 ## 2026-12-01 - Afterfall Android diagnostic build 0.1.1
@@ -163,3 +163,13 @@ Open the transferred 0.1.1 APK installer on RMX3710, approve the compatible upda
 - APK: `Android/Afterfall/build/Afterfall-debug.apk`, 25,117 bytes, SHA-256 `3D1CA82172B52452E4E8352467896644A89E0C6483814D064D511C95267F1FFE`.
 - Signature verification v1/v2/v3 and zipalign verification succeeded. Signing certificate remains identical to 0.1.0/0.1.1: `bd23370ba8f4b6210b9cc77511f582941f213e4a9c7122dee4a09305b5081fef`.
 - Updated wrapper static test expectations and class-presence assertion: 4 passed, 0 failed. Device installation/launch of 0.1.2 is NOT YET VERIFIED; ADB on BLADE sees no connected device. No commit/push. Preserve all other dirty work.
+
+
+## 2026-12-01 — Afterfall v0.2.0 local progression
+- Added a versioned local progress store (`astra.afterfall.progress`, schema v1) with migration from schema v0, strict numeric bounds, defensive parsing, and graceful storage failure handling.
+- Recorded runs, victories, total kills/scrap/score/survival time, best score/wave, and longest survival time. Added a career strip to the game UI; progress remains on-device and is not uploaded.
+- Added desktop/mobile browser scenario assertions for completed-run persistence and five unit tests covering defaults, reload accumulation, corrupt/out-of-range data, blocked storage, migration, and reset.
+- Browser game version advanced to 0.2.0. Android wrapper/APK was not rebuilt or transferred.
+- Focused Afterfall tests: 6 passed, 0 failed. Full serial suite: 196 passed, 0 failed, 0 skipped (113.5 seconds).
+- Source files: `Games/Afterfall/save-system.js`, `afterfall.js`, `index.html`, `afterfall.css`, `game.json`; QA scenario and tests updated.
+- Next: inventory and crafting gameplay loop; APK work remains deferred.

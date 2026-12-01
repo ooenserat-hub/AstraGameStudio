@@ -4,11 +4,11 @@
   "description": "Premium-styled top-down survival game for Android. Scavenge scrap, fight infected, and survive escalating nights.",
   "runtime": "web-canvas-2d",
   "entry": "/afterfall/",
-  "assets": ["/afterfall.css", "/afterfall.js"],
+  "assets": ["/afterfall.css", "/afterfall.js", "/save-system.js"],
   "targets": ["Android", "Web"],
   "status": "alpha-playable",
   "engine": "Astra Canvas Runtime",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "commercialModel": "free-to-play with optional cosmetic purchases (planned; no purchases implemented)",
   "contentRating": "provisional-12-plus"
 }

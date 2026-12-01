@@ -5,7 +5,7 @@
 - Genre: top-down survival / scavenging.
 - Commercial intent: free-to-play with optional cosmetic purchases. No payment SDK, store, ads, analytics collection or monetization is implemented in this alpha.
 - Visual direction: premium dark-natural palette, atmospheric lighting, responsive Canvas rendering and original procedural placeholder art.
-- Current version: 0.1.0 alpha.
+- Current browser-game version: 0.2.0 alpha.
 
 ## Current playable loop
 1. Move through an abandoned sector.
@@ -13,6 +13,11 @@
 3. Defeated enemies drop scrap.
 4. Collect scrap and survive an escalating enemy wave.
 5. Health and stamina constrain survival; the first session has a two-minute survival horizon.
+
+## Local progression save
+- Versioned local save schema (`astra.afterfall.progress`, schema v1) stores run totals, victories, total kills/scrap/score/survival time, best score/wave, and longest run.
+- Invalid or out-of-range data is normalized; schema v0 migrates; blocked/quota-exceeded storage never crashes the game and is reported in the career strip.
+- Progress is device-local and is not uploaded or synchronized.
 
 ## Controls
 - Desktop: WASD / arrow keys to move, Space to attack.

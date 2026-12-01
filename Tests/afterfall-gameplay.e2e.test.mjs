@@ -11,6 +11,7 @@ const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../Game
 const FILES = new Map([
   ['/afterfall/', ['index.html', 'text/html; charset=utf-8']],
   ['/afterfall/afterfall.css', ['afterfall.css', 'text/css; charset=utf-8']],
+  ['/afterfall/save-system.js', ['save-system.js', 'text/javascript; charset=utf-8']],
   ['/afterfall/afterfall.js', ['afterfall.js', 'text/javascript; charset=utf-8']],
 ]);
 

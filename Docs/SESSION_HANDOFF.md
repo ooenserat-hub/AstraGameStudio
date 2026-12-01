@@ -67,3 +67,20 @@ Screenshot identified `NoClassDefFoundError` for `MainActivity$GameDiagnostics`.
 - Full serial test suite: `node --test --test-concurrency=1 Tests/*.test.mjs` � 191 passed, 0 failed, 0 skipped; duration 109.4 seconds.
 - Current worktree contains broad platform/game/asset-pipeline changes. Android/Afterfall wrapper sources and APK diagnostic test remain excluded from this publication batch.
 - Next: continue Afterfall gameplay and durable progression work on GitHub; defer APK transfer, installation, and device validation.
+
+## 2026-12-01 — Afterfall v0.2.0 local progression
+- Added schema-v1 local progress persistence with schema-v0 migration, numeric bounds, defensive parsing, and graceful handling of disabled/quota-limited storage.
+- UI career strip shows best wave, run count, best score, and save availability. The save remains local; no account/network sync is implemented.
+- Browser E2E now finishes a run and asserts saved progression on desktop and mobile. Five additional unit tests cover save-store behavior.
+- Browser game version 0.2.0; Android wrapper/APK intentionally untouched.
+- Full serial suite: 196 passed, 0 failed, 0 skipped; duration 113.5 seconds.
+- Next GitHub milestone: implement inventory and crafting, then mission/objective progression.
+
+
+## 2026-12-01 — Afterfall v0.2.0 local progression
+- Added schema-v1 local progress persistence with schema-v0 migration, numeric bounds, defensive parsing, and graceful handling of disabled/quota-limited storage.
+- UI career strip shows best wave, run count, best score, and save availability. The save remains local; no account/network sync is implemented.
+- Browser E2E now finishes a run and asserts saved progression on desktop and mobile. Five additional unit tests cover save-store behavior.
+- Browser game version 0.2.0; Android wrapper/APK intentionally untouched.
+- Full serial suite: 196 passed, 0 failed, 0 skipped; duration 113.5 seconds.
+- Next GitHub milestone: implement inventory and crafting, then mission/objective progression.

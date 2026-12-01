@@ -29,7 +29,13 @@ export async function runAfterfallSurvivalScenario(ctx) {
   const damaged = await ctx.step('capture-damage-result', snapshot);
   ctx.assertEqual('contactDamage', 88, damaged.health);
   ctx.assertTrue('sessionSurvivesSingleHit', damaged.active);
-  ctx.evidence('afterfall-survival', { startX: initial.player.x, movedX: moved.player.x, scrap: scavenged.scrap, kills: combat.kills, healthAfterContact: damaged.health, wave: damaged.wave });
+  await ctx.step('record-completed-run', () => page.evaluate(() => window.__ASTRA_GAME_TEST__.finishRun(true)));
+  const career = await ctx.step('capture-persisted-career', snapshot);
+  ctx.assertEqual('careerRunCount', 1, career.progress.runs);
+  ctx.assertEqual('careerVictoryCount', 1, career.progress.victories);
+  ctx.assertEqual('careerBestWave', career.wave, career.progress.bestWave);
+  ctx.assertEqual('careerBestScore', career.score, career.progress.bestScore);
+  ctx.assertTrue('careerSaveAvailable', career.progress.persistent);  ctx.evidence('afterfall-survival', { startX: initial.player.x, movedX: moved.player.x, scrap: scavenged.scrap, kills: combat.kills, healthAfterContact: damaged.health, wave: damaged.wave });
 }
 
 export const runAfterfallScenario = runAfterfallSurvivalScenario;
