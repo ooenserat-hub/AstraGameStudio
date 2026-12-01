@@ -50,3 +50,10 @@ test('game manifest inventories every shipped Godot source file', async () => {
     assert.ok((await stat(path.join(GAME, file))).isFile(), file);
   }
 });
+
+test('infected combat has a readable telegraph, resolved hit window and damage reaction', async () => {
+  const infected = await source('scripts/infected.gd');
+  for (const token of ['attack_windup := 0.32', 'func _begin_attack()', 'func _resolve_attack()', 'windup_timer', 'knockback +=', 'body_material.albedo_color = Color(0.95, 0.72, 0.58)']) {
+    assert.ok(infected.includes(token), token);
+  }
+});
