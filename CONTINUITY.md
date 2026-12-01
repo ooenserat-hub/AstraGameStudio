@@ -1,5 +1,5 @@
-# MASTER CONTINUITY & RECOVERY PROTOCOL
-## AstraGameStudio — Permanent Engineering Handoff
+﻿# MASTER CONTINUITY & RECOVERY PROTOCOL
+## AstraGameStudio â€” Permanent Engineering Handoff
 
 > Durable project handoff. Update only with verified repository and test evidence.
 
@@ -18,8 +18,8 @@ Continue the existing AstraGameStudio project toward a professional commercial g
 ## 3. Repository identity
 - Repository: `ooenserat-hub/AstraGameStudio`
 - Verified local working branch at 2026-12-01: `work/scene-transaction-engine-v4`
-- Last locally observed HEAD: `f047a68` (`docs: refresh verified scene engineering handoff`)
-- Remote: `origin` → `https://github.com/ooenserat-hub/AstraGameStudio.git`
+- Pre-continuity baseline HEAD: `f047a68` (`docs: refresh verified scene engineering handoff`).`r`n- Initial continuity protocol commit: `6c5f343` (`docs: add permanent engineering continuity protocol`), pushed to `origin/work/scene-transaction-engine-v4`.
+- Remote: `origin` â†’ `https://github.com/ooenserat-hub/AstraGameStudio.git`
 - Previous workstation path: `C:\Users\user2\AstraGameStudio`
 - The local branch and working tree are authoritative for this checkpoint; remote publication must be separately verified.
 - Repository visibility was reported as Public by GitHub metadata on 2026-12-01. Review visibility before adding confidential material.
