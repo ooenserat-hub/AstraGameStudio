@@ -9,23 +9,27 @@ func _run() -> void:
     var streamer = STREAMER_SCRIPT.new()
     root.add_child(streamer)
     await process_frame
-    var left: ArrayMesh = streamer._build_terrain_mesh(Vector2i(0, 0))
-    var right: ArrayMesh = streamer._build_terrain_mesh(Vector2i(1, 0))
-    var a: PackedVector3Array = left.surface_get_arrays(0)[Mesh.ARRAY_VERTEX]
-    var b: PackedVector3Array = right.surface_get_arrays(0)[Mesh.ARRAY_VERTEX]
-    var edge_left: Dictionary = {}
-    var edge_right: Dictionary = {}
-    for vertex in a:
+    var near_mesh: ArrayMesh = streamer._build_terrain_mesh(Vector2i(0, 0), 16)
+    var far_mesh: ArrayMesh = streamer._build_terrain_mesh(Vector2i(1, 0), 8)
+    var near_vertices: PackedVector3Array = near_mesh.surface_get_arrays(0)[Mesh.ARRAY_VERTEX]
+    var far_vertices: PackedVector3Array = far_mesh.surface_get_arrays(0)[Mesh.ARRAY_VERTEX]
+    assert(near_vertices.size() == 16 * 16 * 6, "near LOD must contain 16x16 cells")
+    assert(far_vertices.size() == 8 * 8 * 6, "far LOD must contain 8x8 cells")
+
+    var near_edge: Dictionary = {}
+    var far_edge: Dictionary = {}
+    for vertex in near_vertices:
         if is_equal_approx(vertex.x, 128.0):
-            edge_left[snappedf(vertex.z, 0.01)] = vertex.y
-    for vertex in b:
+            near_edge[snappedf(vertex.z, 0.01)] = vertex.y
+    for vertex in far_vertices:
         if is_equal_approx(vertex.x, -128.0):
-            edge_right[snappedf(vertex.z, 0.01)] = vertex.y
-    assert(edge_left.size() == 17, "expected 17 shared edge vertices")
-    assert(edge_right.size() == 17, "expected 17 neighboring edge vertices")
-    for z in edge_left.keys():
-        assert(edge_right.has(z), "neighbor must share every edge coordinate")
-        assert(absf(edge_left[z] - edge_right[z]) < 0.0001, "adjacent terrain heights must match")
+            far_edge[snappedf(vertex.z, 0.01)] = vertex.y
+    assert(near_edge.size() == 17, "near edge must contain 17 vertices")
+    assert(far_edge.size() == 9, "far edge must contain 9 vertices")
+    for z in far_edge.keys():
+        assert(near_edge.has(z), "near edge must include every far edge coordinate")
+        assert(absf(near_edge[z] - far_edge[z]) < 0.0001, "adjacent near/far terrain heights must match")
+
     var mountain_range := 0.0
     for x in range(200, 2200, 100):
         for z in range(200, 2200, 100):
@@ -33,5 +37,5 @@ func _run() -> void:
     assert(mountain_range > 20.0, "terrain must include elevated mountain formations")
     streamer.queue_free()
     await process_frame
-    print("AFTERFALL_TERRAIN_CONTINUITY_PASS shared_vertices=17 mountains=verified")
+    print("AFTERFALL_TERRAIN_CONTINUITY_PASS mixed_lod_edges=verified mountains=verified")
     quit(0)

@@ -109,7 +109,7 @@ func _refresh_regions() -> void:
             var cell := Vector2i(x, z)
             wanted[cell] = true
             if not _regions.has(cell):
-                var near_player: bool = abs(x - center.x) <= active_radius and abs(z - center.y) <= active_radius
+                var near_player: bool = _is_cell_active(cell, center)
                 _create_region(cell, near_player)
 
     for existing in _regions.keys():
@@ -120,7 +120,12 @@ func _refresh_regions() -> void:
             _regions.erase(existing)
             region_unloaded.emit(existing)
 
+    for cell in _regions.keys():
+        _update_region_detail(cell, _regions[cell], _is_cell_active(cell, center))
     _last_center = center
+
+func _is_cell_active(cell: Vector2i, center: Vector2i) -> bool:
+    return abs(cell.x - center.x) <= active_radius and abs(cell.y - center.y) <= active_radius
 
 func _create_region(cell: Vector2i, near_player: bool) -> void:
     var biome_id := _biome_for_cell(cell)
@@ -130,40 +135,63 @@ func _create_region(cell: Vector2i, near_player: bool) -> void:
     add_child(root)
     _regions[cell] = root
 
-    var terrain_mesh := _build_terrain_mesh(cell)
     var terrain := MeshInstance3D.new()
     terrain.name = "ProceduralTerrain"
-    terrain.mesh = terrain_mesh
     terrain.material_override = _make_material(_ground_color(biome_id))
     root.add_child(terrain)
-
-    var floor_body := StaticBody3D.new()
-    floor_body.name = "RegionGroundCollision"
-    var floor_shape := CollisionShape3D.new()
-    floor_shape.shape = terrain_mesh.create_trimesh_shape()
-    floor_body.add_child(floor_shape)
-    root.add_child(floor_body)
-
+    root.set_meta("terrain_subdivisions", 0)
     _build_biome_features(root, cell, biome_id, near_player)
+    _update_region_detail(cell, root, near_player)
     region_loaded.emit(cell, biome_id)
 
-func _build_terrain_mesh(cell: Vector2i) -> ArrayMesh:
-    const SUBDIVISIONS := 16
+func _update_region_detail(cell: Vector2i, root: Node3D, near_player: bool) -> void:
+    if not is_instance_valid(root):
+        return
+    var subdivisions := 16 if near_player else 8
+    if int(root.get_meta("terrain_subdivisions", 0)) != subdivisions:
+        var terrain := root.get_node_or_null("ProceduralTerrain") as MeshInstance3D
+        if not is_instance_valid(terrain):
+            return
+        var terrain_mesh := _build_terrain_mesh(cell, subdivisions)
+        terrain.mesh = terrain_mesh
+        root.set_meta("terrain_subdivisions", subdivisions)
+        var floor_body := root.get_node_or_null("RegionGroundCollision") as StaticBody3D
+        if near_player:
+            if not is_instance_valid(floor_body):
+                floor_body = StaticBody3D.new()
+                floor_body.name = "RegionGroundCollision"
+                floor_body.collision_layer = 1
+                floor_body.collision_mask = 1
+                root.add_child(floor_body)
+                var floor_shape := CollisionShape3D.new()
+                floor_shape.name = "TerrainCollisionShape"
+                floor_shape.shape = terrain_mesh.create_trimesh_shape()
+                floor_body.add_child(floor_shape)
+            else:
+                var shape := floor_body.get_node_or_null("TerrainCollisionShape") as CollisionShape3D
+                if is_instance_valid(shape):
+                    shape.shape = terrain_mesh.create_trimesh_shape()
+        elif is_instance_valid(floor_body):
+            root.remove_child(floor_body)
+            floor_body.free()
+
+func _build_terrain_mesh(cell: Vector2i, subdivisions: int = 16) -> ArrayMesh:
+    subdivisions = clampi(subdivisions, 4, 64)
     var surface := SurfaceTool.new()
     surface.begin(Mesh.PRIMITIVE_TRIANGLES)
-    var step := region_size / float(SUBDIVISIONS)
+    var step := region_size / float(subdivisions)
     var origin_x := (float(cell.x) + 0.5) * region_size
     var origin_z := (float(cell.y) + 0.5) * region_size
-    for z in range(SUBDIVISIONS):
-        for x in range(SUBDIVISIONS):
+    for z in range(subdivisions):
+        for x in range(subdivisions):
             var x0 := -region_size * 0.5 + float(x) * step
             var x1 := x0 + step
             var z0 := -region_size * 0.5 + float(z) * step
             var z1 := z0 + step
-            var p00 := Vector3(x0, _height_at(origin_x + x0, origin_z + z0), z0)
-            var p10 := Vector3(x1, _height_at(origin_x + x1, origin_z + z0), z0)
-            var p01 := Vector3(x0, _height_at(origin_x + x0, origin_z + z1), z1)
-            var p11 := Vector3(x1, _height_at(origin_x + x1, origin_z + z1), z1)
+            var p00 := Vector3(x0, _terrain_boundary_height(cell, x0, z0, origin_x, origin_z), z0)
+            var p10 := Vector3(x1, _terrain_boundary_height(cell, x1, z0, origin_x, origin_z), z0)
+            var p01 := Vector3(x0, _terrain_boundary_height(cell, x0, z1, origin_x, origin_z), z1)
+            var p11 := Vector3(x1, _terrain_boundary_height(cell, x1, z1, origin_x, origin_z), z1)
             _add_terrain_vertex(surface, p00, origin_x + x0, origin_z + z0)
             _add_terrain_vertex(surface, p01, origin_x + x0, origin_z + z1)
             _add_terrain_vertex(surface, p10, origin_x + x1, origin_z + z0)
@@ -171,6 +199,32 @@ func _build_terrain_mesh(cell: Vector2i) -> ArrayMesh:
             _add_terrain_vertex(surface, p01, origin_x + x0, origin_z + z1)
             _add_terrain_vertex(surface, p11, origin_x + x1, origin_z + z1)
     return surface.commit()
+
+func _terrain_boundary_height(cell: Vector2i, local_x: float, local_z: float, origin_x: float, origin_z: float) -> float:
+    const EDGE_SEGMENTS := 8
+    var half := region_size * 0.5
+    var on_x_edge := absf(absf(local_x) - half) < 0.001
+    var on_z_edge := absf(absf(local_z) - half) < 0.001
+    if not on_x_edge and not on_z_edge:
+        return _height_at(origin_x + local_x, origin_z + local_z)
+    var edge_step := region_size / float(EDGE_SEGMENTS)
+    if on_x_edge:
+        var edge_x := origin_x + local_x
+        var x_edge_coordinate := (local_z + half) / edge_step
+        var x_lower_index := clampi(floori(x_edge_coordinate), 0, EDGE_SEGMENTS)
+        var x_upper_index := mini(x_lower_index + 1, EDGE_SEGMENTS)
+        var x_blend := clampf(x_edge_coordinate - float(x_lower_index), 0.0, 1.0)
+        var x_lower_z := origin_z - half + float(x_lower_index) * edge_step
+        var x_upper_z := origin_z - half + float(x_upper_index) * edge_step
+        return lerpf(_height_at(edge_x, x_lower_z), _height_at(edge_x, x_upper_z), x_blend)
+    var edge_z := origin_z + local_z
+    var z_edge_coordinate := (local_x + half) / edge_step
+    var z_lower_index := clampi(floori(z_edge_coordinate), 0, EDGE_SEGMENTS)
+    var z_upper_index := mini(z_lower_index + 1, EDGE_SEGMENTS)
+    var z_blend := clampf(z_edge_coordinate - float(z_lower_index), 0.0, 1.0)
+    var z_lower_x := origin_x - half + float(z_lower_index) * edge_step
+    var z_upper_x := origin_x - half + float(z_upper_index) * edge_step
+    return lerpf(_height_at(z_lower_x, edge_z), _height_at(z_upper_x, edge_z), z_blend)
 
 func _add_terrain_vertex(surface: SurfaceTool, point: Vector3, world_x: float, world_z: float) -> void:
     surface.set_normal(_terrain_normal(world_x, world_z))

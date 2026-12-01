@@ -150,3 +150,13 @@ The current Afterfall 3D project is an early procedural survival slice. This mil
 - The starter area retains its existing smooth flattening blend.
 - `terrain_continuity_test.gd` verifies 17 shared border vertices and samples a 2 km area for elevated terrain.
 - This is procedural terrain geometry, not authored landmarks, cave interiors, road networks, or final art. Mobile frame-time and memory budgets still require profiling on a real Android device.
+
+## 14. Runtime terrain LOD and collision streaming
+
+- Active cells inside the configured Chebyshev radius use a 16 × 16 terrain grid and own a trimesh collision body.
+- Prefetched cells outside the active radius use an 8 × 8 terrain grid and do not allocate terrain collision.
+- When the player crosses a cell boundary, already-resident cells are promoted or demoted in place; their region roots and biome features are retained.
+- Terrain border heights are sampled from a shared 8-segment edge profile. The 16-segment active edge interpolates the same coarse edge samples as its 8-segment neighbor, preventing geometric cracks across mixed LOD boundaries.
+- The runtime test checks near/far vertex budgets, collision presence/absence, and promotion of a previously prefetched region.
+- The continuity test checks matching heights at every shared near/far edge coordinate.
+- This is a geometry and collision workload reduction, not a measured Android FPS guarantee. Device profiling remains a release gate.
