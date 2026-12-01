@@ -173,3 +173,10 @@ Open the transferred 0.1.1 APK installer on RMX3710, approve the compatible upda
 - Focused Afterfall tests: 6 passed, 0 failed. Full serial suite: 196 passed, 0 failed, 0 skipped (113.5 seconds).
 - Source files: `Games/Afterfall/save-system.js`, `afterfall.js`, `index.html`, `afterfall.css`, `game.json`; QA scenario and tests updated.
 - Next: inventory and crafting gameplay loop; APK work remains deferred.
+
+## 2026-12-01 Production readiness gate policy
+- Added `Platform/Engines/game-production-readiness-gate.mjs`, a deterministic evaluator that blocks production release unless the manifest declares an approved 3D runtime (Unreal 5, Godot 4 or Unity 6), production/release-candidate status, matching validated engine build, non-empty asset inventory, and eight evidence categories (engine build, 3D assets, character animation, combat validation, performance budget, physical-device playtest, accessibility review, release security review).
+- Added five unit tests. The current Afterfall `web-canvas-2d` / `alpha-playable` manifest is explicitly blocked; a fully evidenced synthetic Unreal release candidate passes the policy test only.
+- Updated `Docs/ASTRA_GAME_QUALITY_INTELLIGENCE.md` with the policy and its boundaries. The evaluator is not yet wired to a release API; evidence references require trusted server-side verification before release enforcement.
+- Full sequential repository suite: 201 passed, 0 failed, 0 cancelled, 0 skipped (69.59 seconds test duration). Syntax check passed.
+- No engine was installed; no Unreal/Godot/Unity build is claimed. No APK/device work. Changes not yet committed at this checkpoint.
