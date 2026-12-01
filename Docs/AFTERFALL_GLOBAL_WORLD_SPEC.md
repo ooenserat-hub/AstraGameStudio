@@ -197,3 +197,10 @@ The current Afterfall 3D project is an early procedural survival slice. The runt
 - Landmark placement is deterministic and anchor-only. It does not duplicate across repeated macro-atlas tiles.
 - `landmark_runtime_test.gd` verifies all five anchors, mesh geometry, metadata, uniqueness, and non-anchor exclusion in Godot runtime.
 - These are original low-poly gameplay blockouts inspired by real-world geography, not accurate historical reconstructions or final art. Collision, interiors, traversal routes, mission scripting, cultural detail review, and final assets remain follow-on work.
+## 19. Landmark collision and walk-through access pass
+
+- Landmark blockout solids now receive dedicated `StaticBody3D` and `CollisionShape3D` components on the player/world collision layer, tagged as `landmark_collision` for diagnostics.
+- Box architecture uses matching box colliders; columns and pyramid masses use conservative cylinder collision approximations. These are gameplay blockout colliders, not final detailed collision meshes.
+- The Petra-inspired facade was split into left/right wings and a lintel so the central entrance remains physically open instead of being blocked by one full-width wall.
+- The landmark runtime test now checks that every landmark has collision bodies and shapes, that colliders are tagged, and that the Petra entrance corridor remains free of blocking colliders.
+- Detailed interior layouts, stairs, ladders, destructible geometry, per-surface traversal tags, and final navigation baking remain future work.

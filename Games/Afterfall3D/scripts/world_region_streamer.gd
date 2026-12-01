@@ -393,55 +393,72 @@ func _build_landmark_structure(parent: Node3D, structure_id: String) -> void:
     var water_color := Color(0.07, 0.22, 0.29)
     match structure_id:
         "petra_facade":
-            _add_box(parent, Vector3(0.0, 5.0, 0.0), Vector3(34.0, 10.0, 3.0), sandstone)
-            _add_box(parent, Vector3(0.0, 2.8, -1.9), Vector3(8.0, 5.6, 0.2), dark_stone)
-            for x in [-10.0, -3.5, 3.5, 10.0]:
+            # Split the facade around a real walk-through entrance; collision follows the openings.
+            _add_landmark_box(parent, Vector3(-10.5, 5.0, 0.0), Vector3(13.0, 10.0, 3.0), sandstone)
+            _add_landmark_box(parent, Vector3(10.5, 5.0, 0.0), Vector3(13.0, 10.0, 3.0), sandstone)
+            _add_landmark_box(parent, Vector3(0.0, 8.6, 0.0), Vector3(8.0, 2.8, 3.0), sandstone)
+            for x in [-13.0, -8.0, 8.0, 13.0]:
                 _add_landmark_cylinder(parent, Vector3(x, 3.8, -2.2), 0.55, 0.72, 7.6, pale_stone, 12)
-                _add_box(parent, Vector3(x, 7.9, -2.2), Vector3(1.7, 0.8, 1.7), sandstone)
-            _add_box(parent, Vector3(0.0, 8.7, -2.0), Vector3(27.0, 1.2, 2.0), pale_stone)
+                _add_landmark_box(parent, Vector3(x, 7.9, -2.2), Vector3(1.7, 0.8, 1.7), sandstone)
+            _add_landmark_box(parent, Vector3(0.0, 8.7, -2.0), Vector3(27.0, 1.2, 2.0), pale_stone)
             var pediment := CylinderMesh.new()
             pediment.top_radius = 0.05
             pediment.bottom_radius = 7.0
             pediment.height = 3.2
             pediment.radial_segments = 3
             _add_mesh(parent, pediment, Vector3(0.0, 10.8, -2.0), Vector3(1.0, 1.0, 0.55), sandstone)
-            _add_box(parent, Vector3(0.0, 0.35, 8.0), Vector3(26.0, 0.7, 12.0), sandstone.darkened(0.08))
+            _add_landmark_box(parent, Vector3(0.0, 0.35, 8.0), Vector3(26.0, 0.7, 12.0), sandstone.darkened(0.08))
         "giza_pyramids":
-            _add_box(parent, Vector3(0.0, 0.25, 0.0), Vector3(58.0, 0.5, 48.0), Color(0.55, 0.43, 0.29))
+            _add_landmark_box(parent, Vector3(0.0, 0.25, 0.0), Vector3(58.0, 0.5, 48.0), Color(0.55, 0.43, 0.29))
             _add_landmark_pyramid(parent, Vector3(-12.0, 7.5, 0.0), 13.0, 15.0, pale_stone)
             _add_landmark_pyramid(parent, Vector3(12.0, 5.0, -5.0), 9.0, 10.0, sandstone)
             _add_landmark_pyramid(parent, Vector3(0.0, 3.2, 13.0), 6.0, 6.4, Color(0.61, 0.52, 0.39))
         "paris_tower_bridge":
-            _add_box(parent, Vector3(0.0, 0.5, 0.0), Vector3(42.0, 1.0, 32.0), Color(0.36, 0.34, 0.29))
+            _add_landmark_box(parent, Vector3(0.0, 0.5, 0.0), Vector3(42.0, 1.0, 32.0), Color(0.36, 0.34, 0.29))
             for x in [-4.5, 4.5]:
-                _add_box(parent, Vector3(x, 7.0, 0.0), Vector3(1.1, 13.0, 1.1), steel)
-                _add_box(parent, Vector3(x * 0.68, 12.0, 0.0), Vector3(1.0, 10.0, 1.0), steel)
-            _add_box(parent, Vector3(0.0, 10.0, 0.0), Vector3(8.0, 1.0, 1.0), steel)
-            _add_box(parent, Vector3(0.0, 17.0, 0.0), Vector3(4.5, 1.0, 1.0), steel)
+                _add_landmark_box(parent, Vector3(x, 7.0, 0.0), Vector3(1.1, 13.0, 1.1), steel)
+                _add_landmark_box(parent, Vector3(x * 0.68, 12.0, 0.0), Vector3(1.0, 10.0, 1.0), steel)
+            _add_landmark_box(parent, Vector3(0.0, 10.0, 0.0), Vector3(8.0, 1.0, 1.0), steel)
+            _add_landmark_box(parent, Vector3(0.0, 17.0, 0.0), Vector3(4.5, 1.0, 1.0), steel)
             _add_landmark_cylinder(parent, Vector3(0.0, 23.0, 0.0), 0.12, 0.12, 10.0, steel, 8)
-            _add_box(parent, Vector3(0.0, 1.8, 22.0), Vector3(42.0, 1.2, 5.0), pale_stone)
+            _add_landmark_box(parent, Vector3(0.0, 1.8, 22.0), Vector3(42.0, 1.2, 5.0), pale_stone)
             for x in [-17.0, -8.5, 8.5, 17.0]:
-                _add_box(parent, Vector3(x, 0.8, 22.0), Vector3(1.2, 3.0, 5.0), sandstone)
-            _add_box(parent, Vector3(0.0, -0.15, 22.0), Vector3(48.0, 0.25, 13.0), water_color)
+                _add_landmark_box(parent, Vector3(x, 0.8, 22.0), Vector3(1.2, 3.0, 5.0), sandstone)
+            _add_landmark_box(parent, Vector3(0.0, -0.15, 22.0), Vector3(48.0, 0.25, 13.0), water_color)
         "london_clock_bridge":
-            _add_box(parent, Vector3(0.0, 12.0, 0.0), Vector3(7.0, 24.0, 7.0), pale_stone)
-            _add_box(parent, Vector3(0.0, 25.0, 0.0), Vector3(9.0, 2.0, 9.0), sandstone)
+            _add_landmark_box(parent, Vector3(0.0, 12.0, 0.0), Vector3(7.0, 24.0, 7.0), pale_stone)
+            _add_landmark_box(parent, Vector3(0.0, 25.0, 0.0), Vector3(9.0, 2.0, 9.0), sandstone)
             _add_landmark_cylinder(parent, Vector3(0.0, 17.0, -3.65), 2.0, 2.0, 0.45, Color(0.88, 0.82, 0.65), 24)
-            _add_box(parent, Vector3(0.0, 28.0, 0.0), Vector3(5.0, 4.0, 5.0), dark_stone)
+            _add_landmark_box(parent, Vector3(0.0, 28.0, 0.0), Vector3(5.0, 4.0, 5.0), dark_stone)
             _add_landmark_cylinder(parent, Vector3(0.0, 32.0, 0.0), 0.0, 2.6, 5.0, dark_stone, 4)
-            _add_box(parent, Vector3(0.0, 1.5, 18.0), Vector3(46.0, 1.4, 7.0), pale_stone)
+            _add_landmark_box(parent, Vector3(0.0, 1.5, 18.0), Vector3(46.0, 1.4, 7.0), pale_stone)
             for x in [-18.0, -6.0, 6.0, 18.0]:
-                _add_box(parent, Vector3(x, 0.7, 18.0), Vector3(1.4, 3.0, 7.0), sandstone)
-            _add_box(parent, Vector3(0.0, -0.1, 18.0), Vector3(52.0, 0.2, 16.0), water_color)
+                _add_landmark_box(parent, Vector3(x, 0.7, 18.0), Vector3(1.4, 3.0, 7.0), sandstone)
+            _add_landmark_box(parent, Vector3(0.0, -0.1, 18.0), Vector3(52.0, 0.2, 16.0), water_color)
         "roman_forum":
-            _add_box(parent, Vector3(0.0, 0.4, 0.0), Vector3(38.0, 0.8, 30.0), pale_stone)
+            _add_landmark_box(parent, Vector3(0.0, 0.4, 0.0), Vector3(38.0, 0.8, 30.0), pale_stone)
             for x in [-13.0, -6.5, 6.5, 13.0]:
                 for z in [-8.0, 8.0]:
                     _add_landmark_cylinder(parent, Vector3(x, 4.0, z), 0.48, 0.62, 7.2, Color(0.67, 0.59, 0.46), 12)
-            _add_box(parent, Vector3(0.0, 8.0, -8.0), Vector3(30.0, 1.2, 2.0), sandstone)
-            _add_box(parent, Vector3(0.0, 8.0, 8.0), Vector3(30.0, 1.2, 2.0), sandstone)
-            _add_box(parent, Vector3(-17.0, 2.5, 0.0), Vector3(2.0, 5.0, 18.0), sandstone.darkened(0.12))
-            _add_box(parent, Vector3(17.0, 2.5, 0.0), Vector3(2.0, 5.0, 18.0), sandstone.darkened(0.12))
+            _add_landmark_box(parent, Vector3(0.0, 8.0, -8.0), Vector3(30.0, 1.2, 2.0), sandstone)
+            _add_landmark_box(parent, Vector3(0.0, 8.0, 8.0), Vector3(30.0, 1.2, 2.0), sandstone)
+            _add_landmark_box(parent, Vector3(-17.0, 2.5, 0.0), Vector3(2.0, 5.0, 18.0), sandstone.darkened(0.12))
+            _add_landmark_box(parent, Vector3(17.0, 2.5, 0.0), Vector3(2.0, 5.0, 18.0), sandstone.darkened(0.12))
+
+func _add_landmark_box(parent: Node3D, at: Vector3, size: Vector3, color: Color) -> void:
+    _add_box(parent, at, size, color)
+    var body := StaticBody3D.new()
+    body.name = "LandmarkCollision"
+    body.position = at
+    body.collision_layer = 1
+    body.collision_mask = 1
+    body.add_to_group("landmark_collision")
+    var collision := CollisionShape3D.new()
+    var box := BoxShape3D.new()
+    box.size = size
+    collision.shape = box
+    body.add_child(collision)
+    parent.add_child(body)
 
 func _add_landmark_pyramid(parent: Node3D, at: Vector3, half_width: float, height: float, color: Color) -> void:
     var pyramid := CylinderMesh.new()
@@ -451,6 +468,19 @@ func _add_landmark_pyramid(parent: Node3D, at: Vector3, half_width: float, heigh
     pyramid.radial_segments = 4
     pyramid.rings = 1
     _add_mesh(parent, pyramid, at, Vector3.ONE, color)
+    var body := StaticBody3D.new()
+    body.name = "LandmarkCollision"
+    body.position = at
+    body.collision_layer = 1
+    body.collision_mask = 1
+    body.add_to_group("landmark_collision")
+    var collision := CollisionShape3D.new()
+    var footprint := CylinderShape3D.new()
+    footprint.radius = half_width * 0.72
+    footprint.height = height
+    collision.shape = footprint
+    body.add_child(collision)
+    parent.add_child(body)
 
 func _add_landmark_cylinder(parent: Node3D, at: Vector3, top_radius: float, bottom_radius: float, height: float, color: Color, segments: int) -> void:
     var shape := CylinderMesh.new()
@@ -459,6 +489,19 @@ func _add_landmark_cylinder(parent: Node3D, at: Vector3, top_radius: float, bott
     shape.height = height
     shape.radial_segments = segments
     _add_mesh(parent, shape, at, Vector3.ONE, color)
+    var body := StaticBody3D.new()
+    body.name = "LandmarkCollision"
+    body.position = at
+    body.collision_layer = 1
+    body.collision_mask = 1
+    body.add_to_group("landmark_collision")
+    var collision := CollisionShape3D.new()
+    var cylinder := CylinderShape3D.new()
+    cylinder.radius = maxf(top_radius, bottom_radius)
+    cylinder.height = height
+    collision.shape = cylinder
+    body.add_child(collision)
+    parent.add_child(body)
 
 func _build_ecology_features(root: Node3D, biome_id: String, near_player: bool, rng: RandomNumberGenerator) -> void:
     var flower_habitat := biome_id in ["temperate_forest", "tropical_rainforest", "pine_forest", "grassland", "wetland", "river_valley", "oasis", "mangrove"]

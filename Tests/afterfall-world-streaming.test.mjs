@@ -63,6 +63,9 @@ test('streaming runtime is attached to the real Afterfall main scene and discove
   assert.match(streamer, /func _build_landmark_for_cell\(/);
   assert.match(streamer, /func _build_landmark_structure\(/);
   assert.match(streamer, /func _add_landmark_pyramid\(/);
+  assert.match(streamer, /func _add_landmark_box\(/);
+  assert.match(streamer, /StaticBody3D\.new\(\)/);
+  assert.match(streamer, /add_to_group\("landmark_collision"\)/);
   assert.match(streamer, /add_to_group\("world_landmark"\)/);
   assert.match(streamer, /add_to_group\("flora"\)/);
   assert.match(streamer, /add_to_group\("small_fauna"\)/);

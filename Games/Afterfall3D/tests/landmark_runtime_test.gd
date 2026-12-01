@@ -32,6 +32,16 @@ func _run() -> void:
         assert(landmark.get_meta("country") != "", "landmark must retain its country metadata")
         var meshes := landmark.find_children("*", "MeshInstance3D", true, false)
         assert(meshes.size() >= int(fixture.meshes), "landmark must contain actual 3D mesh geometry")
+        var collision_bodies := landmark.find_children("*", "StaticBody3D", true, false)
+        var collision_shapes := landmark.find_children("*", "CollisionShape3D", true, false)
+        assert(collision_bodies.size() > 0, "landmark must block player movement at solid structures")
+        assert(collision_shapes.size() >= collision_bodies.size(), "every landmark collision body must have a shape")
+        for body in collision_bodies:
+            assert(body.is_in_group("landmark_collision"), "landmark colliders must be tagged for diagnostics")
+        if fixture.id == "petra_inspired":
+            for body in collision_bodies:
+                var at: Vector3 = body.position
+                assert(not (absf(at.x) < 4.0 and at.y < 7.0 and absf(at.z) < 1.6), "Petra facade entrance must remain physically open")
         region.queue_free()
 
     var non_anchor := Node3D.new()
