@@ -133,7 +133,7 @@ test('domain APIs connect assets, plugins, tasks, settings and screen modules', 
     const gamesResponse = await call('/api/v1/games');
     assert.equal(gamesResponse.status, 200);
     const games = (await gamesResponse.json()).items;
-    assert.equal(games.length, 3);
+    assert.equal(games.length, 4);
     assert.equal(games[0].id, 'starfall');
     assert.equal(games[0].runtime, 'web-canvas-2d');
     assert.equal(games[1].id, 'coin-catcher');
@@ -141,6 +141,9 @@ test('domain APIs connect assets, plugins, tasks, settings and screen modules', 
     assert.equal(games[1].status, 'playable-prototype');
     assert.equal(games[2].id, 'afterfall');
     assert.equal(games[2].entry, '/afterfall/');
+    assert.equal(games[3].id, 'afterfall-3d');
+    assert.equal(games[3].runtime, 'godot-4');
+    assert.equal(games[3].entry, '/afterfall-3d/');
     assert.equal((await call('/game/')).status, 200);
     assert.equal((await call('/game.css')).status, 200);
     assert.equal((await call('/game.js')).status, 200);

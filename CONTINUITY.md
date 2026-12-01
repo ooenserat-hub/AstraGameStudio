@@ -188,3 +188,15 @@ Open the transferred 0.1.1 APK installer on RMX3710, approve the compatible upda
 - Added API integration test proving Afterfall is blocked for its Canvas 2D runtime, missing validated Unreal engine and absent release evidence; it also verifies diagnostics and 404 behavior.
 - Focused tests: 10 passed. Full sequential suite: 202 passed, 0 failed, 0 skipped, 0 cancelled (57.61 seconds test duration).
 - No APK or engine installation was attempted. No claim of 3D build or commercial readiness.
+
+
+## 2026-12-01 Afterfall Godot 3D track created
+- User approved Godot 4 as Afterfall's production engine, replacing the Unreal-first decision for this game. Existing browser Canvas 2D alpha remains as legacy; no existing files were deleted.
+- Downloaded official Godot 4.7.2 stable Windows x86_64 portable archive to `C:\Users\user2\Tools\Godot-4.7.2` outside the repository. Local archive SHA-256: `731980F9608D61333E5BAF54A2EF17210ACC7A538446C0CB9969F002ACA1E953`. Godot `--version` returned `4.7.2.stable.official.ed1daf0bf`.
+- Configured user environment variable `ASTRA_GODOT_EXECUTABLE` to the portable executable path and extended `OpenSourceIntegrationRegistry` to honor this explicit executable override.
+- Created `Games/Afterfall3D/` native Godot project: `project.godot`, `scenes/main.tscn`, game/player/infected/scrap/touch-control scripts, launch information page, and game manifest. Includes procedural 3D sector, ruins, forest edge, lighting/fog, boundaries, player movement/melee/health, infected pursuit and obstacle steering, waves, scrap pickups, HUD, keyboard and touch controls. Geometry is still placeholder primitives, not production art.
+- Registered `afterfall-3d` in the API game catalog, added `/afterfall-3d/` launch information route and Godot-aware production readiness discovery. The readiness gate intentionally remains BLOCKED because Godot project import/build and all release evidence are not yet verified.
+- Added `Tests/afterfall-godot-project.test.mjs`, API tests and registry test. Focused suite: 15 passed, 0 failed.
+- Godot headless editor/import attempt could not complete under severe memory pressure. Host is 3.63 GB RAM while official editor minimum is 4 GB; free memory dropped to ~20–80 MB. The process was stopped. Godot version is confirmed, but project parser/import/runtime/render/Android export have NOT been verified. Do not claim the project is playable until validated on a machine with adequate free RAM.
+- User's existing local untracked paths `.astra/`, `.vscode/`, `Android/Afterfall/`, `Tests/afterfall-android-wrapper.test.mjs` remain untouched. Temporary PowerShell helper files `_tmp-update-godot-api.ps1` and `_tmp-add-production-route.ps1` were created during editing and should be removed before committing.
+- No APK was built or changed.

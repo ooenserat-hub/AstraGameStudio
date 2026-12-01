@@ -64,3 +64,7 @@ This is a playable alpha slice, not a commercially releasable or revenue-enabled
 - The Afterfall Playwright scenario passed on desktop (1280×800) and mobile/touch (390×844), including movement, scrap collection, melee elimination, enemy removal, damage handling and continued play after one hit.
 - The API catalog, game page and nested CSS/JavaScript routes returned successful responses.
 - These are automated browser acceptance results, not a substitute for a physical Android playtest or human assessment of fun and balance.
+
+
+## Engine decision update — 2026-12-01
+The approved production direction is now Godot 4.7.2 and a separate native 3D project at `Games/Afterfall3D/`. The Canvas 2D build documented above is retained as the legacy browser alpha and is not the new 3D production target. See `Docs/AFTERFALL_GODOT_3D.md` for current implementation, host constraints, and unverified gates.

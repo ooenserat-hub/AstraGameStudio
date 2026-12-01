@@ -54,3 +54,18 @@ test('registry returns null for unknown integration identifiers', async () => {
   assert.equal(await registry.get('../godot'), null);
   assert.equal(await registry.get('unknown-tool'), null);
 });
+
+
+test('Godot registry honors an explicit portable executable path without requiring PATH mutation', async () => {
+  const root = await mkdtemp(path.join(os.tmpdir(), 'astra-godot-override-'));
+  try {
+    const executable = path.join(root, 'Godot.exe');
+    await writeFile(executable, 'portable Godot test fixture');
+    const registry = new OpenSourceIntegrationRegistry({ repositoryRoot: root, env: { ASTRA_GODOT_EXECUTABLE: executable, PATH: '' }, probeVersions: false });
+    const godot = await registry.get('godot');
+    assert.equal(godot.status, 'ready');
+    assert.equal(godot.executableFound, true);
+    assert.equal(godot.detectionSource, 'environment-override');
+    assert.equal((await registry.resolveExecutable('godot')).path, executable);
+  } finally { await rm(root, { recursive: true, force: true }); }
+});

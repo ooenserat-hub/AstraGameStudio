@@ -84,7 +84,7 @@ test('Task Engine runs Playwright gameplay smoke tests on desktop and mobile', a
     }
     const gamesResponse = await call('/api/v1/games');
     assert.equal(gamesResponse.status, 200);
-    assert.deepEqual((await gamesResponse.json()).items.map(game => game.id), ['starfall', 'coin-catcher', 'afterfall']);
+    assert.deepEqual((await gamesResponse.json()).items.map(game => game.id), ['starfall', 'coin-catcher', 'afterfall', 'afterfall-3d']);
     for (const [route, marker] of [['/coin-catcher/', 'COIN CATCHER'], ['/coin-catcher.css', 'touch-action:none'], ['/coin-catcher.js', '__ASTRA_GAME_TEST__']]) {
       const assetResponse = await call(route);
       assert.equal(assetResponse.status, 200, route);

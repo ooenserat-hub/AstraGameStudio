@@ -38,7 +38,11 @@ test('API serves the UI and connects health, project, engine and diagnostics rou
     assert.equal(health.database, 'connected');
 
     const games = await fetch(base + '/api/v1/games').then(r => r.json());
-    assert.deepEqual(games.items.map(game => game.id), ['starfall', 'coin-catcher', 'afterfall']);
+    assert.deepEqual(games.items.map(game => game.id), ['starfall', 'coin-catcher', 'afterfall', 'afterfall-3d']);
+    const afterfall3dPage = await fetch(base + '/afterfall-3d/');
+    assert.equal(afterfall3dPage.status, 200);
+    assert.match(await afterfall3dPage.text(), /native Godot 3D project/);
+
     const afterfallPage = await fetch(base + '/afterfall/');
     assert.equal(afterfallPage.status, 200);
     assert.match(await afterfallPage.text(), /AFTERFALL/);
@@ -172,5 +176,27 @@ test('production readiness API evaluates the checked-in game manifest and record
     assert.ok(diagnostics.items.some(item => item.code === 'GAME_PRODUCTION_GATE_BLOCKED'));
     const missing = await fetch(base + '/api/v1/games/not-a-game/production-readiness');
     assert.equal(missing.status, 404);
+  } finally { await app.close(); await rm(root, { recursive: true, force: true }); }
+});
+
+
+test('Godot Afterfall 3D is registered and its native project readiness is blocked until a verified import and release evidence exist', async () => {
+  const root = await mkdtemp(path.join(os.tmpdir(), 'astra-godot-game-'));
+  const app = await createAstraApi({ databasePath: path.join(root, 'data.sqlite'), workspaceRoot: path.join(root, 'projects'), port: 0 });
+  const address = await app.listen();
+  const base = 'http://127.0.0.1:' + address.port;
+  try {
+    const games = await fetch(base + '/api/v1/games').then(response => response.json());
+    assert.ok(games.items.some(game => game.id === 'afterfall-3d' && game.runtime === 'godot-4' && game.entry === '/afterfall-3d/'));
+    const launch = await fetch(base + '/afterfall-3d/');
+    assert.equal(launch.status, 200);
+    assert.match(await launch.text(), /This is the native Godot 3D project/);
+    const response = await fetch(base + '/api/v1/games/afterfall-3d/production-readiness');
+    assert.equal(response.status, 200);
+    const payload = await response.json();
+    assert.equal(payload.readiness.decision, 'BLOCKED');
+    assert.equal(payload.readiness.productionReady, false);
+    assert.ok(payload.readiness.findings.some(item => item.code === 'ENGINE_BUILD_NOT_VERIFIED'));
+    assert.ok(payload.readiness.findings.some(item => item.code === 'GAME_STATUS_NOT_RELEASE_CANDIDATE'));
   } finally { await app.close(); await rm(root, { recursive: true, force: true }); }
 });

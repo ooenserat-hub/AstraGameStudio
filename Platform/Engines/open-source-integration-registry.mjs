@@ -1,4 +1,4 @@
-﻿import { access, readFile, readdir, stat } from 'node:fs/promises';
+import { access, readFile, readdir, stat } from 'node:fs/promises';
 import path from 'node:path';
 import { execFile } from 'node:child_process';
 import { promisify } from 'node:util';
@@ -8,7 +8,7 @@ const MODULE_DIR = path.dirname(fileURLToPath(import.meta.url));
 
 const execFileAsync = promisify(execFile);
 const TOOL_DEFINITIONS = Object.freeze([
-  { id: 'godot', name: 'Godot Engine', category: 'game-engine', repository: 'https://github.com/godotengine/godot', license: 'MIT', executables: ['godot.exe', 'godot4.exe', 'godot'], versionArgs: ['--version'], roots: ['ProgramFiles/Godot', 'ProgramFiles/Godot Engine', 'LOCALAPPDATA/Programs/Godot'], supports: ['2d', '3d', 'project-create', 'headless-import', 'export'], notes: 'Independent optional engine; does not replace the existing Unreal Engine direction.' },
+  { id: 'godot', name: 'Godot Engine', category: 'game-engine', repository: 'https://github.com/godotengine/godot', license: 'MIT', envExecutable: 'ASTRA_GODOT_EXECUTABLE', executables: ['godot.exe', 'godot4.exe', 'godot'], versionArgs: ['--version'], roots: ['ProgramFiles/Godot', 'ProgramFiles/Godot Engine', 'LOCALAPPDATA/Programs/Godot'], supports: ['2d', '3d', 'project-create', 'headless-import', 'export'], notes: 'Independent optional engine; does not replace the existing Unreal Engine direction.' },
   { id: 'blender', name: 'Blender', category: '3d-content-tool', repository: 'https://projects.blender.org/blender/blender', license: 'GPL-3.0-or-later', executables: ['blender.exe', 'blender'], versionArgs: ['--version'], roots: ['ProgramFiles/Blender Foundation', 'ProgramFilesX86/Blender Foundation', 'LOCALAPPDATA/Programs/Blender Foundation'], enumerateChildren: true, supports: ['3d-modeling', 'uv', 'materials', 'animation', 'background-python', 'gltf-export'], notes: 'External process integration; source and .blend files remain user-owned.' },
   { id: 'krita', name: 'Krita', category: '2d-content-tool', repository: 'https://invent.kde.org/graphics/krita', license: 'GPL version 3 (SPDX qualifier pending)', executables: ['krita.exe', 'krita'], versionArgs: ['--version'], roots: ['ProgramFiles/Krita (x64)', 'ProgramFiles/Krita', 'LOCALAPPDATA/Programs/Krita'], supports: ['2d-art', 'textures', 'sprites', 'image-export'], notes: 'External process integration; automation is limited to supported command-line behavior.' },
   { id: 'material-maker', name: 'Material Maker', category: 'material-authoring-tool', repository: 'https://github.com/RodZill4/material-maker', license: 'MIT', executables: ['MaterialMaker.exe', 'material-maker.exe', 'material-maker'], roots: ['ProgramFiles/Material Maker', 'LOCALAPPDATA/Programs/Material Maker'], supports: ['procedural-materials', 'node-graphs', 'texture-export'], notes: 'Runtime and export capabilities depend on the installed release and its Godot requirements.' },
@@ -87,7 +87,11 @@ export class OpenSourceIntegrationRegistry {
     return [...new Set(directories.map(value => path.resolve(value)))];
   }
 
-  async resolveExternal(definition) {
+async resolveExternal(definition) {
+    const configuredExecutable = definition.envExecutable ? this.env[definition.envExecutable] : null;
+    if (typeof configuredExecutable === 'string' && configuredExecutable.trim() && await isFile(path.resolve(configuredExecutable))) {
+      return { path: path.resolve(configuredExecutable), source: 'environment-override' };
+    }
     const directories = await this.candidateDirectories(definition);
     for (const directory of directories) {
       for (const executable of definition.executables) {

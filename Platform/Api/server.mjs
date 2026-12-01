@@ -61,6 +61,7 @@ const STATIC_FILES = new Map([
   ['/afterfall.css', ['../../Games/Afterfall/afterfall.css', 'text/css; charset=utf-8']],
   ['/afterfall.js', ['../../Games/Afterfall/afterfall.js', 'text/javascript; charset=utf-8']],
   ['/afterfall/save-system.js', ['../../Games/Afterfall/save-system.js', 'text/javascript; charset=utf-8']],
+  ['/afterfall-3d/', ['../../Games/Afterfall3D/launch.html', 'text/html; charset=utf-8']],
   ['/afterfall/afterfall.css', ['../../Games/Afterfall/afterfall.css', 'text/css; charset=utf-8']],
   ['/afterfall/afterfall.js', ['../../Games/Afterfall/afterfall.js', 'text/javascript; charset=utf-8']],
   ['/scene/', ['../../Games/SceneRuntime/index.html', 'text/html; charset=utf-8']],
@@ -770,19 +771,30 @@ export async function createAstraApi({ databasePath = path.join(DEFAULT_DATA, 'a
         send(response, 200, { scene: saved });
       } else if (request.method === 'GET' && /^\/api\/v1\/games\/[a-z0-9-]+\/production-readiness$/.test(url.pathname)) {
         const gameId = url.pathname.split('/')[4];
-        const manifestPaths = { starfall: '../../Games/FirstPlayable/game.json', 'coin-catcher': '../../Games/CoinCatcher/game.json', afterfall: '../../Games/Afterfall/game.json' };
+        const manifestPaths = { starfall: '../../Games/FirstPlayable/game.json', 'coin-catcher': '../../Games/CoinCatcher/game.json', afterfall: '../../Games/Afterfall/game.json', 'afterfall-3d': '../../Games/Afterfall3D/game.json' };
         const relativeManifest = manifestPaths[gameId];
         if (!relativeManifest) throw Object.assign(new Error('Game not found'), { status: 404 });
         const manifest = JSON.parse((await readFile(path.resolve(HERE, relativeManifest), 'utf8')).replace(String.fromCharCode(0xFEFF), ''));
         if (manifest.id !== gameId) throw Object.assign(new Error('Game manifest identity mismatch'), { status: 500 });
-        const installations = await engines.discover();
-        const matchingEngine = manifest.runtime === 'unreal-5' ? installations.find(item => item.status === 'editor-found') : null;
-        const result = gameProductionReadinessGate.evaluate({ manifest, evidence: {}, engine: { available: Boolean(matchingEngine), validated: Boolean(matchingEngine), runtime: matchingEngine ? 'unreal-5' : null } });
+        let engineAvailable = false;
+        let detectedRuntime = null;
+        if (manifest.runtime === 'unreal-5') {
+          const installations = await engines.discover();
+          engineAvailable = installations.some(item => item.status === 'editor-found');
+          detectedRuntime = engineAvailable ? 'unreal-5' : null;
+        } else if (manifest.runtime === 'godot-4') {
+          const integration = await openSourceIntegrations.get('godot');
+          const executable = await openSourceIntegrations.resolveExecutable('godot');
+          engineAvailable = integration?.executableFound === true && Boolean(executable?.path);
+          detectedRuntime = engineAvailable ? 'godot-4' : null;
+        }
+
+        const result = gameProductionReadinessGate.evaluate({ manifest, evidence: {}, engine: { available: engineAvailable, validated: false, runtime: detectedRuntime } });
         diagnostics.add({ component: 'game-production-readiness', severity: result.productionReady ? 'info' : 'warning', code: result.productionReady ? 'GAME_PRODUCTION_GATE_PASSED' : 'GAME_PRODUCTION_GATE_BLOCKED', message: result.productionReady ? 'Game passed the production readiness policy' : 'Game is blocked from production release', details: { gameId, blockerCount: result.blockerCount, findings: result.findings } });
         send(response, 200, { readiness: result });      } else if (request.method === 'GET' && url.pathname === '/api/v1/games') {
-        const manifestPaths = ['../../Games/FirstPlayable/game.json', '../../Games/CoinCatcher/game.json', '../../Games/Afterfall/game.json'];
+        const manifestPaths = ['../../Games/FirstPlayable/game.json', '../../Games/CoinCatcher/game.json', '../../Games/Afterfall/game.json', '../../Games/Afterfall3D/game.json'];
         const manifests = await Promise.all(manifestPaths.map(async relative => JSON.parse((await readFile(path.resolve(HERE, relative), 'utf8')).replace(String.fromCharCode(0xFEFF), ''))));
-        const expected = new Map([['starfall', '/game/'], ['coin-catcher', '/coin-catcher/'], ['afterfall', '/afterfall/']]);
+        const expected = new Map([['starfall', '/game/'], ['coin-catcher', '/coin-catcher/'], ['afterfall', '/afterfall/'], ['afterfall-3d', '/afterfall-3d/']]);
         if (manifests.length !== expected.size || manifests.some(manifest => !manifest || expected.get(manifest.id) !== manifest.entry)) throw Object.assign(new Error('Game manifest registry is invalid'), { status: 500 });
         send(response, 200, { items: manifests });
       } else if (request.method === 'GET' && url.pathname === '/api/v1/projects') {
