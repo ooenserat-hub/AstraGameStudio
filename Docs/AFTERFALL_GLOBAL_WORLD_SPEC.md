@@ -132,3 +132,12 @@ A region is production-ready only when:
 ## 11. Honest status
 
 The current Afterfall 3D project is an early procedural survival slice. This milestone adds a connected-world data contract and runtime region streaming with placeholder geometry. It does not claim a finished planet-scale world, authored landmarks, final art, fully modelled characters, parachuting or climbing. Track each feature with implementation and test evidence.
+
+## 12. Region coordinate contract (runtime)
+
+- Region cell `(x, z)` owns the world-space rectangle `[x * region_size, (x + 1) * region_size]` × `[z * region_size, (z + 1) * region_size]`.
+- The region root is positioned at the cell center: `((x + 0.5) * region_size, 0, (z + 0.5) * region_size)`.
+- Terrain vertices remain local and centered around the region root, spanning `-region_size / 2` through `+region_size / 2`.
+- Terrain height sampling uses the corresponding world-space vertex coordinates, not the cell corner as the local origin.
+- Runtime regression verifies origin-cell bounds, 256 m mesh dimensions, and the shifted cell `(3, 0)` covering world X `768..1024`.
+- This contract prevents gaps and player/terrain mismatch at region transitions. Any future change to cell indexing, terrain origin, or region size must update the same regression test.

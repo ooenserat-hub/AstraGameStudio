@@ -121,7 +121,7 @@ func _create_region(cell: Vector2i, near_player: bool) -> void:
     var biome_id := _biome_for_cell(cell)
     var root := Node3D.new()
     root.name = "Region_%d_%d_%s" % [cell.x, cell.y, biome_id]
-    root.position = Vector3(float(cell.x) * region_size, 0.0, float(cell.y) * region_size)
+    root.position = Vector3((float(cell.x) + 0.5) * region_size, 0.0, (float(cell.y) + 0.5) * region_size)
     add_child(root)
     _regions[cell] = root
 
@@ -147,8 +147,8 @@ func _build_terrain_mesh(cell: Vector2i) -> ArrayMesh:
     var surface := SurfaceTool.new()
     surface.begin(Mesh.PRIMITIVE_TRIANGLES)
     var step := region_size / float(SUBDIVISIONS)
-    var origin_x := float(cell.x) * region_size
-    var origin_z := float(cell.y) * region_size
+    var origin_x := (float(cell.x) + 0.5) * region_size
+    var origin_z := (float(cell.y) + 0.5) * region_size
     for z in range(SUBDIVISIONS):
         for x in range(SUBDIVISIONS):
             var x0 := -region_size * 0.5 + float(x) * step
