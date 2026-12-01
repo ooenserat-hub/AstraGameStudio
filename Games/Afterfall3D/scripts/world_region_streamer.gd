@@ -18,6 +18,7 @@ var _last_center := Vector2i(2147483647, 2147483647)
 var _refresh_timer := 0.0
 var _height_noise: FastNoiseLite
 var _detail_noise: FastNoiseLite
+var _ridge_noise: FastNoiseLite
 
 func _ready() -> void:
     _height_noise = FastNoiseLite.new()
@@ -29,6 +30,10 @@ func _ready() -> void:
     _detail_noise.seed = 1947
     _detail_noise.frequency = 0.022
     _detail_noise.fractal_octaves = 2
+    _ridge_noise = FastNoiseLite.new()
+    _ridge_noise.seed = 42871
+    _ridge_noise.frequency = 0.0012
+    _ridge_noise.fractal_octaves = 3
     _load_biome_catalog()
     _resolve_target()
     _refresh_timer = 0.0
@@ -183,7 +188,14 @@ func _height_at(world_x: float, world_z: float) -> float:
     var distance_from_start := Vector2(world_x, world_z).length()
     var blend := clampf((distance_from_start - 24.0) / 48.0, 0.0, 1.0)
     blend = blend * blend * (3.0 - 2.0 * blend)
-    return (broad + detail) * blend
+    var continental := _ridge_noise.get_noise_2d(world_x, world_z)
+    var mountain_mask := smoothstep(0.05, 0.58, continental)
+    var ridges: float = pow(1.0 - abs(_height_noise.get_noise_2d(world_x * 1.8, world_z * 1.8)), 3.0)
+    var mountain_height := mountain_mask * (12.0 + ridges * 42.0)
+    var river_axis := sin(world_x * 0.0017) * 85.0
+    var river_distance: float = absf(world_z - river_axis)
+    var valley_mask := 1.0 - smoothstep(28.0, 115.0, river_distance)
+    return (broad + detail + mountain_height - valley_mask * 9.0) * blend
 
 func _biome_for_cell(cell: Vector2i) -> String:
     var macro_x := floori(float(cell.x) / 4.0)

@@ -141,3 +141,12 @@ The current Afterfall 3D project is an early procedural survival slice. This mil
 - Terrain height sampling uses the corresponding world-space vertex coordinates, not the cell corner as the local origin.
 - Runtime regression verifies origin-cell bounds, 256 m mesh dimensions, and the shifted cell `(3, 0)` covering world X `768..1024`.
 - This contract prevents gaps and player/terrain mismatch at region transitions. Any future change to cell indexing, terrain origin, or region size must update the same regression test.
+
+## 13. Continuous mountain and valley terrain
+
+- A separate seeded continental noise field creates broad mountain zones, while ridged detail creates more pronounced peaks.
+- A continuous curved valley profile carves a low corridor across cell boundaries.
+- Heights are sampled in world coordinates, so neighboring meshes share identical edge heights regardless of region creation order.
+- The starter area retains its existing smooth flattening blend.
+- `terrain_continuity_test.gd` verifies 17 shared border vertices and samples a 2 km area for elevated terrain.
+- This is procedural terrain geometry, not authored landmarks, cave interiors, road networks, or final art. Mobile frame-time and memory budgets still require profiling on a real Android device.
