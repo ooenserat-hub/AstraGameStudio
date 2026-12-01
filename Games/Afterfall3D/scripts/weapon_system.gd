@@ -88,6 +88,7 @@ func fire(origin_actor: Node3D, facing: Vector3) -> bool:
         var result := origin_actor.get_world_3d().direct_space_state.intersect_ray(query)
         if result.is_empty():
             continue
+        _spawn_impact_feedback(result)
         var target := result.get("collider") as Node
         if target != null and target.is_in_group("infected") and target.has_method("take_damage"):
             target.take_damage(int(weapon.damage))
@@ -131,6 +132,47 @@ func cycle_weapon(direction: int = 1) -> bool:
 
 func is_automatic() -> bool:
     return not inventory.is_empty() and bool(inventory[equipped_index].automatic)
+
+func _spawn_impact_feedback(hit: Dictionary) -> void:
+    var scene := get_tree().current_scene
+    if not is_instance_valid(scene):
+        return
+    var hit_position: Vector3 = hit.get("position", Vector3.ZERO)
+    var hit_normal: Vector3 = hit.get("normal", Vector3.UP).normalized()
+    if hit_normal.length_squared() < 0.001:
+        hit_normal = Vector3.UP
+
+    var impact := MeshInstance3D.new()
+    var sphere := SphereMesh.new()
+    sphere.radius = 0.055
+    sphere.height = 0.11
+    impact.mesh = sphere
+    var material := StandardMaterial3D.new()
+    material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+    material.albedo_color = Color(1.0, 0.68, 0.28, 0.95)
+    material.emission_enabled = true
+    material.emission = Color(1.0, 0.32, 0.08)
+    material.emission_energy_multiplier = 2.0
+    material.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+    impact.material_override = material
+    impact.global_position = hit_position + hit_normal * 0.035
+    impact.scale = Vector3.ONE * 0.65
+    scene.add_child(impact)
+
+    var impact_light := OmniLight3D.new()
+    impact_light.light_color = Color(1.0, 0.48, 0.18)
+    impact_light.light_energy = 0.8
+    impact_light.omni_range = 1.4
+    impact_light.position = impact.global_position
+    scene.add_child(impact_light)
+
+    var tween := create_tween()
+    tween.set_parallel(true)
+    tween.tween_property(impact, "scale", Vector3.ONE * 0.12, 0.12)
+    tween.tween_property(material, "albedo_color:a", 0.0, 0.12)
+    tween.tween_property(impact_light, "light_energy", 0.0, 0.12)
+    tween.chain().tween_callback(impact.queue_free)
+    tween.tween_callback(impact_light.queue_free)
 
 func _flash_muzzle() -> void:
     if not is_instance_valid(muzzle_light):
