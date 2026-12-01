@@ -13,6 +13,8 @@ var _height_sampler: Callable
 var _road_mesh: ArrayMesh
 var _collision_body: StaticBody3D
 var _segment_count := 0
+var _graph_nodes: Dictionary = {}
+var _graph_edges: Array[Dictionary] = []
 
 func configure(cell: Vector2i, region_size: float, height_sampler: Callable, collision_enabled: bool) -> void:
     _cell = cell
@@ -26,6 +28,12 @@ func get_segment_count() -> int:
 
 func get_road_mesh() -> ArrayMesh:
     return _road_mesh
+
+func get_navigation_graph() -> Dictionary:
+    return {
+        "nodes": _graph_nodes.duplicate(true),
+        "edges": _graph_edges.duplicate(true)
+    }
 
 func set_collision_enabled(enabled: bool) -> void:
     if not is_inside_tree():
@@ -51,20 +59,68 @@ func set_collision_enabled(enabled: bool) -> void:
 
 func _build_network() -> void:
     _segment_count = 0
+    _graph_nodes.clear()
+    _graph_edges.clear()
     var surface := SurfaceTool.new()
     surface.begin(Mesh.PRIMITIVE_TRIANGLES)
     var half := _region_size * 0.5
     if posmod(_cell.y, ROAD_CELL_INTERVAL) == 0:
         _append_horizontal_road(surface, half)
+        _build_horizontal_graph()
         _segment_count += 1
     if posmod(_cell.x, ROAD_CELL_INTERVAL) == 0:
         _append_vertical_road(surface, half)
+        _build_vertical_graph()
         _segment_count += 1
     if _segment_count == 0:
         _road_mesh = null
         return
     _road_mesh = surface.commit()
     _road_mesh.surface_set_material(0, _make_road_material())
+
+func _build_horizontal_graph() -> void:
+    var world_z := (float(_cell.y) + 0.5) * _region_size
+    var center_x := (float(_cell.x) + 0.5) * _region_size
+    var west_id := "road:ew:%d:%d" % [_cell.y, _cell.x]
+    var center_id := "road:junction:%d:%d" % [_cell.x, _cell.y]
+    var east_id := "road:ew:%d:%d" % [_cell.y, _cell.x + 1]
+    var west_position := Vector3(float(_cell.x) * _region_size, float(_height_sampler.call(float(_cell.x) * _region_size, world_z)) + ROAD_SURFACE_OFFSET, world_z)
+    var center_position := Vector3(center_x, float(_height_sampler.call(center_x, world_z)) + ROAD_SURFACE_OFFSET + INTERSECTION_LAYER_OFFSET, world_z)
+    var east_position := Vector3(float(_cell.x + 1) * _region_size, float(_height_sampler.call(float(_cell.x + 1) * _region_size, world_z)) + ROAD_SURFACE_OFFSET, world_z)
+    _add_graph_node(west_id, west_position)
+    _add_graph_node(center_id, center_position)
+    _add_graph_node(east_id, east_position)
+    _add_graph_edge(west_id, center_id)
+    _add_graph_edge(center_id, east_id)
+
+func _build_vertical_graph() -> void:
+    var world_x := (float(_cell.x) + 0.5) * _region_size
+    var center_z := (float(_cell.y) + 0.5) * _region_size
+    var north_id := "road:ns:%d:%d" % [_cell.x, _cell.y]
+    var center_id := "road:junction:%d:%d" % [_cell.x, _cell.y]
+    var south_id := "road:ns:%d:%d" % [_cell.x, _cell.y + 1]
+    var north_position := Vector3(world_x, float(_height_sampler.call(world_x, float(_cell.y) * _region_size)) + ROAD_SURFACE_OFFSET + INTERSECTION_LAYER_OFFSET, float(_cell.y) * _region_size)
+    var center_position := Vector3(world_x, float(_height_sampler.call(world_x, center_z)) + ROAD_SURFACE_OFFSET + INTERSECTION_LAYER_OFFSET, center_z)
+    var south_position := Vector3(world_x, float(_height_sampler.call(world_x, float(_cell.y + 1) * _region_size)) + ROAD_SURFACE_OFFSET + INTERSECTION_LAYER_OFFSET, float(_cell.y + 1) * _region_size)
+    _add_graph_node(north_id, north_position)
+    _add_graph_node(center_id, center_position)
+    _add_graph_node(south_id, south_position)
+    _add_graph_edge(north_id, center_id)
+    _add_graph_edge(center_id, south_id)
+
+func _add_graph_node(node_id: String, world_position: Vector3) -> void:
+    if not _graph_nodes.has(node_id):
+        _graph_nodes[node_id] = {"id": node_id, "position": world_position}
+
+func _add_graph_edge(from_id: String, to_id: String) -> void:
+    var from_position: Vector3 = _graph_nodes[from_id]["position"]
+    var to_position: Vector3 = _graph_nodes[to_id]["position"]
+    _graph_edges.append({
+        "id": from_id + "->" + to_id,
+        "from": from_id,
+        "to": to_id,
+        "distance_meters": from_position.distance_to(to_position)
+    })
 
 func _append_horizontal_road(surface: SurfaceTool, half: float) -> void:
     var step := _region_size / float(SAMPLES_PER_REGION)

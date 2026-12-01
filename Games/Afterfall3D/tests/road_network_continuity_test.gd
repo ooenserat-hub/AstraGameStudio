@@ -21,6 +21,14 @@ func _edge_vertices_z(road: AfterfallWorldRoadNetwork, world_z: float) -> Array[
             result.append(world_vertex)
     return result
 
+func _assert_shared_graph_node(first: AfterfallWorldRoadNetwork, second: AfterfallWorldRoadNetwork, node_id: String) -> void:
+    var first_nodes: Dictionary = first.get_navigation_graph()["nodes"]
+    var second_nodes: Dictionary = second.get_navigation_graph()["nodes"]
+    assert(first_nodes.has(node_id) and second_nodes.has(node_id), "adjacent road chunks must publish the same stable graph node ID")
+    var first_position: Vector3 = first_nodes[node_id]["position"]
+    var second_position: Vector3 = second_nodes[node_id]["position"]
+    assert(first_position.distance_to(second_position) <= 0.0001, "shared graph node positions must be identical")
+
 func _initialize() -> void:
     call_deferred("_run")
 
@@ -38,6 +46,10 @@ func _run() -> void:
     assert(east.get_segment_count() == 1, "adjacent region must continue the east-west road")
     assert(is_instance_valid(west.get_node_or_null("RoadCollision")), "active road chunk must have collision")
     assert(is_instance_valid(east.get_node_or_null("RoadCollision")), "neighbor road chunk must have collision")
+    var west_graph := west.get_navigation_graph()
+    assert(west_graph["nodes"].size() == 5, "crossing roads must expose four boundary nodes and one shared junction")
+    assert(west_graph["edges"].size() == 4, "crossing roads must expose four traversable graph edges")
+    _assert_shared_graph_node(west, east, "road:ew:0:1")
 
     var west_edge := _edge_vertices(west, 256.0)
     var east_edge := _edge_vertices(east, 256.0)
@@ -55,6 +67,7 @@ func _run() -> void:
     root.add_child(north)
     north.position = Vector3(128.0, 0.0, 384.0)
     north.configure(Vector2i(0, 1), 256.0, Callable(self, "_height_at"), true)
+    _assert_shared_graph_node(west, north, "road:ns:0:1")
     var south_edge := _edge_vertices_z(west, 256.0)
     var north_edge := _edge_vertices_z(north, 256.0)
     assert(south_edge.size() >= 2 and north_edge.size() >= 2, "vertical corridor must expose both sides of its shared boundary")
@@ -76,5 +89,5 @@ func _run() -> void:
     east.queue_free()
     north.queue_free()
     await process_frame
-    print("AFTERFALL_ROAD_NETWORK_CONTINUITY_PASS horizontal_boundary=verified vertical_boundary=verified collision_lifecycle=verified")
+    print("AFTERFALL_ROAD_NETWORK_CONTINUITY_PASS horizontal_boundary=verified vertical_boundary=verified graph_connectivity=verified collision_lifecycle=verified")
     quit(0)
