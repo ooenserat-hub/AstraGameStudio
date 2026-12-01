@@ -1,0 +1,252 @@
+{
+    "asset_pack":  "Quaternius Universal Base Characters - Standard",
+    "creator":  "Quaternius",
+    "source":  "https://quaternius.com/packs/universalbasecharacters.html",
+    "mirror":  "https://github.com/olccamy/CanvasPro/tree/master/assets/characters/quaternius/universal-base",
+    "license":  "CC0-1.0",
+    "base_meshes":  [
+                        "Superhero_Male_FullBody.gltf",
+                        "Superhero_Female_FullBody.gltf"
+                    ],
+    "skeleton":  "Quaternius UAL1 Humanoid",
+    "bone_count":  65,
+    "animation_libraries":  [
+                                {
+                                    "name":  "Universal Animation Library 1 - Standard",
+                                    "source":  "https://quaternius.com/packs/universalanimationlibrary.html",
+                                    "source_file":  "Docs/ThirdParty/Quaternius/UAL1_Standard.glb",
+                                    "source_sha256":  "69591853d817488edaa8fd9bf8fc1d821eaeaf789f8627b3cd23b41c4ed67997",
+                                    "runtime_resource":  "UAL1_AnimationLibrary.tres",
+                                    "animation_count":  43,
+                                    "root_motion":  false
+                                },
+                                {
+                                    "name":  "Universal Animation Library 2 - Standard",
+                                    "source":  "https://quaternius.com/packs/universalanimationlibrary2.html",
+                                    "source_file":  "Docs/ThirdParty/Quaternius/UAL2_Standard.glb",
+                                    "source_sha256":  "8cee20ab1bc55130092447e810e26df22dd2803eccc54f52137a7d54d7ab88a8",
+                                    "runtime_resource":  "UAL2_AnimationLibrary.tres",
+                                    "animation_count":  43,
+                                    "root_motion":  false
+                                }
+                            ],
+    "total_animation_count":  86,
+    "godot_version":  "4.7.2",
+    "files":  [
+                  {
+                      "path":  "ASSET_LICENSE.md",
+                      "bytes":  2169,
+                      "sha256":  "8b50309ba59422bd899d4dbe43afe382f60c15cfe1214142dd98096d2efcf7ea"
+                  },
+                  {
+                      "path":  "License.txt",
+                      "bytes":  318,
+                      "sha256":  "67e65a88def1ce573211f5cac3f514014abeface8fe48309c010491186b3a89a"
+                  },
+                  {
+                      "path":  "README.txt",
+                      "bytes":  682,
+                      "sha256":  "a7da55b934fe96d4e1b9205205289b9fc1dc0497189a9a703610f71ddf400710"
+                  },
+                  {
+                      "path":  "SOURCE.md",
+                      "bytes":  566,
+                      "sha256":  "462c8473203ddccb73e34b6b63da01f7ac5b425f1c9cf7a2f53d275cf2c9b6ac"
+                  },
+                  {
+                      "path":  "Superhero_Female_FullBody.bin",
+                      "bytes":  990808,
+                      "sha256":  "3a8220a485b33d05d879115a50697728b45a151781106033afb8b8c243fca208"
+                  },
+                  {
+                      "path":  "Superhero_Female_FullBody.gltf",
+                      "bytes":  92926,
+                      "sha256":  "c8262756ce9002e7fa8e5cfbd679469697f9404b92363a887abf4aeedc5cf85d"
+                  },
+                  {
+                      "path":  "Superhero_Female_FullBody.gltf.import",
+                      "bytes":  1238,
+                      "sha256":  "c51019a98a5e6a93725b40cce143445b4086025a81acadeca283335f6a5af805"
+                  },
+                  {
+                      "path":  "Superhero_Male_FullBody.bin",
+                      "bytes":  720076,
+                      "sha256":  "459003f9745853ae562a85506a2b94dd56515c1f37728f9fa3d2ce1a3e4cd92f"
+                  },
+                  {
+                      "path":  "Superhero_Male_FullBody.gltf",
+                      "bytes":  91219,
+                      "sha256":  "0d2f61f186cdf92966769c93cb02d9e62322a3128e883a1e9b9578f6cc43f671"
+                  },
+                  {
+                      "path":  "Superhero_Male_FullBody.gltf.import",
+                      "bytes":  1232,
+                      "sha256":  "ce956df112193c3ab5ada84c31903593fef1cd1b075614ea428383f570362395"
+                  },
+                  {
+                      "path":  "T_Eye_Brown.png",
+                      "bytes":  35958,
+                      "sha256":  "d08e3356a83211bc6ca21fe3a8e39f4b5c1a3b8f85457fc2c0fb57be09935025"
+                  },
+                  {
+                      "path":  "T_Eye_Brown.png.import",
+                      "bytes":  982,
+                      "sha256":  "a411caf566c00a5b49f6afdac28ced7ed3aaa2f648d8e3127dc49fb5a4e9502b"
+                  },
+                  {
+                      "path":  "T_Eye_Normal_png.png",
+                      "bytes":  15099,
+                      "sha256":  "9ed61f7726a54fe346a78b9e5a18905d8e2b88f86235d97f53cd207a26f3f8c7"
+                  },
+                  {
+                      "path":  "T_Eye_Normal_png.png.import",
+                      "bytes":  997,
+                      "sha256":  "17d1e273815e553bf337e5d30dd7ca9145e78e85a65c4cfd59c719dc32ef085c"
+                  },
+                  {
+                      "path":  "T_Hair_1_BaseColor.png",
+                      "bytes":  1570376,
+                      "sha256":  "bc7aa863bd22ab0a995cd838cceb4d3a5186ee54ee2fb0108fad85d20c057e6e"
+                  },
+                  {
+                      "path":  "T_Hair_1_BaseColor.png.import",
+                      "bytes":  1003,
+                      "sha256":  "72acdd219be7e8d7eaa5e358be690afbbf5464c73fed17b337acd24fba890491"
+                  },
+                  {
+                      "path":  "T_Hair_1_Normal_png.png",
+                      "bytes":  4326126,
+                      "sha256":  "57fd0ad8c96a4d01b38769637e066cecaa285b456f6e48ce00863754a457affb"
+                  },
+                  {
+                      "path":  "T_Hair_1_Normal_png.png.import",
+                      "bytes":  1005,
+                      "sha256":  "2495eb507cda07f8d890d7fa31dc990afab5678d835dec266d800f1a7c4c94f9"
+                  },
+                  {
+                      "path":  "T_Hair_2_BaseColor.png",
+                      "bytes":  1729467,
+                      "sha256":  "f9f4f2fb3eeeefb0b6f0fdef38b0770fd6607640c1c680b8139dd76697e9f9b3"
+                  },
+                  {
+                      "path":  "T_Hair_2_BaseColor.png.import",
+                      "bytes":  1003,
+                      "sha256":  "2b1b68976b777a169085a5aae6feb933a5bd155040d12decc11994d9a126c8d9"
+                  },
+                  {
+                      "path":  "T_Hair_2_Normal.png",
+                      "bytes":  4710013,
+                      "sha256":  "172f230aae0d4366c3cfc0402b2e6d1811b11f8487344bff28605eeacac1558d"
+                  },
+                  {
+                      "path":  "T_Hair_2_Normal.png.import",
+                      "bytes":  994,
+                      "sha256":  "12ecb6ec737d5a4ebcdd6c5401fda4c8f46c67b562779d753e47c2508f1c55ff"
+                  },
+                  {
+                      "path":  "T_Superhero_Female_Dark_BaseColor.png",
+                      "bytes":  1319410,
+                      "sha256":  "d366843ee7d9e9f37ec87a0e1c98c7f2e45573c08eeb80a51a6d9344e68cf288"
+                  },
+                  {
+                      "path":  "T_Superhero_Female_Dark_BaseColor.png.import",
+                      "bytes":  1048,
+                      "sha256":  "0ae6bdd1369febda6d8608342d3fb761f99527b7a5c559359addaece045b0500"
+                  },
+                  {
+                      "path":  "T_Superhero_Female_Normal.png",
+                      "bytes":  3940537,
+                      "sha256":  "cf922460b43ccd31e983e34db05514c9d451dd2f9cdd01a843978e797719f859"
+                  },
+                  {
+                      "path":  "T_Superhero_Female_Normal.png.import",
+                      "bytes":  1024,
+                      "sha256":  "bff72f6ea7cdca001d35d51bb57e0b98403799cc2cf851252d3d922c17c78d04"
+                  },
+                  {
+                      "path":  "T_Superhero_Female_Roughness.png",
+                      "bytes":  3277022,
+                      "sha256":  "d2beabf2bd0313e32c68dcdbb80dca371a6e994fabf96efa97128bf9f14fa57b"
+                  },
+                  {
+                      "path":  "T_Superhero_Female_Roughness.png.import",
+                      "bytes":  1033,
+                      "sha256":  "711d62e0a667b4067f52c9918843d6030ecff8db5428508a9f07ca88f2c2844c"
+                  },
+                  {
+                      "path":  "T_Superhero_Male_Dark.png",
+                      "bytes":  1384380,
+                      "sha256":  "df680cbc1967a61e85998bfafb8f7bc0a36dd604bb3266486c4b06b1a184bb45"
+                  },
+                  {
+                      "path":  "T_Superhero_Male_Dark.png.import",
+                      "bytes":  1011,
+                      "sha256":  "a4007e2c9c6986bbe0ee1c8c7ea4c04621ba0d63c5e73c9cbdc302054406c242"
+                  },
+                  {
+                      "path":  "T_Superhero_Male_Normal.png",
+                      "bytes":  4252937,
+                      "sha256":  "9b25cf9200216eb754b79cf4c63b5380c419780788322f3c57cdd2b3e02679a6"
+                  },
+                  {
+                      "path":  "T_Superhero_Male_Normal.png.import",
+                      "bytes":  1018,
+                      "sha256":  "313d05a647efe9aae1fcd6c30162b0d318b08c46eca63483de128627f3018808"
+                  },
+                  {
+                      "path":  "T_Superhero_Male_Roughness.png",
+                      "bytes":  3152049,
+                      "sha256":  "c70dabf48574cda55644d556beae1ee7cf1bdcf68a50d259d20f2f2358f27991"
+                  },
+                  {
+                      "path":  "T_Superhero_Male_Roughness.png.import",
+                      "bytes":  1027,
+                      "sha256":  "c751594576e97e8ebfa466ddb4e74318c93c091796161b318c6e5afde8b0ad3c"
+                  },
+                  {
+                      "path":  "UAL1_AnimationLibrary.tres",
+                      "bytes":  7139308,
+                      "sha256":  "85ebb55e165a29842293ea5ca2017eaac82311ecd97ed6dd406c8f9123638fd8"
+                  },
+                  {
+                      "path":  "UAL1_Standard.glb.import",
+                      "bytes":  1199,
+                      "sha256":  "8de9d8766bba862aa096740eeeb81853e51cd7e59bd97751813b854b596ff4a1"
+                  },
+                  {
+                      "path":  "UAL2_AnimationLibrary.tres",
+                      "bytes":  8037547,
+                      "sha256":  "b21666dce3393233f3f363836087845a8076d32b01682be3f0a1259a8c1d5424"
+                  }
+              ],
+    "models":  [
+                   {
+                       "id":  "male",
+                       "file":  "Superhero_Male_FullBody.gltf",
+                       "skeleton_bones":  65,
+                       "mesh_nodes":  3,
+                       "surface_count":  3,
+                       "material_count":  3,
+                       "triangle_count":  14318,
+                       "default_scale":  [
+                                             1,
+                                             1,
+                                             1
+                                         ]
+                   },
+                   {
+                       "id":  "female",
+                       "file":  "Superhero_Female_FullBody.gltf",
+                       "skeleton_bones":  65,
+                       "mesh_nodes":  3,
+                       "surface_count":  3,
+                       "material_count":  3,
+                       "triangle_count":  15060,
+                       "default_scale":  [
+                                             1,
+                                             1,
+                                             1
+                                         ]
+                   }
+               ]
+}

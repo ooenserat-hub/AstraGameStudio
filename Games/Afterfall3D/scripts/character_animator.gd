@@ -142,5 +142,32 @@ func configure_rigged(animation_player: AnimationPlayer, skeleton: Skeleton3D, u
         rigged_controller = null
     return result
 
+func configure_quaternius(animation_player: AnimationPlayer, skeleton: Skeleton3D, use_infected_profile: bool, library: AnimationLibrary, supplemental_library: AnimationLibrary) -> Dictionary:
+    if is_instance_valid(rigged_controller):
+        rigged_controller.queue_free()
+    rigged_controller = RIGGED_CONTROLLER_SCRIPT.new()
+    add_child(rigged_controller)
+    rigged_controller.action_finished.connect(_on_rigged_action_finished)
+    var result: Dictionary = rigged_controller.configure_with_library(animation_player, skeleton, use_infected_profile, library, supplemental_library)
+    if not result.get("success", false):
+        rigged_controller.queue_free()
+        rigged_controller = null
+    return result
+
+func get_action_duration(action: String) -> float:
+    if is_instance_valid(rigged_controller):
+        return float(rigged_controller.get_action_duration(action))
+    if action == "death":
+        return 0.8
+    if action == "attack":
+        return 0.28
+    if action == "reload":
+        return 0.65
+    if action == "fire":
+        return 0.12
+    if action == "hurt":
+        return 0.22
+    return 0.0
+
 func _on_rigged_action_finished(action: String) -> void:
     action_finished.emit(action)

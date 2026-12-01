@@ -1,6 +1,8 @@
 extends RefCounted
 class_name AfterfallCharacterFactory
 
+const CHARACTER_ASSET_ADAPTER = preload("res://scripts/character_asset_adapter.gd")
+
 const HEROES := [
     {"id":"iron_warden","name":"Iron Warden","role":"Vanguard","health":145,"speed":5.2,"damage":58,"range":2.35,"cooldown":0.58,"primary":Color(0.19,0.24,0.25),"secondary":Color(0.43,0.47,0.45),"accent":Color(0.72,0.39,0.16),"gear":"armor"},
     {"id":"shadow_hunter","name":"Shadow Hunter","role":"Scout","health":85,"speed":7.6,"damage":34,"range":2.7,"cooldown":0.28,"primary":Color(0.12,0.16,0.19),"secondary":Color(0.27,0.31,0.32),"accent":Color(0.66,0.72,0.66),"gear":"hood"},
@@ -31,10 +33,16 @@ static func enemy(index: int) -> Dictionary:
 
 static func build_hero_model(character_id: String) -> Node3D:
     var data := _find(HEROES, character_id)
+    var rigged := CHARACTER_ASSET_ADAPTER.build_hero(data)
+    if rigged != null:
+        return rigged
     return _build_humanoid(data, false)
 
 static func build_enemy_model(character_id: String) -> Node3D:
     var data := _find(ENEMIES, character_id)
+    var rigged := CHARACTER_ASSET_ADAPTER.build_enemy(data)
+    if rigged != null:
+        return rigged
     return _build_humanoid(data, true)
 
 static func _find(roster: Array, character_id: String) -> Dictionary:

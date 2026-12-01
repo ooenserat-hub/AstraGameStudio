@@ -149,8 +149,12 @@ func _begin_death_lifecycle() -> void:
         (child as CollisionShape3D).set_deferred("disabled", true)
     if is_instance_valid(animator) and animator.has_signal("action_finished"):
         animator.action_finished.connect(_on_animation_action_finished)
+    var animation_duration := 0.0
+    if is_instance_valid(animator) and animator.has_method("get_action_duration"):
+        animation_duration = float(animator.get_action_duration("death"))
+    var safe_cleanup_delay := maxf(death_cleanup_delay, animation_duration + 0.25)
     _death_cleanup_tween = create_tween()
-    _death_cleanup_tween.tween_interval(death_cleanup_delay)
+    _death_cleanup_tween.tween_interval(safe_cleanup_delay)
     _death_cleanup_tween.tween_callback(_finalize_death)
 
 func _on_animation_action_finished(action: String) -> void:
