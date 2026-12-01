@@ -48,3 +48,6 @@ Binaries/
 .vs/
 *.sln
 *.suo
+
+# Godot editor/import cache
+**/.godot/
