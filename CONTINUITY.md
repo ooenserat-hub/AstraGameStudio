@@ -180,3 +180,11 @@ Open the transferred 0.1.1 APK installer on RMX3710, approve the compatible upda
 - Updated `Docs/ASTRA_GAME_QUALITY_INTELLIGENCE.md` with the policy and its boundaries. The evaluator is not yet wired to a release API; evidence references require trusted server-side verification before release enforcement.
 - Full sequential repository suite: 201 passed, 0 failed, 0 cancelled, 0 skipped (69.59 seconds test duration). Syntax check passed.
 - No engine was installed; no Unreal/Godot/Unity build is claimed. No APK/device work. Changes not yet committed at this checkpoint.
+
+
+## 2026-12-01 API release gate integration
+- Added `GET /api/v1/games/{gameId}/production-readiness` to `Platform/Api/server.mjs`. It reads only the fixed server-side game manifest registry, runs Unreal discovery, evaluates the release policy, and persists a diagnostic with blocker details. Unknown game IDs return 404.
+- The endpoint intentionally supplies no user-provided evidence (`evidence: {}`), so the current games remain blocked. This prevents a client-authored JSON file from self-certifying a commercial release. Trusted evidence collection from build/test jobs, artifact hashes and physical-device runs remains future work.
+- Added API integration test proving Afterfall is blocked for its Canvas 2D runtime, missing validated Unreal engine and absent release evidence; it also verifies diagnostics and 404 behavior.
+- Focused tests: 10 passed. Full sequential suite: 202 passed, 0 failed, 0 skipped, 0 cancelled (57.61 seconds test duration).
+- No APK or engine installation was attempted. No claim of 3D build or commercial readiness.

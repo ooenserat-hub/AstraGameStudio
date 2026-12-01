@@ -39,3 +39,10 @@ Added `Platform/Engines/game-production-readiness-gate.mjs` as a deterministic r
 The evaluator returns explicit blocker codes and missing evidence rather than a subjective aggregate quality score. Tests prove the current Afterfall Canvas 2D alpha is blocked and a fully evidenced synthetic release candidate passes the policy evaluator. Focused tests: 5 passed, 0 failed.
 
 Important boundary: this is currently a pure policy evaluator with unit tests, not yet an API-enforced release workflow. Evidence references are structurally validated by the evaluator but must be independently collected and verified by trusted server-side integrations before wiring it to a release endpoint. A synthetic passing fixture is policy test coverage, not proof that any actual game is production-ready. Unreal/Godot/Unity engine execution is still not verified on BLADE.
+
+
+### API enforcement status update — 2026-12-01
+
+The policy evaluator is now exposed through `GET /api/v1/games/{gameId}/production-readiness` for the three checked-in game manifests. The route reads the manifest from the repository's fixed, server-controlled game registry, performs live Unreal installation discovery, evaluates the release policy, and writes a structured diagnostic (`GAME_PRODUCTION_GATE_BLOCKED` or `GAME_PRODUCTION_GATE_PASSED`). Unknown game IDs return 404. API integration tests verify the current Afterfall route returns BLOCKED and records its diagnostic.
+
+Security boundary: this endpoint currently supplies no release evidence (`evidence: {}`), so it cannot approve a release. That is intentional. It does not accept client-asserted evidence or trust user-authored evidence JSON. Next integration must collect evidence from server-controlled test/build jobs and validate artifact hashes, provenance, device/test identity, and timestamps before passing evidence to the policy evaluator. The current route is an enforced blocker/reporting path, not a completed commercial release pipeline.

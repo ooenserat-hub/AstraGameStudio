@@ -28,6 +28,7 @@ import { KritaEngineAdapter } from '../Engines/krita-engine-adapter.mjs';
 import { MaterialMakerEngineAdapter } from '../Engines/material-maker-engine-adapter.mjs';
 import { UniversalAssetOrchestrator } from '../Engines/universal-asset-orchestrator.mjs';
 import { TracyProfilerAdapter } from '../Engines/tracy-profiler-adapter.mjs';
+import { gameProductionReadinessGate } from '../Engines/game-production-readiness-gate.mjs';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const WEB_ROOT = path.resolve(HERE, '../../Editor/Web');
@@ -767,7 +768,18 @@ export async function createAstraApi({ databasePath = path.join(DEFAULT_DATA, 'a
         const saved = scenes.save({ projectId, id: sceneId, name, scene, expectedRevision, transactionId, operationJournal: body.operationJournal });
         if (!saved) throw Object.assign(new Error('Scene not found'), { status: 404 });
         send(response, 200, { scene: saved });
-      } else if (request.method === 'GET' && url.pathname === '/api/v1/games') {
+      } else if (request.method === 'GET' && /^\/api\/v1\/games\/[a-z0-9-]+\/production-readiness$/.test(url.pathname)) {
+        const gameId = url.pathname.split('/')[4];
+        const manifestPaths = { starfall: '../../Games/FirstPlayable/game.json', 'coin-catcher': '../../Games/CoinCatcher/game.json', afterfall: '../../Games/Afterfall/game.json' };
+        const relativeManifest = manifestPaths[gameId];
+        if (!relativeManifest) throw Object.assign(new Error('Game not found'), { status: 404 });
+        const manifest = JSON.parse((await readFile(path.resolve(HERE, relativeManifest), 'utf8')).replace(String.fromCharCode(0xFEFF), ''));
+        if (manifest.id !== gameId) throw Object.assign(new Error('Game manifest identity mismatch'), { status: 500 });
+        const installations = await engines.discover();
+        const matchingEngine = manifest.runtime === 'unreal-5' ? installations.find(item => item.status === 'editor-found') : null;
+        const result = gameProductionReadinessGate.evaluate({ manifest, evidence: {}, engine: { available: Boolean(matchingEngine), validated: Boolean(matchingEngine), runtime: matchingEngine ? 'unreal-5' : null } });
+        diagnostics.add({ component: 'game-production-readiness', severity: result.productionReady ? 'info' : 'warning', code: result.productionReady ? 'GAME_PRODUCTION_GATE_PASSED' : 'GAME_PRODUCTION_GATE_BLOCKED', message: result.productionReady ? 'Game passed the production readiness policy' : 'Game is blocked from production release', details: { gameId, blockerCount: result.blockerCount, findings: result.findings } });
+        send(response, 200, { readiness: result });      } else if (request.method === 'GET' && url.pathname === '/api/v1/games') {
         const manifestPaths = ['../../Games/FirstPlayable/game.json', '../../Games/CoinCatcher/game.json', '../../Games/Afterfall/game.json'];
         const manifests = await Promise.all(manifestPaths.map(async relative => JSON.parse((await readFile(path.resolve(HERE, relative), 'utf8')).replace(String.fromCharCode(0xFEFF), ''))));
         const expected = new Map([['starfall', '/game/'], ['coin-catcher', '/coin-catcher/'], ['afterfall', '/afterfall/']]);

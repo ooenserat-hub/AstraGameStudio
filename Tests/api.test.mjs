@@ -152,3 +152,25 @@ test('API audit database failure is recorded in an append-only local fallback lo
     assert.equal(Object.hasOwn(record, 'body'), false);
   } finally { await app.close(); await rm(root, { recursive: true, force: true }); }
 });
+
+test('production readiness API evaluates the checked-in game manifest and records real blockers', async () => {
+  const root = await mkdtemp(path.join(os.tmpdir(), 'astra-production-gate-'));
+  const app = await createAstraApi({ databasePath: path.join(root, 'data.sqlite'), workspaceRoot: path.join(root, 'projects'), port: 0 });
+  const address = await app.listen();
+  const base = 'http://127.0.0.1:' + address.port;
+  try {
+    const response = await fetch(base + '/api/v1/games/afterfall/production-readiness');
+    assert.equal(response.status, 200);
+    const payload = await response.json();
+    assert.equal(payload.readiness.gameId, 'afterfall');
+    assert.equal(payload.readiness.decision, 'BLOCKED');
+    assert.equal(payload.readiness.productionReady, false);
+    assert.ok(payload.readiness.findings.some(item => item.code === 'RUNTIME_NOT_PRODUCTION_ENGINE'));
+    assert.ok(payload.readiness.findings.some(item => item.code === 'ENGINE_BUILD_NOT_VERIFIED'));
+    assert.ok(payload.readiness.findings.some(item => item.code === 'RELEASE_EVIDENCE_INCOMPLETE'));
+    const diagnostics = await fetch(base + '/api/v1/diagnostics').then(result => result.json());
+    assert.ok(diagnostics.items.some(item => item.code === 'GAME_PRODUCTION_GATE_BLOCKED'));
+    const missing = await fetch(base + '/api/v1/games/not-a-game/production-readiness');
+    assert.equal(missing.status, 404);
+  } finally { await app.close(); await rm(root, { recursive: true, force: true }); }
+});
