@@ -15,6 +15,9 @@ var weapon_center := Vector2.ZERO
 var sprint_center := Vector2.ZERO
 var food_center := Vector2.ZERO
 var water_center := Vector2.ZERO
+var traversal_center := Vector2.ZERO
+var parachute_center := Vector2.ZERO
+var descend_center := Vector2.ZERO
 var action_fingers: Dictionary = {}
 
 func _ready() -> void:
@@ -34,9 +37,12 @@ func _update_layout() -> void:
     fire_center = Vector2(size.x - 100, size.y - 245)
     sprint_center = Vector2(size.x - 225, size.y - 245)
     reload_center = Vector2(size.x - 350, size.y - 245)
-    weapon_center = Vector2(size.x - 350, size.y - 112)
+    weapon_center = Vector2(size.x - 350, size.y - 160)
     food_center = Vector2(size.x - 225, size.y - 112)
-    water_center = Vector2(size.x - 100, size.y - 380)
+    water_center = Vector2(size.x - 350, size.y - 45)
+    traversal_center = Vector2(size.x * 0.44, size.y - 110)
+    parachute_center = Vector2(size.x * 0.44, size.y - 200)
+    descend_center = Vector2(size.x * 0.44, size.y - 35)
 
 func _input(event: InputEvent) -> void:
     if event is InputEventScreenTouch:
@@ -45,15 +51,15 @@ func _input(event: InputEvent) -> void:
                 joystick_finger = event.index
                 joystick_active = true
                 _update_joystick(event.position)
-            elif event.position.distance_to(aim_origin) < 94.0 and aim_finger == -1:
-                aim_finger = event.index
-                aim_active = true
-                _update_aim(event.position)
             else:
                 var action := _action_at(event.position)
                 if not action.is_empty():
                     action_fingers[event.index] = action
                     Input.action_press(action)
+                elif event.position.distance_to(aim_origin) < 94.0 and aim_finger == -1:
+                    aim_finger = event.index
+                    aim_active = true
+                    _update_aim(event.position)
         else:
             if event.index == joystick_finger:
                 joystick_finger = -1
@@ -93,6 +99,12 @@ func _action_at(position: Vector2) -> StringName:
         return &"use_food"
     if position.distance_to(water_center) < 52.0:
         return &"use_water"
+    if position.distance_to(traversal_center) < 42.0:
+        return &"traversal_action"
+    if position.distance_to(parachute_center) < 38.0:
+        return &"deploy_parachute"
+    if position.distance_to(descend_center) < 34.0:
+        return &"traversal_descend"
     return &""
 
 func _update_joystick(position: Vector2) -> void:
@@ -140,6 +152,9 @@ func _draw() -> void:
     _draw_button(weapon_center, 42.0, "SWAP", Color(0.36, 0.3, 0.48, 0.48))
     _draw_button(food_center, 40.0, "FOOD", Color(0.48, 0.38, 0.16, 0.48))
     _draw_button(water_center, 40.0, "WATER", Color(0.16, 0.34, 0.48, 0.48))
+    _draw_button(traversal_center, 36.0, "CLIMB", Color(0.28, 0.42, 0.36, 0.55))
+    _draw_button(parachute_center, 32.0, "JUMP", Color(0.32, 0.42, 0.58, 0.55))
+    _draw_button(descend_center, 30.0, "DOWN", Color(0.38, 0.32, 0.25, 0.55))
 
 func _draw_button(center: Vector2, radius: float, label: String, fill: Color) -> void:
     draw_circle(center, radius, fill)

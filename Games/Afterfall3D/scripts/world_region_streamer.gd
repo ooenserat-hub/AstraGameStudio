@@ -104,7 +104,7 @@ func _refresh_regions() -> void:
             var cell := Vector2i(x, z)
             wanted[cell] = true
             if not _regions.has(cell):
-                var near_player := abs(x - center.x) <= active_radius and abs(z - center.y) <= active_radius
+                var near_player: bool = abs(x - center.x) <= active_radius and abs(z - center.y) <= active_radius
                 _create_region(cell, near_player)
 
     for existing in _regions.keys():
@@ -188,12 +188,12 @@ func _height_at(world_x: float, world_z: float) -> float:
 func _biome_for_cell(cell: Vector2i) -> String:
     var macro_x := floori(float(cell.x) / 4.0)
     var macro_z := floori(float(cell.y) / 4.0)
-    var hash_value := abs(macro_x * 73856093 + macro_z * 19349663)
+    var hash_value: int = absi(macro_x * 73856093 + macro_z * 19349663)
     return _biome_ids[hash_value % _biome_ids.size()]
 
 func _build_biome_features(root: Node3D, cell: Vector2i, biome_id: String, near_player: bool) -> void:
     var rng := RandomNumberGenerator.new()
-    rng.seed = abs(cell.x * 73856093 + cell.y * 19349663) + 1
+    rng.seed = absi(cell.x * 73856093 + cell.y * 19349663) + 1
     var count := 10 if near_player else 3
     if biome_id.contains("forest") or biome_id.contains("rainforest") or biome_id.contains("pine"):
         for index in range(count):
@@ -236,6 +236,29 @@ func _build_biome_features(root: Node3D, cell: Vector2i, biome_id: String, near_
         water_material.roughness = 0.24
         water.material_override = water_material
         root.add_child(water)
+        var surface_y := water.position.y
+        var water_volume := Area3D.new()
+        water_volume.name = "WaterVolume"
+        water_volume.collision_layer = 0
+        water_volume.collision_mask = 1
+        water_volume.add_to_group("water_volume")
+        var volume_shape := CollisionShape3D.new()
+        var volume_box := BoxShape3D.new()
+        volume_box.size = Vector3(region_size, 40.0, region_size * 0.14)
+        volume_shape.shape = volume_box
+        volume_shape.position.y = surface_y - 19.5
+        water_volume.add_child(volume_shape)
+        water_volume.body_entered.connect(_on_water_body_entered.bind(surface_y + root.global_position.y))
+        water_volume.body_exited.connect(_on_water_body_exited)
+        root.add_child(water_volume)
+
+func _on_water_body_entered(body: Node3D, surface_y: float) -> void:
+    if body.has_method("enter_water"):
+        body.enter_water(surface_y)
+
+func _on_water_body_exited(body: Node3D) -> void:
+    if body.has_method("exit_water"):
+        body.exit_water()
 
 func _make_tree(parent: Node3D, at: Vector3, scale_value: float, biome_id: String) -> void:
     var trunk := CylinderMesh.new()

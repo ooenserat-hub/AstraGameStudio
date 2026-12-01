@@ -49,8 +49,12 @@ func _configure_input() -> void:
     _bind_key("move_left", KEY_LEFT)
     _bind_key("move_right", KEY_D)
     _bind_key("move_right", KEY_RIGHT)
-    _bind_key("attack", KEY_SPACE)
     _bind_key("attack", KEY_J)
+    _bind_key("jump", KEY_SPACE)
+    _bind_key("traversal_action", KEY_X)
+    _bind_key("traversal_descend", KEY_C)
+    _bind_key("traversal_dive", KEY_V)
+    _bind_key("deploy_parachute", KEY_P)
     _bind_key("sprint", KEY_SHIFT)
     _bind_key("use_food", KEY_F)
     _bind_key("use_water", KEY_R)
@@ -95,11 +99,7 @@ func _build_world() -> void:
     sun.shadow_enabled = true
     add_child(sun)
 
-    _add_box(self, Vector3(0, -0.35, 0), Vector3(42, 0.7, 42), Color(0.16, 0.2, 0.17), true)
-    _add_box(self, Vector3(0, 1.0, -21), Vector3(42, 2.0, 0.8), Color(0.12, 0.16, 0.14), true)
-    _add_box(self, Vector3(0, 1.0, 21), Vector3(42, 2.0, 0.8), Color(0.12, 0.16, 0.14), true)
-    _add_box(self, Vector3(-21, 1.0, 0), Vector3(0.8, 2.0, 42), Color(0.12, 0.16, 0.14), true)
-    _add_box(self, Vector3(21, 1.0, 0), Vector3(0.8, 2.0, 42), Color(0.12, 0.16, 0.14), true)
+    # RegionStreamer owns terrain and collision; do not create a boxed arena here.
     _build_ruins()
     _build_forest_edge()
     _build_lighting_props()
@@ -123,12 +123,14 @@ func _add_weapon_pickup(at: Vector3, weapon_id: String, ammo_class: String, amou
 func _build_ruins() -> void:
     var concrete := Color(0.25, 0.29, 0.28)
     var dark := Color(0.095, 0.13, 0.13)
-    _add_box(self, Vector3(-7, 1.2, -7), Vector3(8, 2.4, 0.8), concrete, true)
-    _add_box(self, Vector3(-11, 1.2, -3), Vector3(0.8, 2.4, 8), concrete, true)
-    _add_box(self, Vector3(8, 1.0, -8), Vector3(7, 2.0, 0.7), dark, true)
+    _add_box(self, Vector3(-7, 1.2, -7), Vector3(8, 2.4, 0.8), concrete, true, &"climbable")
+    _add_box(self, Vector3(-11, 1.2, -3), Vector3(0.8, 2.4, 8), concrete, true, &"climbable")
+    _add_box(self, Vector3(8, 1.0, -8), Vector3(7, 2.0, 0.7), dark, true, &"rappel_anchor")
     _add_box(self, Vector3(11, 1.0, -4), Vector3(0.7, 2.0, 7), concrete, true)
     _add_box(self, Vector3(7, 0.7, 7), Vector3(9, 1.4, 0.8), dark, true)
     _add_box(self, Vector3(-8, 0.8, 8), Vector3(0.8, 1.6, 8), concrete, true)
+    _add_traversal_anchor(Vector3(0.0, 2.5, -3.0), &"zipline_anchor", Vector3(18.0, 1.0, 18.0))
+    _add_traversal_anchor(Vector3(-7.0, 4.0, -7.0), &"fast_rope_anchor")
     for index in range(12):
         var x := -13.0 + float(index % 4) * 8.5
         var z := -12.0 + float(index / 4) * 12.0
@@ -167,7 +169,35 @@ func _build_lighting_props() -> void:
         add_child(lamp)
         _add_box(self, at + Vector3(0, 1.2, 0), Vector3(0.12, 2.4, 0.12), Color(0.18, 0.19, 0.18), false)
 
-func _add_box(parent: Node3D, at: Vector3, size: Vector3, color: Color, collidable: bool) -> MeshInstance3D:
+func _add_traversal_anchor(at: Vector3, traversal_group: StringName, endpoint: Vector3 = Vector3.ZERO) -> void:
+    var anchor := StaticBody3D.new()
+    anchor.name = "TraversalAnchor_" + String(traversal_group)
+    anchor.position = at
+    anchor.add_to_group(traversal_group)
+    anchor.add_to_group("traversal_anchor")
+    var anchor_type := "climb" if traversal_group == &"climbable" else String(traversal_group).trim_suffix("_anchor")
+    anchor.set_meta("traversal_type", anchor_type)
+    if traversal_group == &"zipline_anchor":
+        anchor.set_meta("zipline_end", endpoint)
+    var collision := CollisionShape3D.new()
+    var sphere := SphereShape3D.new()
+    sphere.radius = 0.65
+    collision.shape = sphere
+    anchor.add_child(collision)
+    var marker := MeshInstance3D.new()
+    var marker_mesh := SphereMesh.new()
+    marker_mesh.radius = 0.38
+    marker_mesh.height = 0.76
+    marker.mesh = marker_mesh
+    var marker_material := StandardMaterial3D.new()
+    marker_material.albedo_color = Color(0.92, 0.58, 0.18)
+    marker_material.emission_enabled = true
+    marker_material.emission = Color(0.48, 0.18, 0.04)
+    marker.material_override = marker_material
+    anchor.add_child(marker)
+    add_child(anchor)
+
+func _add_box(parent: Node3D, at: Vector3, size: Vector3, color: Color, collidable: bool, traversal_group: StringName = &"") -> MeshInstance3D:
     var mesh := BoxMesh.new()
     mesh.size = size
     var instance := MeshInstance3D.new()
@@ -186,6 +216,11 @@ func _add_box(parent: Node3D, at: Vector3, size: Vector3, color: Color, collidab
         box.size = size
         shape.shape = box
         body.add_child(shape)
+        if not traversal_group.is_empty():
+            body.add_to_group(traversal_group)
+            body.add_to_group("traversal_anchor")
+            var anchor_type := "climb" if traversal_group == &"climbable" else String(traversal_group).trim_suffix("_anchor")
+            body.set_meta("traversal_type", anchor_type)
         parent.add_child(body)
     return instance
 
@@ -235,6 +270,11 @@ func _build_hud() -> void:
     weapon_stats.text = "WEAPON SERVICE PISTOL  |  12 / 48"
     weapon_stats.add_theme_color_override("font_color", Color(0.92, 0.76, 0.48))
     stack.add_child(weapon_stats)
+    var traversal_status := Label.new()
+    traversal_status.name = "TraversalStatus"
+    traversal_status.text = "TRAVERSAL GROUND"
+    traversal_status.add_theme_color_override("font_color", Color(0.55, 0.78, 0.9))
+    stack.add_child(traversal_status)
     var hit_marker := Label.new()
     hit_marker.name = "HitMarker"
     hit_marker.text = "✕"
@@ -253,7 +293,7 @@ func _build_hud() -> void:
     hero_select.item_selected.connect(_on_hero_selected)
     stack.add_child(hero_select)
     var hint := Label.new()
-    hint.text = "WASD MOVE • SHIFT RUN • K / MOUSE FIRE • Q RELOAD • E / Z SWITCH • SPACE MELEE"
+    hint.text = "WASD MOVE • SPACE JUMP • J MELEE • X CLIMB / ZIP / ROPE • P PARACHUTE • C DESCEND • V DIVE • K FIRE • Q RELOAD"
     hint.add_theme_font_size_override("font_size", 12)
     stack.add_child(hint)
     var touch_controls := Control.new()
@@ -336,6 +376,16 @@ func _update_hud() -> void:
     if weapon_label:
         var weapon: Dictionary = player.get_weapon_state()
         weapon_label.text = "WEAPON %s  |  %02d / %02d%s" % [String(weapon.get("name", "NONE")).to_upper(), int(weapon.get("ammo_in_magazine", 0)), int(weapon.get("reserve_ammo", 0)), "  |  RELOADING" if bool(weapon.get("reloading", false)) else ""]
+    var traversal_label := hud.get_node_or_null("PanelContainer/VBoxContainer/TraversalStatus")
+    if traversal_label:
+        var traversal_state: Dictionary = player.get_traversal_state()
+        var mode := String(traversal_state.get("mode", "ground")).to_upper()
+        var status := "TRAVERSAL " + mode
+        if mode == "SWIM" or mode == "DIVE":
+            status += "  |  O2 %02d%%" % int(round(float(traversal_state.get("oxygen", 0.0)) / maxf(1.0, float(traversal_state.get("max_oxygen", 25.0))) * 100.0))
+        elif mode == "PARACHUTE":
+            status = "PARACHUTE OPEN"
+        traversal_label.text = status
 
 func _on_hero_selected(index: int) -> void:
     if is_instance_valid(player):

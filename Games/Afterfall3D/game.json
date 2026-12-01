@@ -20,6 +20,7 @@
     "scripts/weapon_pickup.gd",
     "scripts/touch_controls.gd",
     "scripts/aim_controller.gd",
+    "scripts/traversal_engine.gd",
     "scripts/world_region_streamer.gd",
     "world/world_manifest.json"
   ],

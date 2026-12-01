@@ -20,6 +20,7 @@ const CHARACTER_FACTORY = preload("res://scripts/character_factory.gd")
 const SURVIVAL_ENGINE = preload("res://scripts/survival_engine.gd")
 const WEAPON_SYSTEM_SCRIPT = preload("res://scripts/weapon_system.gd")
 const AIM_CONTROLLER = preload("res://scripts/aim_controller.gd")
+const TRAVERSAL_ENGINE_SCRIPT = preload("res://scripts/traversal_engine.gd")
 
 var character_id := "iron_warden"
 var character_name := "Iron Warden"
@@ -35,6 +36,8 @@ var animator: Node
 var model_root: Node3D
 var survival: AfterfallSurvivalEngine
 var weapon_system: Node
+var traversal: Variant
+var water_contact_count := 0
 
 func _ready() -> void:
     health = max_health
@@ -44,6 +47,10 @@ func _ready() -> void:
     weapon_system.initialize(self)
     weapon_system.weapon_changed.connect(_on_weapon_changed)
     weapon_system.shot_fired.connect(_on_weapon_shot_fired)
+    traversal = TRAVERSAL_ENGINE_SCRIPT.new()
+    add_child(traversal)
+    traversal.mode_changed.connect(_on_traversal_mode_changed)
+    traversal.oxygen_changed.connect(_on_traversal_oxygen_changed)
     add_to_group("player")
     _build_body()
 
@@ -84,15 +91,24 @@ func _physics_process(delta: float) -> void:
         take_damage(survival_damage)
     if Engine.get_physics_frames() % 15 == 0:
         survival_changed.emit(survival.snapshot())
-    var effective_speed := move_speed * survival.movement_multiplier()
-    if sprinting:
-        effective_speed *= sprint_multiplier
-    velocity.x = direction.x * effective_speed
-    velocity.z = direction.z * effective_speed
-    velocity.y = 0.0
-    if moving:
-        facing = direction.normalized()
-        rotation.y = atan2(-facing.x, -facing.z)
+    var traversal_was_active: bool = traversal.is_active()
+    var dive_input: bool = Input.is_action_pressed("traversal_dive") or (Input.is_action_pressed("traversal_descend") and (traversal.mode == TRAVERSAL_ENGINE_SCRIPT.Mode.SWIM or traversal.mode == TRAVERSAL_ENGINE_SCRIPT.Mode.DIVE))
+    var traversal_handled: bool = traversal.tick(self, delta, input, Input.is_action_pressed("traversal_descend"), dive_input, Input.is_action_just_pressed("traversal_action"))
+    if not traversal_handled:
+        var effective_speed := move_speed * survival.movement_multiplier()
+        if sprinting:
+            effective_speed *= sprint_multiplier
+        velocity.x = direction.x * effective_speed
+        velocity.z = direction.z * effective_speed
+        if not is_on_floor():
+            velocity.y -= 24.0 * delta
+        else:
+            velocity.y = 0.0
+        if Input.is_action_just_pressed("jump") and is_on_floor():
+            velocity.y = 7.2
+        if moving:
+            facing = direction.normalized()
+            rotation.y = atan2(-facing.x, -facing.z)
     var aim_input := Vector2(
         Input.get_action_strength("aim_right") - Input.get_action_strength("aim_left"),
         Input.get_action_strength("aim_down") - Input.get_action_strength("aim_up")
@@ -104,6 +120,11 @@ func _physics_process(delta: float) -> void:
     if is_instance_valid(animator):
         animator.set_moving(moving)
     move_and_slide()
+    if Input.is_action_just_pressed("traversal_action") and not traversal_was_active and not traversal.is_active():
+        _try_start_traversal()
+    if Input.is_action_just_pressed("deploy_parachute"):
+        if not traversal.deploy_parachute(self) and is_on_floor():
+            velocity.y = 7.2
     if Input.is_action_just_pressed("attack"):
         attack()
     if Input.is_action_pressed("fire_weapon") and (weapon_system.is_automatic() or Input.is_action_just_pressed("fire_weapon")):
@@ -120,6 +141,77 @@ func _physics_process(delta: float) -> void:
     if Input.is_action_just_pressed("use_water") and survival.consume_water():
         survival_changed.emit(survival.snapshot())
 
+func _try_start_traversal() -> void:
+    var origin := global_position + Vector3.UP * 1.1
+    var finish := origin + facing.normalized() * 2.8
+    var query := PhysicsRayQueryParameters3D.create(origin, finish)
+    query.exclude = [get_rid()]
+    query.collide_with_areas = true
+    var result := get_world_3d().direct_space_state.intersect_ray(query)
+    if result.is_empty():
+        return
+    var collider: Object = result.get("collider")
+    if not is_instance_valid(collider):
+        return
+    if collider.is_in_group("climbable"):
+        traversal.begin_climb(self, result.get("position", global_position), result.get("normal", Vector3.BACK))
+    elif collider.is_in_group("rappel_anchor"):
+        traversal.begin_rappel(self, collider.global_position, 22.0)
+    elif collider.is_in_group("fast_rope_anchor"):
+        traversal.begin_fast_rope(self, collider.global_position, 18.0)
+    elif collider.is_in_group("zipline_anchor"):
+        var endpoint: Variant = collider.get_meta("zipline_end", Vector3.ZERO)
+        if endpoint is Vector3:
+            traversal.attach_zipline(self, collider.global_position, endpoint)
+
+func activate_traversal_anchor(anchor: Node3D) -> bool:
+    if not is_instance_valid(anchor) or not anchor.is_in_group("traversal_anchor"):
+        return false
+    var anchor_type := String(anchor.get_meta("traversal_type", ""))
+    match anchor_type:
+        "rappel":
+            return traversal.begin_rappel(self, anchor.global_position, float(anchor.get_meta("rope_length", 22.0)))
+        "fast_rope":
+            return traversal.begin_fast_rope(self, anchor.global_position, float(anchor.get_meta("rope_length", 18.0)))
+        "zipline":
+            var endpoint: Variant = anchor.get_meta("zipline_end", Vector3.ZERO)
+            if endpoint is Vector3:
+                return traversal.attach_zipline(self, anchor.global_position, endpoint)
+        "climb":
+            return traversal.begin_climb(self, anchor.global_position, anchor.global_basis.z)
+    return false
+
+func enter_water(surface_y: float) -> void:
+    water_contact_count += 1
+    traversal.enter_water(surface_y)
+
+func exit_water() -> void:
+    water_contact_count = maxi(0, water_contact_count - 1)
+    if water_contact_count == 0:
+        traversal.exit_water()
+
+func _on_traversal_mode_changed(_previous: int, current: int) -> void:
+    if not is_instance_valid(animator):
+        return
+    var pose := "ground"
+    match current:
+        TRAVERSAL_ENGINE_SCRIPT.Mode.CLIMB:
+            pose = "climb"
+        TRAVERSAL_ENGINE_SCRIPT.Mode.RAPPEL, TRAVERSAL_ENGINE_SCRIPT.Mode.FAST_ROPE:
+            pose = "rappel"
+        TRAVERSAL_ENGINE_SCRIPT.Mode.ZIPLINE:
+            pose = "zipline"
+        TRAVERSAL_ENGINE_SCRIPT.Mode.PARACHUTE:
+            pose = "parachute"
+        TRAVERSAL_ENGINE_SCRIPT.Mode.SWIM:
+            pose = "swim"
+        TRAVERSAL_ENGINE_SCRIPT.Mode.DIVE:
+            pose = "dive"
+    animator.set_traversal_pose(pose)
+    survival_changed.emit({"traversal": traversal.snapshot(), "survival": survival.snapshot()})
+
+func _on_traversal_oxygen_changed(current: float, maximum: float) -> void:
+    survival_changed.emit({"oxygen": current, "max_oxygen": maximum, "traversal": traversal.snapshot()})
 func apply_injury(severity: float) -> void:
     injury = clampf(injury + maxf(0.0, severity), 0.0, 100.0)
     move_speed = maxf(2.5, move_speed - severity * 0.025)
@@ -173,6 +265,9 @@ func get_survival_state() -> Dictionary:
 
 func get_weapon_state() -> Dictionary:
     return weapon_system.snapshot() if is_instance_valid(weapon_system) else {}
+
+func get_traversal_state() -> Dictionary:
+    return traversal.snapshot() if is_instance_valid(traversal) else {}
 
 func _on_weapon_changed(state: Dictionary) -> void:
     weapon_changed.emit(state)
