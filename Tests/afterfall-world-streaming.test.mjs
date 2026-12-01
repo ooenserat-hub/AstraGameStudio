@@ -22,6 +22,12 @@ test('global world manifest defines a connected, streamed world with Android bud
   assert.ok(manifest.landmarks.some(item => item.reference.includes('Giza')));
   assert.ok(manifest.landmarks.some(item => item.reference.includes('Paris')));
   assert.ok(manifest.landmarks.some(item => item.reference.includes('London')));
+  assert.equal(manifest.landmarks.length, 5);
+  for (const landmark of manifest.landmarks) {
+    assert.ok(landmark.macro_region_id, `${landmark.id} must map to a macro-region`);
+    assert.equal(landmark.anchor_cell.length, 2, `${landmark.id} must have a unique region anchor`);
+    assert.ok(landmark.structure, `${landmark.id} must select a 3D structure generator`);
+  }
   assert.ok(manifest.ecology.flora.includes('roses'));
   assert.ok(manifest.ecology.small_fauna.includes('frogs'));
   for (const movement of ['parachute','helicopter_fast_rope','rock_climbing','rappelling','zipline','swimming','diving']) {
@@ -45,6 +51,21 @@ test('streaming runtime is attached to the real Afterfall main scene and discove
   assert.match(streamer, /get_noise_2d\(/);
   assert.match(streamer, /streaming\.get\("region_size_meters"/);
   assert.match(streamer, /streaming\.get\("max_resident_region_roots"/);
+  assert.match(streamer, /macro_regions/);
+  assert.match(streamer, /_macro_regions\.append\(value\)/);
+  assert.match(streamer, /var atlas_x := posmod\(macro_x, 3\)/);
+  assert.match(streamer, /var atlas_z := posmod\(macro_z, 3\)/);
+  assert.match(streamer, /return String\(regional_biomes\[/);
+  assert.match(streamer, /_build_ecology_features\(root, biome_id, near_player, rng\)/);
+  assert.match(streamer, /func _make_flower\(/);
+  assert.match(streamer, /func _make_frog\(/);
+  assert.match(streamer, /_landmarks\.append\(landmark\)/);
+  assert.match(streamer, /func _build_landmark_for_cell\(/);
+  assert.match(streamer, /func _build_landmark_structure\(/);
+  assert.match(streamer, /func _add_landmark_pyramid\(/);
+  assert.match(streamer, /add_to_group\("world_landmark"\)/);
+  assert.match(streamer, /add_to_group\("flora"\)/);
+  assert.match(streamer, /add_to_group\("small_fauna"\)/);
   assert.match(streamer, /queue_free\(\)/);
   assert.match(player, /add_to_group\("player"\)/);
 });
@@ -60,7 +81,7 @@ test('region streamer bounds resident regions and unloads cells outside its pref
 });
 
 test('world manifest and runtime script exist as native project assets', async () => {
-  for (const file of ['world/world_manifest.json','scripts/world_region_streamer.gd','scenes/main.tscn']) {
+  for (const file of ['world/world_manifest.json','scripts/world_region_streamer.gd','scenes/main.tscn','tests/biome_atlas_test.gd','tests/biome_ecology_test.gd','tests/landmark_runtime_test.gd']) {
     assert.ok((await stat(path.join(GAME, file))).isFile(), file);
   }
 });

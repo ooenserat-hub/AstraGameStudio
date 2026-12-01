@@ -14,6 +14,7 @@ signal region_unloaded(cell: Vector2i)
 var _target: Node3D
 var _biome_ids: Array[String] = []
 var _macro_regions: Array[Dictionary] = []
+var _landmarks: Array[Dictionary] = []
 var _regions: Dictionary = {}
 var _last_center := Vector2i(2147483647, 2147483647)
 var _refresh_timer := 0.0
@@ -76,6 +77,7 @@ func _resolve_target() -> void:
 func _load_biome_catalog() -> void:
     _biome_ids.clear()
     _macro_regions.clear()
+    _landmarks.clear()
     if FileAccess.file_exists(manifest_path):
         var file := FileAccess.open(manifest_path, FileAccess.READ)
         if file:
@@ -97,6 +99,11 @@ func _load_biome_catalog() -> void:
                     for value in macro_catalog:
                         if value is Dictionary and value.has("biomes") and value.biomes is Array and not value.biomes.is_empty():
                             _macro_regions.append(value)
+                var landmark_catalog = parsed.get("landmarks", [])
+                if landmark_catalog is Array:
+                    for landmark in landmark_catalog:
+                        if landmark is Dictionary and landmark.has("macro_region_id") and landmark.has("anchor_cell") and landmark.has("structure"):
+                            _landmarks.append(landmark)
     if _biome_ids.is_empty():
         _biome_ids = ["grassland", "temperate_forest", "sand_desert", "alpine", "wetland", "dense_urban"]
 
@@ -344,6 +351,174 @@ func _build_biome_features(root: Node3D, cell: Vector2i, biome_id: String, near_
         water_volume.body_entered.connect(_on_water_body_entered.bind(surface_y + root.global_position.y))
         water_volume.body_exited.connect(_on_water_body_exited)
         root.add_child(water_volume)
+
+    _build_ecology_features(root, biome_id, near_player, rng)
+    _build_landmark_for_cell(root, cell, near_player)
+
+func _build_landmark_for_cell(root: Node3D, cell: Vector2i, near_player: bool) -> void:
+    if _landmarks.is_empty() or _macro_regions.size() < 9:
+        return
+    var macro_x := floori(float(cell.x) / 4.0)
+    var macro_z := floori(float(cell.y) / 4.0)
+    if macro_x < 0 or macro_z < 0 or macro_x >= 3 or macro_z >= 3:
+        return
+    var macro_index := macro_z * 3 + macro_x
+    var macro_region: Dictionary = _macro_regions[macro_index]
+    var macro_id := String(macro_region.get("id", ""))
+    var local_x := posmod(cell.x, 4)
+    var local_z := posmod(cell.y, 4)
+    for landmark_data in _landmarks:
+        if String(landmark_data.get("macro_region_id", "")) != macro_id:
+            continue
+        var anchor: Array = landmark_data.get("anchor_cell", [])
+        if anchor.size() < 2 or int(anchor[0]) != local_x or int(anchor[1]) != local_z:
+            continue
+        var landmark := Node3D.new()
+        landmark.name = "Landmark_" + String(landmark_data.get("id", "unknown"))
+        landmark.add_to_group("world_landmark")
+        landmark.set_meta("landmark_id", String(landmark_data.get("id", "")))
+        landmark.set_meta("country", String(landmark_data.get("country", "")))
+        landmark.set_meta("reference", String(landmark_data.get("reference", "")))
+        landmark.set_meta("near_player", near_player)
+        landmark.position.y = _height_at(root.global_position.x, root.global_position.z) - root.global_position.y
+        root.add_child(landmark)
+        _build_landmark_structure(landmark, String(landmark_data.get("structure", "")))
+        return
+
+func _build_landmark_structure(parent: Node3D, structure_id: String) -> void:
+    var sandstone := Color(0.62, 0.43, 0.27)
+    var pale_stone := Color(0.72, 0.66, 0.53)
+    var dark_stone := Color(0.19, 0.17, 0.14)
+    var steel := Color(0.24, 0.29, 0.31)
+    var water_color := Color(0.07, 0.22, 0.29)
+    match structure_id:
+        "petra_facade":
+            _add_box(parent, Vector3(0.0, 5.0, 0.0), Vector3(34.0, 10.0, 3.0), sandstone)
+            _add_box(parent, Vector3(0.0, 2.8, -1.9), Vector3(8.0, 5.6, 0.2), dark_stone)
+            for x in [-10.0, -3.5, 3.5, 10.0]:
+                _add_landmark_cylinder(parent, Vector3(x, 3.8, -2.2), 0.55, 0.72, 7.6, pale_stone, 12)
+                _add_box(parent, Vector3(x, 7.9, -2.2), Vector3(1.7, 0.8, 1.7), sandstone)
+            _add_box(parent, Vector3(0.0, 8.7, -2.0), Vector3(27.0, 1.2, 2.0), pale_stone)
+            var pediment := CylinderMesh.new()
+            pediment.top_radius = 0.05
+            pediment.bottom_radius = 7.0
+            pediment.height = 3.2
+            pediment.radial_segments = 3
+            _add_mesh(parent, pediment, Vector3(0.0, 10.8, -2.0), Vector3(1.0, 1.0, 0.55), sandstone)
+            _add_box(parent, Vector3(0.0, 0.35, 8.0), Vector3(26.0, 0.7, 12.0), sandstone.darkened(0.08))
+        "giza_pyramids":
+            _add_box(parent, Vector3(0.0, 0.25, 0.0), Vector3(58.0, 0.5, 48.0), Color(0.55, 0.43, 0.29))
+            _add_landmark_pyramid(parent, Vector3(-12.0, 7.5, 0.0), 13.0, 15.0, pale_stone)
+            _add_landmark_pyramid(parent, Vector3(12.0, 5.0, -5.0), 9.0, 10.0, sandstone)
+            _add_landmark_pyramid(parent, Vector3(0.0, 3.2, 13.0), 6.0, 6.4, Color(0.61, 0.52, 0.39))
+        "paris_tower_bridge":
+            _add_box(parent, Vector3(0.0, 0.5, 0.0), Vector3(42.0, 1.0, 32.0), Color(0.36, 0.34, 0.29))
+            for x in [-4.5, 4.5]:
+                _add_box(parent, Vector3(x, 7.0, 0.0), Vector3(1.1, 13.0, 1.1), steel)
+                _add_box(parent, Vector3(x * 0.68, 12.0, 0.0), Vector3(1.0, 10.0, 1.0), steel)
+            _add_box(parent, Vector3(0.0, 10.0, 0.0), Vector3(8.0, 1.0, 1.0), steel)
+            _add_box(parent, Vector3(0.0, 17.0, 0.0), Vector3(4.5, 1.0, 1.0), steel)
+            _add_landmark_cylinder(parent, Vector3(0.0, 23.0, 0.0), 0.12, 0.12, 10.0, steel, 8)
+            _add_box(parent, Vector3(0.0, 1.8, 22.0), Vector3(42.0, 1.2, 5.0), pale_stone)
+            for x in [-17.0, -8.5, 8.5, 17.0]:
+                _add_box(parent, Vector3(x, 0.8, 22.0), Vector3(1.2, 3.0, 5.0), sandstone)
+            _add_box(parent, Vector3(0.0, -0.15, 22.0), Vector3(48.0, 0.25, 13.0), water_color)
+        "london_clock_bridge":
+            _add_box(parent, Vector3(0.0, 12.0, 0.0), Vector3(7.0, 24.0, 7.0), pale_stone)
+            _add_box(parent, Vector3(0.0, 25.0, 0.0), Vector3(9.0, 2.0, 9.0), sandstone)
+            _add_landmark_cylinder(parent, Vector3(0.0, 17.0, -3.65), 2.0, 2.0, 0.45, Color(0.88, 0.82, 0.65), 24)
+            _add_box(parent, Vector3(0.0, 28.0, 0.0), Vector3(5.0, 4.0, 5.0), dark_stone)
+            _add_landmark_cylinder(parent, Vector3(0.0, 32.0, 0.0), 0.0, 2.6, 5.0, dark_stone, 4)
+            _add_box(parent, Vector3(0.0, 1.5, 18.0), Vector3(46.0, 1.4, 7.0), pale_stone)
+            for x in [-18.0, -6.0, 6.0, 18.0]:
+                _add_box(parent, Vector3(x, 0.7, 18.0), Vector3(1.4, 3.0, 7.0), sandstone)
+            _add_box(parent, Vector3(0.0, -0.1, 18.0), Vector3(52.0, 0.2, 16.0), water_color)
+        "roman_forum":
+            _add_box(parent, Vector3(0.0, 0.4, 0.0), Vector3(38.0, 0.8, 30.0), pale_stone)
+            for x in [-13.0, -6.5, 6.5, 13.0]:
+                for z in [-8.0, 8.0]:
+                    _add_landmark_cylinder(parent, Vector3(x, 4.0, z), 0.48, 0.62, 7.2, Color(0.67, 0.59, 0.46), 12)
+            _add_box(parent, Vector3(0.0, 8.0, -8.0), Vector3(30.0, 1.2, 2.0), sandstone)
+            _add_box(parent, Vector3(0.0, 8.0, 8.0), Vector3(30.0, 1.2, 2.0), sandstone)
+            _add_box(parent, Vector3(-17.0, 2.5, 0.0), Vector3(2.0, 5.0, 18.0), sandstone.darkened(0.12))
+            _add_box(parent, Vector3(17.0, 2.5, 0.0), Vector3(2.0, 5.0, 18.0), sandstone.darkened(0.12))
+
+func _add_landmark_pyramid(parent: Node3D, at: Vector3, half_width: float, height: float, color: Color) -> void:
+    var pyramid := CylinderMesh.new()
+    pyramid.top_radius = 0.035
+    pyramid.bottom_radius = half_width
+    pyramid.height = height
+    pyramid.radial_segments = 4
+    pyramid.rings = 1
+    _add_mesh(parent, pyramid, at, Vector3.ONE, color)
+
+func _add_landmark_cylinder(parent: Node3D, at: Vector3, top_radius: float, bottom_radius: float, height: float, color: Color, segments: int) -> void:
+    var shape := CylinderMesh.new()
+    shape.top_radius = top_radius
+    shape.bottom_radius = bottom_radius
+    shape.height = height
+    shape.radial_segments = segments
+    _add_mesh(parent, shape, at, Vector3.ONE, color)
+
+func _build_ecology_features(root: Node3D, biome_id: String, near_player: bool, rng: RandomNumberGenerator) -> void:
+    var flower_habitat := biome_id in ["temperate_forest", "tropical_rainforest", "pine_forest", "grassland", "wetland", "river_valley", "oasis", "mangrove"]
+    if flower_habitat:
+        var flower_count := 4 if near_player else 1
+        for index in range(flower_count):
+            var at := Vector3(rng.randf_range(-region_size * 0.4, region_size * 0.4), 0.0, rng.randf_range(-region_size * 0.4, region_size * 0.4))
+            at.y = _height_at(root.global_position.x + at.x, root.global_position.z + at.z)
+            _make_flower(root, at, rng.randf_range(0.75, 1.2), biome_id)
+
+    var frog_habitat := biome_id in ["wetland", "swamp", "mangrove", "river", "river_valley", "river_delta", "oasis"]
+    if frog_habitat:
+        var frog_count := 2 if near_player else 1
+        for index in range(frog_count):
+            var at := Vector3(rng.randf_range(-region_size * 0.32, region_size * 0.32), 0.0, rng.randf_range(-region_size * 0.32, region_size * 0.32))
+            at.y = _height_at(root.global_position.x + at.x, root.global_position.z + at.z)
+            _make_frog(root, at, rng.randf_range(0.8, 1.15))
+
+func _make_flower(parent: Node3D, at: Vector3, scale_value: float, biome_id: String) -> void:
+    var flower := Node3D.new()
+    flower.name = "Wildflower"
+    flower.position = at
+    flower.add_to_group("flora")
+    flower.add_to_group("flower")
+    parent.add_child(flower)
+    var stem := CylinderMesh.new()
+    stem.top_radius = 0.022 * scale_value
+    stem.bottom_radius = 0.035 * scale_value
+    stem.height = 0.42 * scale_value
+    _add_mesh(flower, stem, Vector3(0.0, stem.height * 0.5, 0.0), Vector3.ONE, Color(0.16, 0.31, 0.13))
+    var petal_color := Color(0.82, 0.22, 0.34) if biome_id in ["temperate_forest", "grassland"] else Color(0.91, 0.78, 0.42)
+    var petals := SphereMesh.new()
+    petals.radius = 0.105 * scale_value
+    petals.height = 0.14 * scale_value
+    for petal_index in range(5):
+        var angle := TAU * float(petal_index) / 5.0
+        var petal_at := Vector3(cos(angle) * 0.095 * scale_value, 0.43 * scale_value, sin(angle) * 0.095 * scale_value)
+        _add_mesh(flower, petals, petal_at, Vector3(1.0, 0.72, 1.0), petal_color)
+    var center := SphereMesh.new()
+    center.radius = 0.065 * scale_value
+    center.height = 0.09 * scale_value
+    _add_mesh(flower, center, Vector3(0.0, 0.46 * scale_value, 0.0), Vector3.ONE, Color(0.96, 0.72, 0.18))
+
+func _make_frog(parent: Node3D, at: Vector3, scale_value: float) -> void:
+    var frog := Node3D.new()
+    frog.name = "Frog"
+    frog.position = at + Vector3(0.0, 0.12 * scale_value, 0.0)
+    frog.scale = Vector3.ONE * scale_value
+    frog.add_to_group("small_fauna")
+    frog.add_to_group("frog")
+    parent.add_child(frog)
+    var body := SphereMesh.new()
+    body.radius = 0.2
+    body.height = 0.28
+    _add_mesh(frog, body, Vector3.ZERO, Vector3(1.35, 0.78, 1.55), Color(0.24, 0.48, 0.2))
+    var eye := SphereMesh.new()
+    eye.radius = 0.065
+    eye.height = 0.13
+    _add_mesh(frog, eye, Vector3(-0.13, 0.16, -0.12), Vector3.ONE, Color(0.91, 0.84, 0.55))
+    _add_mesh(frog, eye, Vector3(0.13, 0.16, -0.12), Vector3.ONE, Color(0.91, 0.84, 0.55))
 
 func _on_water_body_entered(body: Node3D, surface_y: float) -> void:
     if body.has_method("enter_water"):

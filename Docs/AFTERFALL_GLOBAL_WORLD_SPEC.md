@@ -131,7 +131,7 @@ A region is production-ready only when:
 
 ## 11. Honest status
 
-The current Afterfall 3D project is an early procedural survival slice. This milestone adds a connected-world data contract and runtime region streaming with placeholder geometry. It does not claim a finished planet-scale world, authored landmarks, final art, fully modelled characters, parachuting or climbing. Track each feature with implementation and test evidence.
+The current Afterfall 3D project is an early procedural survival slice. The runtime now loads the nine declared macro-regions from the world manifest through a deterministic 3×3 macro atlas, and streamed cells select only biomes declared by their parent macro-region. It still uses placeholder geometry and does not claim a finished planet-scale world, authored Petra/Giza/Paris/London landmarks, final art, fully modelled characters, or production-ready traversal. Track each feature with implementation and test evidence.
 
 ## 12. Region coordinate contract (runtime)
 
@@ -167,6 +167,33 @@ The current Afterfall 3D project is an early procedural survival slice. This mil
 - East-west corridors occupy rows whose Z cell coordinate is divisible by three. North-south corridors occupy columns whose X cell coordinate is divisible by three. The shared world-space corridor center therefore remains identical on both sides of a region boundary.
 - Each road strip is six metres wide and sampled at 32 longitudinal intervals per region. Both road edges sample the same world-space terrain height function used by the terrain generator, with a small surface offset to avoid z-fighting.
 - Road chunks terminate exactly on region boundaries. Adjacent chunks are checked for matching boundary vertex coordinates and heights.
+- Each chunk also publishes a local navigation graph with stable boundary-node IDs, world-space positions, edge IDs and measured edge lengths. East-west and north-south segments share a junction node at intersections, allowing a future world-level graph assembler to merge neighboring chunks without duplicate boundary nodes.
 - Road render geometry remains resident with its region, while trimesh road collision exists only inside the active radius and is created/released during promotion/demotion.
 - Runtime checks cover deterministic corridor presence, road mesh vertex budget, active/prefetch collision allocation, promotion/demotion, and cross-region boundary continuity.
 - This milestone supplies connected procedural road corridors only. It does not yet claim terrain-grade routing, road shoulders/markings, bridges, tunnels, vehicle handling, traffic, or mission routing; those require separate implementation and tests.
+## 16. Manifest-backed macro-region atlas
+
+- The runtime parses the `macro_regions` array from `world_manifest.json`; it no longer chooses every cell from the global biome catalog when nine valid macro-region definitions are present.
+- The first nine macro-regions form a deterministic 3×3 atlas. Each atlas slot covers a 4×4 block of streamed cells, so one macro-region spans 1,024 × 1,024 world metres at the current 256 m cell size.
+- Each cell selects its biome only from the `biomes` array of its parent macro-region. This keeps The High Divide from randomly becoming a tropical rainforest, for example.
+- Atlas coordinates repeat every three macro-regions in each axis. Negative coordinates use positive modulo and remain deterministic.
+- `biome_atlas_test.gd` validates all nine atlas slots and all 144 cells in the 3×3 macro atlas, including negative-coordinate wrapping.
+- This is a regional data-routing milestone, not a claim that every biome already has distinct final terrain, ecology, architecture, or missions. Those remain separate production tasks.
+## 17. First habitat-gated flora and small-fauna pass
+
+- Streamed forest, grassland, wetland, river-valley, oasis and mangrove cells can now spawn deterministic low-poly flower props.
+- Flower props are grouped under `flora` and `flower`, use simple stem/petal/center meshes, and receive deterministic positions from the region seed.
+- Wetland, swamp, mangrove, river, river-valley, river-delta and oasis cells can spawn low-poly frog props.
+- Frog props are grouped under `small_fauna` and `frog`; desert cells do not receive wetland frogs through this spawner.
+- Active cells spawn a small number of props; prefetched cells use a reduced count to respect the mobile streaming budget.
+- `biome_ecology_test.gd` verifies flower/frog creation and habitat gating in Godot runtime.
+- These are static placeholder props, not animated or simulated wildlife. Seasonal growth, species AI, sound, harvesting, resource regrowth, and final art remain unimplemented.
+## 18. Manifest-driven landmark placement and first 3D landmark blockout
+
+- Landmark definitions are now loaded from the world manifest at runtime, rather than remaining descriptive metadata only.
+- Each landmark declares a parent macro-region, a unique 4×4 local streamed-cell anchor, a country/reference label, and a structure generator ID.
+- The first landmark production blockout creates five original low-poly structures: a Petra-inspired sandstone facade, a Giza-inspired three-pyramid plateau, a Paris-inspired tower and river crossing, a London-inspired clock tower and bridge, and a Roman-inspired forum.
+- Landmark nodes are tagged with `world_landmark` and retain stable ID, country, reference, and active/prefetch metadata for later mission, discovery, map, and interaction systems.
+- Landmark placement is deterministic and anchor-only. It does not duplicate across repeated macro-atlas tiles.
+- `landmark_runtime_test.gd` verifies all five anchors, mesh geometry, metadata, uniqueness, and non-anchor exclusion in Godot runtime.
+- These are original low-poly gameplay blockouts inspired by real-world geography, not accurate historical reconstructions or final art. Collision, interiors, traversal routes, mission scripting, cultural detail review, and final assets remain follow-on work.

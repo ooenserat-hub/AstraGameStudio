@@ -33,11 +33,11 @@
     "temperate_forest","tropical_rainforest","pine_forest","grassland","alpine","snowfield","arctic_tundra","sand_desert","rocky_desert","oasis","canyon","plateau","river","river_valley","lake","waterfall","wetland","swamp","mangrove","river_delta","coast","island","ocean","underwater_cave","volcanic_field","geothermal","dense_urban","river_city","subway_tunnel","rooftop","flooded_district","archaeological_site","cave"
   ],
   "landmarks": [
-    {"id":"petra_inspired","name":"Stone Memory","country":"Jordan","reference":"Petra and Wadi Musa"},
-    {"id":"giza_inspired","name":"Old Kingdom","country":"Egypt","reference":"Giza plateau"},
-    {"id":"paris_inspired","name":"Drowned Metropolis — West","country":"France","reference":"Paris and Seine corridor"},
-    {"id":"london_inspired","name":"Drowned Metropolis — East","country":"United Kingdom","reference":"London and Thames corridor"},
-    {"id":"rome_inspired","name":"The Buried Forum","country":"Italy","reference":"Rome archaeological and urban layers"}
+    {"id":"petra_inspired","name":"Stone Memory","country":"Jordan","reference":"Petra and Wadi Musa","macro_region_id":"stone_memory","anchor_cell":[1,1],"structure":"petra_facade"},
+    {"id":"giza_inspired","name":"Old Kingdom","country":"Egypt","reference":"Giza plateau","macro_region_id":"old_kingdom","anchor_cell":[1,1],"structure":"giza_pyramids"},
+    {"id":"paris_inspired","name":"Drowned Metropolis — West","country":"France","reference":"Paris and Seine corridor","macro_region_id":"drowned_metropolis","anchor_cell":[0,1],"structure":"paris_tower_bridge"},
+    {"id":"london_inspired","name":"Drowned Metropolis — East","country":"United Kingdom","reference":"London and Thames corridor","macro_region_id":"drowned_metropolis","anchor_cell":[3,2],"structure":"london_clock_bridge"},
+    {"id":"rome_inspired","name":"The Buried Forum","country":"Italy","reference":"Rome archaeological and urban layers","macro_region_id":"green_scar","anchor_cell":[2,2],"structure":"roman_forum"}
   ],
   "ecology": {
     "flora": ["trees","shrubs","grass","wildflowers","roses","medicinal_plants","toxic_plants","mushrooms","moss","reeds"],
@@ -52,5 +52,5 @@
     "no_copied_franchise_characters": true,
     "respect_real_world_cultural_context": true
   },
-  "status": "initial_streaming_runtime; region_art_and_missions_in_progress"
+  "status": "streaming_runtime_and_landmark_blockouts; regional_art_and_missions_in_progress"
 }
