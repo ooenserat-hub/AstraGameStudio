@@ -1,4 +1,4 @@
-# AstraGameStudio — Master Project Specification
+# AstraGameStudio â€” Master Project Specification
 
 ## Mission
 Build an independent, AI-assisted game creation platform on top of Unreal Engine 5. AstraGameStudio owns the workflow, project model, editor experience, automation, and integrations; Unreal remains the underlying engine and runtime.
@@ -31,4 +31,4 @@ Project/workspace management, editor shell, asset and plugin discovery, AI orche
 A custom replacement for Unreal Engine, a full custom renderer, an unbounded autonomous agent, and committing engine binaries or large generated assets to Git.
 
 ## Status
-Repository bootstrap only. No Unreal project, engine integration, editor implementation, or verified game build is claimed yet.
+Implementation in progress. The repository contains a local editor/API, scene runtime and durable history, three playable game projects, Playwright gameplay QA, Khronos glTF validation, production-tool adapters and local open-source tool discovery. Afterfall now has a locally built, signature-verified Android debug APK using a native WebView shell; no physical Android installation has yet been verified. A verified Unreal project/build is still not claimed; Godot is an optional secondary engine, not a replacement for the Unreal-first platform direction.

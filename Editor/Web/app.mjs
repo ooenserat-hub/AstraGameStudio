@@ -1,6 +1,7 @@
 import { renderDashboard } from './screens/dashboard.mjs';
 import { renderProjects } from './screens/projects.mjs';
 import { renderEngines } from './screens/engines.mjs';
+import { renderIntegrations } from './screens/integrations.mjs';
 import { renderAssets } from './screens/assets.mjs';
 import { renderTasks } from './screens/tasks.mjs';
 import { renderPlugins } from './screens/plugins.mjs';
@@ -10,7 +11,7 @@ import { renderSearch } from './screens/search.mjs';
 import { renderDiscovery } from './screens/discovery.mjs';
 import { renderSceneStudio } from './screens/scene-studio.mjs';
 
-const screens={dashboard:renderDashboard,projects:renderProjects,engines:renderEngines,assets:renderAssets,tasks:renderTasks,plugins:renderPlugins,settings:renderSettings,games:renderGames,search:renderSearch,discovery:renderDiscovery,sceneStudio:renderSceneStudio};
+const screens={dashboard:renderDashboard,projects:renderProjects,engines:renderEngines,integrations:renderIntegrations,assets:renderAssets,tasks:renderTasks,plugins:renderPlugins,settings:renderSettings,games:renderGames,search:renderSearch,discovery:renderDiscovery,sceneStudio:renderSceneStudio};
 const root=document.querySelector('#screen');
 const state=document.querySelector('#api-state');
 async function api(path,options){
@@ -22,7 +23,7 @@ async function navigate(name){
  document.querySelectorAll('nav button').forEach(button=>button.classList.toggle('active',button.dataset.screen===name));
  try{await screens[name](context);}catch(error){root.innerHTML='<section class="panel error"></section>';root.querySelector('.error').textContent=error.message;}
 }
-try{await api('/health');state.textContent='API connected · localhost';state.classList.add('ok');}
+try{await api('/health');state.textContent='API connected آ· localhost';state.classList.add('ok');}
 catch{state.textContent='API offline';state.classList.add('error');}
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('/sw.js').catch(error => console.warn('Offline shell unavailable:', error?.name || 'registration failed'));
 await navigate('dashboard');

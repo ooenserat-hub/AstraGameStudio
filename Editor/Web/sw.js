@@ -1,5 +1,5 @@
-const CACHE = 'astra-shell-v7';
-const CORE = ['/', '/style.css', '/app.mjs', '/screens/dashboard.mjs', '/screens/projects.mjs', '/screens/engines.mjs', '/screens/assets.mjs', '/screens/games.mjs', '/screens/search.mjs', '/screens/discovery.mjs', '/screens/scene-studio.mjs', '/screens/tasks.mjs', '/screens/plugins.mjs', '/screens/settings.mjs', '/manifest.webmanifest', '/icon.svg', '/game/', '/scene/', '/scene-runtime.js', '/scene-camera.mjs', '/scene-groups.mjs', '/scene-hierarchy.mjs', '/scene-transactions.mjs', '/collision-geometry.mjs', '/game.css', '/game.js'];
+const CACHE = 'astra-shell-v8';
+const CORE = ['/', '/style.css', '/app.mjs', '/screens/dashboard.mjs', '/screens/projects.mjs', '/screens/engines.mjs', '/screens/integrations.mjs', '/screens/assets.mjs', '/screens/games.mjs', '/screens/search.mjs', '/screens/discovery.mjs', '/screens/scene-studio.mjs', '/screens/tasks.mjs', '/screens/plugins.mjs', '/screens/settings.mjs', '/manifest.webmanifest', '/icon.svg', '/game/', '/scene/', '/scene-runtime.js', '/scene-camera.mjs', '/scene-groups.mjs', '/scene-hierarchy.mjs', '/scene-transactions.mjs', '/collision-geometry.mjs', '/game.css', '/game.js'];
 self.addEventListener('install', event => {
   event.waitUntil(caches.open(CACHE).then(cache => cache.addAll(CORE)).then(() => self.skipWaiting()));
 });

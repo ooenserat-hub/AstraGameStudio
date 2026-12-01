@@ -27,7 +27,7 @@ test('API serves the UI and connects health, project, engine and diagnostics rou
     const offlineWorker = await fetch(base + '/sw.js').then(response => response.text());
     assert.match(offlineWorker, /startsWith\('\/api\/'\)/);
     assert.match(offlineWorker, /cache\.addAll\(CORE\)/);
-    assert.match(offlineWorker, /astra-shell-v7/);
+    assert.match(offlineWorker, /astra-shell-v8/);
     assert.match(offlineWorker, /scene-transactions\.mjs/);
     const transactionModule = await fetch(base + '/scene-transactions.mjs');
     assert.equal(transactionModule.status, 200);
@@ -36,6 +36,17 @@ test('API serves the UI and connects health, project, engine and diagnostics rou
     const health = await fetch(base + '/api/v1/health').then(r => r.json());
     assert.equal(health.status, 'ok');
     assert.equal(health.database, 'connected');
+
+    const games = await fetch(base + '/api/v1/games').then(r => r.json());
+    assert.deepEqual(games.items.map(game => game.id), ['starfall', 'coin-catcher', 'afterfall']);
+    const afterfallPage = await fetch(base + '/afterfall/');
+    assert.equal(afterfallPage.status, 200);
+    assert.match(await afterfallPage.text(), /AFTERFALL/);
+    for (const route of ['/afterfall/afterfall.css', '/afterfall/afterfall.js']) {
+      const asset = await fetch(base + route);
+      assert.equal(asset.status, 200, route);
+      assert.ok((asset.headers.get('content-type') || '').startsWith(route.endsWith('.css') ? 'text/css' : 'text/javascript'));
+    }
 
     const createdResponse = await fetch(base + '/api/v1/projects', {
       method: 'POST', headers: { 'content-type': 'application/json' },
@@ -58,7 +69,7 @@ test('API serves the UI and connects health, project, engine and diagnostics rou
     assert.equal(backupResponse.status, 201);
     const backupResult = await backupResponse.json();
     assert.equal(backupResult.backup.manifest.format, 'AstraGameStudio.SQLiteBackup');
-    assert.equal(backupResult.backup.manifest.schemaVersion, 5);
+    assert.equal(backupResult.backup.manifest.schemaVersion, 10);
 
     const records = await fetch(base + '/api/v1/diagnostics').then(r => r.json());
     assert.ok(records.items.length >= 1);

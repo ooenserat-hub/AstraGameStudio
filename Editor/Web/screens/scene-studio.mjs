@@ -18,9 +18,10 @@ export async function renderSceneStudio({ api, root }) {
         <label class="field">Scene name<input id="scene-name" maxlength="80" value="Untitled Scene"></label>
       </div>
       <div class="actions" style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px">
-        <button id="scene-new" type="button">New scene</button><button id="scene-load" type="button">Load selected</button><button id="scene-undo" type="button" disabled>Undo</button><button id="scene-redo" type="button" disabled>Redo</button><button id="scene-save" class="primary" type="button">Save scene</button><button id="scene-run" type="button">Run scene</button>
+        <button id="scene-new" type="button">New scene</button><button id="scene-load" type="button">Load selected</button><button id="scene-undo" type="button" disabled>Undo</button><button id="scene-redo" type="button" disabled>Redo</button><button id="scene-save" class="primary" type="button">Save scene</button><button id="scene-history" type="button" disabled>Version history</button><button id="scene-run" type="button">Run scene</button>
       </div>
       <p id="scene-message" class="muted" role="status" aria-live="polite"></p>
+      <section id="scene-history-panel" class="panel" hidden style="margin-top:12px"><div class="heading"><div><h2>Version history</h2><p class="muted">Verified saved snapshots. Compare or restore a revision without rewriting the audit trail.</p></div><button id="scene-history-refresh" type="button">Refresh</button></div><p id="scene-history-status" class="helper" aria-live="polite"></p><div id="scene-history-versions" class="task-list"></div><div id="scene-history-diff" class="helper" aria-live="polite"></div></section>
     </section>
     <div class="grid" style="grid-template-columns:minmax(0,2fr) minmax(230px,1fr);align-items:start">
       <section class="panel"><div class="heading"><div><h2>Scene viewport</h2><p class="muted">Select and drag objects to reposition them. Use Undo/Redo or Ctrl+Z / Ctrl+Y. This is a 2D editor viewport, not an Unreal viewport.</p></div><span id="scene-object-count" class="pill">0 objects</span></div>
@@ -37,6 +38,7 @@ export async function renderSceneStudio({ api, root }) {
   let transactionEngine = new SceneTransactionEngine({ version: 2, width: 900, height: 560, background: '#182235', groups: [], objects: [] });
   let scene = transactionEngine.getSnapshot().scene;
   let sceneRevision = null;
+  let durableHistory = { canUndo:false, canRedo:false };
   let selectedId = null;
   let drag = null;
   let pan = null;
@@ -56,21 +58,96 @@ export async function renderSceneStudio({ api, root }) {
     return result;
   }
   function updateHistoryButtons() {
-    $('#scene-undo').disabled = !transactionEngine.canUndo;
-    $('#scene-redo').disabled = !transactionEngine.canRedo;
+    $('#scene-undo').disabled = !transactionEngine.canUndo && !durableHistory.canUndo;
+    $('#scene-redo').disabled = !transactionEngine.canRedo && !durableHistory.canRedo;
   }
-  function undo() {
-    const result = transactionEngine.undo();
-    if (!result.changed) return;
-    scene = result.scene;
-    if (selectedId && !scene.objects.some(item => item.id === selectedId)) selectedId = null;
-    draw(); renderProperties(); updateHistoryButtons(); status('Transaction undone.');
+  async function refreshDurableHistory() {
+    $('#scene-history').disabled = !projectSelect.value || !sceneList.value || !Number.isSafeInteger(sceneRevision);
+    if (!projectSelect.value || !sceneList.value || !Number.isSafeInteger(sceneRevision)) {
+      durableHistory = { canUndo:false, canRedo:false }; updateHistoryButtons(); return;
+    }
+    durableHistory = await api('/scenes/' + encodeURIComponent(sceneList.value) + '/history?projectId=' + encodeURIComponent(projectSelect.value));
+    updateHistoryButtons();
   }
-  function redo() {
-    const result = transactionEngine.redo();
-    if (!result.changed) return;
-    scene = result.scene;
-    draw(); renderProperties(); updateHistoryButtons(); status('Transaction restored.');
+  async function refreshHistoryTimeline() {
+    const panel = $('#scene-history-panel'), list = $('#scene-history-versions'), output = $('#scene-history-diff');
+    if (!sceneList.value || !projectSelect.value) { $('#scene-history-status').textContent = 'Save or load a scene to inspect its versions.'; return; }
+    $('#scene-history-status').textContent = 'Loading verified snapshots…'; list.replaceChildren(); output.replaceChildren();
+    try {
+      const data = await api('/scenes/' + encodeURIComponent(sceneList.value) + '/history/versions?projectId=' + encodeURIComponent(projectSelect.value));
+      if (!data.valid) throw new Error('History integrity check failed at revision ' + data.failedRevision + '. Restore from Recovery instead.');
+      $('#scene-history-status').textContent = data.versions.length + ' verified snapshots · current revision ' + data.currentRevision;
+      for (const version of data.versions) {
+        const card = document.createElement('article'); card.className = 'task-card';
+        const title = document.createElement('strong'); title.textContent = 'Revision ' + version.revision + ' · ' + version.operationType;
+        const meta = document.createElement('p'); meta.className = 'helper'; meta.textContent = new Date(version.createdAt).toLocaleString() + ' · ' + version.transactionId;
+        const actions = document.createElement('div'); actions.className = 'actions';
+        const compare = document.createElement('button'); compare.type = 'button'; compare.textContent = 'Compare with current';
+        compare.disabled = version.revision === data.currentRevision;
+        compare.addEventListener('click', async () => {
+          try {
+            const diff = await api('/scenes/' + encodeURIComponent(sceneList.value) + '/history/diff?projectId=' + encodeURIComponent(projectSelect.value) + '&fromRevision=' + version.revision + '&toRevision=' + data.currentRevision);
+            output.replaceChildren();
+            const heading = document.createElement('strong'); heading.textContent = 'Revision ' + version.revision + ' → ' + data.currentRevision + ' · ' + diff.changes.length + ' changes'; output.append(heading);
+            if (!diff.changes.length) { const empty=document.createElement('p'); empty.textContent='No structural differences.'; output.append(empty); }
+            for (const change of diff.changes) { const line=document.createElement('p'); line.textContent=change.type.toUpperCase()+' · '+change.path; output.append(line); }
+            if (diff.truncated) { const note=document.createElement('p'); note.textContent='Diff limited to the first 1,000 changes.'; output.append(note); }
+          } catch (error) { $('#scene-history-status').textContent = error.message; }
+        });
+        const restore = document.createElement('button'); restore.type = 'button'; restore.textContent = 'Restore this version'; restore.disabled = version.revision === data.currentRevision;
+        restore.addEventListener('click', async () => {
+          if (!window.confirm('Restore revision ' + version.revision + '? The current scene will remain in history and a new revision will be created.')) return;
+          restore.disabled = true;
+          try {
+            const result = await api('/scenes/' + encodeURIComponent(sceneList.value) + '/history/restore', { method:'POST', body:JSON.stringify({ projectId:projectSelect.value, revision:version.revision, expectedRevision:sceneRevision, transactionId:crypto.randomUUID() }) });
+            sceneRevision = result.scene.revision; resetTransactionEngine(result.scene.scene); durableHistory = result.history || await api('/scenes/' + encodeURIComponent(sceneList.value) + '/history?projectId=' + encodeURIComponent(projectSelect.value));
+            selectedId = null; draw(); renderProperties(); await refreshHistoryTimeline(); status('Revision ' + version.revision + ' restored as new revision ' + sceneRevision + '.');
+          } catch (error) { $('#scene-history-status').textContent = error.message; restore.disabled = false; }
+        });
+        actions.append(compare, restore); card.append(title, meta, actions); list.append(card);
+      }
+    } catch (error) { $('#scene-history-status').textContent = error.message; }
+  }
+  async function durableHistoryAction(action) {
+    if (!sceneList.value || !Number.isSafeInteger(sceneRevision)) return status('Save this scene before using durable history.', true);
+    const button = action === 'undo' ? $('#scene-undo') : $('#scene-redo');
+    button.disabled = true;
+    try {
+      const result = await api('/scenes/' + encodeURIComponent(sceneList.value) + '/history', {
+        method:'POST',
+        body:JSON.stringify({ projectId:projectSelect.value, action, expectedRevision:sceneRevision, transactionId:crypto.randomUUID() })
+      });
+      sceneRevision = result.scene.revision;
+      resetTransactionEngine(result.scene.scene);
+      durableHistory = result.history;
+      if (selectedId && !scene.objects.some(item => item.id === selectedId)) selectedId = null;
+      draw(); renderProperties(); updateHistoryButtons();
+      status(action === 'undo' ? 'Saved scene revision undone. New revision ' + sceneRevision + '.' : 'Saved scene revision restored. New revision ' + sceneRevision + '.');
+    } catch(error) {
+      await refreshDurableHistory().catch(() => {});
+      status(error.message, true);
+    } finally { updateHistoryButtons(); }
+  }
+  async function undo() {
+    if (transactionEngine.canUndo) {
+      const result = transactionEngine.undo();
+      if (!result.changed) return;
+      scene = result.scene;
+      if (selectedId && !scene.objects.some(item => item.id === selectedId)) selectedId = null;
+      draw(); renderProperties(); updateHistoryButtons(); status('Local transaction undone. Save to persist.');
+      return;
+    }
+    if (durableHistory.canUndo) await durableHistoryAction('undo');
+  }
+  async function redo() {
+    if (transactionEngine.canRedo) {
+      const result = transactionEngine.redo();
+      if (!result.changed) return;
+      scene = result.scene;
+      draw(); renderProperties(); updateHistoryButtons(); status('Local transaction restored. Save to persist.');
+      return;
+    }
+    if (durableHistory.canRedo) await durableHistoryAction('redo');
   }
   function updateLayerButtons() {
     const index = scene.objects.findIndex(item => item.id === selectedId);
@@ -171,8 +248,10 @@ export async function renderSceneStudio({ api, root }) {
     for (const item of data.items) { const option = new Option(item.name,item.id); sceneList.append(option); }
     sceneList.value = selectId;
   }
-  projectSelect.addEventListener('change', async () => { try { await refreshList(); resetTransactionEngine({version:2,width:900,height:560,background:'#182235',groups:[],objects:[]}); sceneRevision=null; selectedId=null; draw(); renderProperties(); status('Project changed. Create a new scene or load a saved one.'); } catch(error) { status(error.message,true); } });
+  projectSelect.addEventListener('change', async () => { try { await refreshList(); resetTransactionEngine({version:2,width:900,height:560,background:'#182235',groups:[],objects:[]}); sceneRevision=null; durableHistory={canUndo:false,canRedo:false}; $('#scene-history').disabled=true; $('#scene-history-panel').hidden=true; selectedId=null; draw(); renderProperties(); status('Project changed. Create a new scene or load a saved one.'); } catch(error) { status(error.message,true); } });
   $('#scene-undo').addEventListener('click', undo); $('#scene-redo').addEventListener('click', redo);
+  $('#scene-history').addEventListener('click', async () => { const panel=$('#scene-history-panel'); panel.hidden=!panel.hidden; if(!panel.hidden) await refreshHistoryTimeline(); });
+  $('#scene-history-refresh').addEventListener('click', refreshHistoryTimeline);
   $('#layer-up').addEventListener('click', () => moveLayer(index => index + 1));
   $('#layer-down').addEventListener('click', () => moveLayer(index => index - 1));
   $('#layer-front').addEventListener('click', () => moveLayer(() => scene.objects.length - 1));
@@ -205,10 +284,10 @@ export async function renderSceneStudio({ api, root }) {
     try { transact([{ type:'SET_GROUP_STATE', groupId:group.id, patch:{ locked:!group.locked } }]); draw(); renderProperties(); status('Group lock transaction committed. Save to persist.'); } catch(error) { status(error.message,true); }
   });
   window.addEventListener('keydown', event => { const target=event.target; if (target instanceof HTMLElement && (target.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(target.tagName))) return; if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'z') { event.preventDefault(); event.shiftKey ? redo() : undo(); } else if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'y') { event.preventDefault(); redo(); } });
-  $('#scene-new').addEventListener('click', () => { resetTransactionEngine({version:2,width:900,height:560,background:'#182235',groups:[],objects:[]}); sceneRevision=null; selectedId=null; $('#scene-name').value='Untitled Scene'; sceneList.value=''; draw(); renderProperties(); status('New empty scene ready.'); });
+  $('#scene-new').addEventListener('click', () => { resetTransactionEngine({version:2,width:900,height:560,background:'#182235',groups:[],objects:[]}); sceneRevision=null; durableHistory={canUndo:false,canRedo:false}; $('#scene-history').disabled=true; $('#scene-history-panel').hidden=true; selectedId=null; $('#scene-name').value='Untitled Scene'; sceneList.value=''; draw(); renderProperties(); status('New empty scene ready.'); });
   $('#scene-load').addEventListener('click', async () => {
     if (!projectSelect.value || !sceneList.value) return status('Choose a project and a saved scene.',true);
-    try { const data=await api('/scenes/'+encodeURIComponent(sceneList.value)+'?projectId='+encodeURIComponent(projectSelect.value)); resetTransactionEngine(data.scene.scene); sceneRevision=data.scene.revision; $('#scene-name').value=data.scene.name; selectedId=null; draw(); renderProperties(); status('Scene v3 loaded at durable revision '+sceneRevision+'.'); } catch(error) { status(error.message,true); }
+    try { const data=await api('/scenes/'+encodeURIComponent(sceneList.value)+'?projectId='+encodeURIComponent(projectSelect.value)); resetTransactionEngine(data.scene.scene); sceneRevision=data.scene.revision; $('#scene-name').value=data.scene.name; selectedId=null; await refreshDurableHistory(); $('#scene-history').disabled=false; draw(); renderProperties(); status('Scene v3 loaded at durable revision '+sceneRevision+'.'); } catch(error) { status(error.message,true); }
   });
   $('#scene-save').addEventListener('click', async () => {
     if (!projectSelect.value) return status('Choose a project before saving.',true);
@@ -216,12 +295,14 @@ export async function renderSceneStudio({ api, root }) {
     const button=$('#scene-save'); button.disabled=true;
     try {
       const transactionId=crypto.randomUUID();
-      const body={projectId:projectSelect.value,name,scene,transactionId};
+      const operationJournal=transactionEngine.getJournal();
+      const body={projectId:projectSelect.value,name,scene,transactionId,operationJournal};
       const saved=sceneList.value
         ? await api('/scenes/'+encodeURIComponent(sceneList.value),{method:'PUT',body:JSON.stringify({...body,expectedRevision:sceneRevision})})
         : await api('/scenes',{method:'POST',body:JSON.stringify(body)});
       sceneRevision=saved.scene.revision;
-      await refreshList(saved.scene.id); status('Saved revision '+sceneRevision+' of "'+saved.scene.name+'".');
+      transactionEngine.acknowledgeJournal();
+      await refreshList(saved.scene.id); await refreshDurableHistory(); $('#scene-history').disabled=false; if (!$('#scene-history-panel').hidden) await refreshHistoryTimeline(); status('Saved revision '+sceneRevision+' of "'+saved.scene.name+'".');
     } catch(error) { status(error.message,true); }
     finally { button.disabled=false; }
   });

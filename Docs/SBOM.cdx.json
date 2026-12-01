@@ -1,0 +1,3910 @@
+{
+  "bomFormat": "CycloneDX",
+  "specVersion": "1.6",
+  "serialNumber": "urn:uuid:a7bd2d28-81ff-42cd-9832-8a0bf58f34fa",
+  "version": 1,
+  "metadata": {
+    "timestamp": "2026-11-30T17:57:38.595Z",
+    "tools": {
+      "components": [
+        {
+          "type": "application",
+          "name": "AstraGameStudio SBOM Generator",
+          "version": "1.0.0"
+        }
+      ]
+    },
+    "component": {
+      "type": "application",
+      "bom-ref": "pkg:generic/AstraGameStudio@unreleased",
+      "name": "AstraGameStudio",
+      "properties": [
+        {
+          "name": "astra:inventory-reviewed-at",
+          "value": "2026-11-30"
+        },
+        {
+          "name": "astra:sbom-scope",
+          "value": "registered open-source integrations, vendored runtimes, and declared OpenAIGamesDesigner third-party license inventory"
+        }
+      ]
+    }
+  },
+  "components": [
+    {
+      "type": "application",
+      "bom-ref": "pkg:generic/Godot%20Engine@4.7.2",
+      "name": "Godot Engine",
+      "version": "4.7.2",
+      "scope": "optional",
+      "licenses": [
+        {
+          "expression": "MIT"
+        }
+      ],
+      "externalReferences": [
+        {
+          "type": "vcs",
+          "url": "https://github.com/godotengine/godot"
+        }
+      ],
+      "properties": [
+        {
+          "name": "astra:integration-id",
+          "value": "godot"
+        },
+        {
+          "name": "astra:integration-mode",
+          "value": "external-process-adapter"
+        },
+        {
+          "name": "astra:runtime-status",
+          "value": "not-installed-on-BLADE"
+        },
+        {
+          "name": "astra:source-pinned",
+          "value": "true"
+        },
+        {
+          "name": "astra:source-tag",
+          "value": "4.7.2-stable"
+        },
+        {
+          "name": "astra:source-commit",
+          "value": "ed1daf0bf001b61586d9930840f2f1394092c079"
+        },
+        {
+          "name": "astra:license-audit-status",
+          "value": "upstream-license-declared; bundled-third-party-notices-not-yet-audited"
+        },
+        {
+          "name": "astra:release-channel",
+          "value": "stable"
+        },
+        {
+          "name": "astra:vendored-in-project",
+          "value": "false"
+        }
+      ]
+    },
+    {
+      "type": "application",
+      "bom-ref": "pkg:generic/Blender@5.1.2",
+      "name": "Blender",
+      "version": "5.1.2",
+      "scope": "optional",
+      "licenses": [
+        {
+          "expression": "GPL-3.0-or-later"
+        }
+      ],
+      "externalReferences": [
+        {
+          "type": "vcs",
+          "url": "https://projects.blender.org/blender/blender"
+        }
+      ],
+      "properties": [
+        {
+          "name": "astra:integration-id",
+          "value": "blender"
+        },
+        {
+          "name": "astra:integration-mode",
+          "value": "external-process-adapter"
+        },
+        {
+          "name": "astra:runtime-status",
+          "value": "not-installed-on-BLADE"
+        },
+        {
+          "name": "astra:source-pinned",
+          "value": "true"
+        },
+        {
+          "name": "astra:source-tag",
+          "value": "v5.1.2"
+        },
+        {
+          "name": "astra:source-commit",
+          "value": "ec6e62d40fa9e9d1bea33ad5d00148c99a4f0832"
+        },
+        {
+          "name": "astra:license-audit-status",
+          "value": "upstream-license-declared; per-file-and-bundled-dependency-audit-pending"
+        },
+        {
+          "name": "astra:release-channel",
+          "value": "stable"
+        },
+        {
+          "name": "astra:vendored-in-project",
+          "value": "false"
+        }
+      ]
+    },
+    {
+      "type": "application",
+      "bom-ref": "pkg:generic/Krita@5.3.4.1",
+      "name": "Krita",
+      "version": "5.3.4.1",
+      "scope": "optional",
+      "licenses": [
+        {
+          "license": {
+            "name": "GPL version 3 (upstream application-level declaration; SPDX qualifier pending)"
+          }
+        }
+      ],
+      "externalReferences": [
+        {
+          "type": "vcs",
+          "url": "https://invent.kde.org/graphics/krita"
+        },
+        {
+          "type": "website",
+          "url": "https://krita.org/en/download/"
+        }
+      ],
+      "properties": [
+        {
+          "name": "astra:integration-id",
+          "value": "krita"
+        },
+        {
+          "name": "astra:integration-mode",
+          "value": "external-process-adapter"
+        },
+        {
+          "name": "astra:runtime-status",
+          "value": "not-installed-on-BLADE"
+        },
+        {
+          "name": "astra:source-pinned",
+          "value": "true"
+        },
+        {
+          "name": "astra:source-tag",
+          "value": "v6.0.4.1"
+        },
+        {
+          "name": "astra:source-tag-object",
+          "value": "094b41f405c69a1997b0ba14650c6df44383ee19"
+        },
+        {
+          "name": "astra:source-version",
+          "value": "6.0.4.1"
+        },
+        {
+          "name": "astra:source-commit",
+          "value": "bd6e8d061d2f0388c5b10278786cf0fe62e3135f"
+        },
+        {
+          "name": "astra:license-audit-status",
+          "value": "official site declares GPL version 3; SPDX only-versus-or-later qualifier and per-file/bundled dependency audit pending"
+        },
+        {
+          "name": "astra:release-channel",
+          "value": "stable"
+        },
+        {
+          "name": "astra:vendored-in-project",
+          "value": "false"
+        },
+        {
+          "name": "astra:pin-note",
+          "value": "The official Krita release history pairs desktop release 5.3.4.1 with source release 6.0.4.1. The upstream annotated tag v6.0.4.1 peels to commit bd6e8d061d2f0388c5b10278786cf0fe62e3135f; source version is recorded separately from the desktop binary version."
+        },
+        {
+          "name": "astra:host-compatibility-notes",
+          "value": "Official Krita download page states 4 GB minimum RAM; BLADE has approximately 3.63 GiB available RAM, below the published minimum."
+        }
+      ]
+    },
+    {
+      "type": "application",
+      "bom-ref": "pkg:generic/Material%20Maker@1.8",
+      "name": "Material Maker",
+      "version": "1.8",
+      "scope": "optional",
+      "licenses": [
+        {
+          "expression": "MIT"
+        }
+      ],
+      "externalReferences": [
+        {
+          "type": "vcs",
+          "url": "https://github.com/RodZill4/material-maker"
+        }
+      ],
+      "properties": [
+        {
+          "name": "astra:integration-id",
+          "value": "material-maker"
+        },
+        {
+          "name": "astra:integration-mode",
+          "value": "external-process-adapter"
+        },
+        {
+          "name": "astra:runtime-status",
+          "value": "not-installed-on-BLADE"
+        },
+        {
+          "name": "astra:source-pinned",
+          "value": "true"
+        },
+        {
+          "name": "astra:source-tag",
+          "value": "1.8"
+        },
+        {
+          "name": "astra:source-commit",
+          "value": "7d6daae3c74c09720afe4138ce09699ab3591ce1"
+        },
+        {
+          "name": "astra:license-audit-status",
+          "value": "upstream-license-declared; bundled-Godot-and-third-party-notices-audit-pending"
+        },
+        {
+          "name": "astra:release-channel",
+          "value": "stable"
+        },
+        {
+          "name": "astra:vendored-in-project",
+          "value": "false"
+        }
+      ]
+    },
+    {
+      "type": "application",
+      "bom-ref": "pkg:generic/Tracy%20Profiler@0.14.1",
+      "name": "Tracy Profiler",
+      "version": "0.14.1",
+      "scope": "optional",
+      "licenses": [
+        {
+          "expression": "BSD-3-Clause"
+        }
+      ],
+      "externalReferences": [
+        {
+          "type": "vcs",
+          "url": "https://github.com/wolfpld/tracy"
+        }
+      ],
+      "properties": [
+        {
+          "name": "astra:integration-id",
+          "value": "tracy"
+        },
+        {
+          "name": "astra:integration-mode",
+          "value": "native-cpp-instrumentation-overlay"
+        },
+        {
+          "name": "astra:runtime-status",
+          "value": "not-installed-on-BLADE; no-live-capture"
+        },
+        {
+          "name": "astra:source-pinned",
+          "value": "true"
+        },
+        {
+          "name": "astra:source-tag",
+          "value": "v0.14.1"
+        },
+        {
+          "name": "astra:source-commit",
+          "value": "30997d5ca6bb632cc10807a1da8a6d3de0aeeb3c"
+        },
+        {
+          "name": "astra:license-audit-status",
+          "value": "upstream-license-declared; bundled-third-party-notices-audit-pending"
+        },
+        {
+          "name": "astra:release-channel",
+          "value": "stable"
+        },
+        {
+          "name": "astra:vendored-in-project",
+          "value": "false"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:generic/Microsoft%20Playwright%20Core@1.65.1",
+      "name": "Microsoft Playwright Core",
+      "version": "1.65.1",
+      "scope": "required",
+      "licenses": [
+        {
+          "expression": "Apache-2.0"
+        }
+      ],
+      "externalReferences": [
+        {
+          "type": "vcs",
+          "url": "https://github.com/microsoft/playwright"
+        }
+      ],
+      "properties": [
+        {
+          "name": "astra:integration-id",
+          "value": "playwright"
+        },
+        {
+          "name": "astra:integration-mode",
+          "value": "selective-official-npm-runtime-vendoring"
+        },
+        {
+          "name": "astra:runtime-status",
+          "value": "vendored-and-locally-executed; browser-detected"
+        },
+        {
+          "name": "astra:source-pinned",
+          "value": "true"
+        },
+        {
+          "name": "astra:source-tag",
+          "value": "v1.65.1"
+        },
+        {
+          "name": "astra:source-commit",
+          "value": "bbd948344ea9a60bf1e6f125c02ca99b2b51593b"
+        },
+        {
+          "name": "astra:license-audit-status",
+          "value": "package-license-and-notices-retained; verify-notices-on-upgrade"
+        },
+        {
+          "name": "astra:release-channel",
+          "value": "stable"
+        },
+        {
+          "name": "astra:vendored-in-project",
+          "value": "true"
+        },
+        {
+          "name": "astra:package-integrity",
+          "value": "sha512-hqPpz7blSMPxWVdoeE1yiBSzXsKiVOd2k+kjCvmUywD2GPO2Dd9HfcWnq9NN0GHbNZDFgZ9JfBFr+X5/BLo0qw=="
+        }
+      ],
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "6f5a60be62a4fddfbe7d10c448d8fbd54547da3358f2f8a04211440471ee863e"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:generic/Khronos%20glTF%20Validator@2.0.0-dev.3.10",
+      "name": "Khronos glTF Validator",
+      "version": "2.0.0-dev.3.10",
+      "scope": "required",
+      "licenses": [
+        {
+          "expression": "Apache-2.0"
+        }
+      ],
+      "externalReferences": [
+        {
+          "type": "vcs",
+          "url": "https://github.com/KhronosGroup/glTF-Validator"
+        }
+      ],
+      "properties": [
+        {
+          "name": "astra:integration-id",
+          "value": "khronos-gltf-validator"
+        },
+        {
+          "name": "astra:integration-mode",
+          "value": "vendored-official-npm-runtime"
+        },
+        {
+          "name": "astra:runtime-status",
+          "value": "vendored-and-locally-executed"
+        },
+        {
+          "name": "astra:source-pinned",
+          "value": "true"
+        },
+        {
+          "name": "astra:source-commit",
+          "value": "40a561dad1bfaee4f1adbcb3d0fb0718fdf6b200"
+        },
+        {
+          "name": "astra:license-audit-status",
+          "value": "package-license-and-notices-retained"
+        },
+        {
+          "name": "astra:vendored-in-project",
+          "value": "true"
+        },
+        {
+          "name": "astra:package-integrity",
+          "value": "sha512-odJ4k0tRkGXiDGn78yDBg+fBbAIvBnXxh3RwAta0emSxGtyagFE8B4xELB1oYe3S5RD8Ci3uZAsZaascH2LAEQ=="
+        }
+      ],
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "4e03dbdc3bc0d1342afd5d2d7ae341a7e3474502ccb872b02dbbaddaee0fdec6"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:generic/OpenAIGamesDesigner@bf30148e34f259ed8fbf8d1498cb0f8d6d7d4bd3",
+      "name": "OpenAIGamesDesigner",
+      "scope": "required",
+      "licenses": [
+        {
+          "expression": "MIT"
+        }
+      ],
+      "externalReferences": [
+        {
+          "type": "vcs",
+          "url": "https://github.com/openaigames/OpenAIGamesDesigner"
+        }
+      ],
+      "properties": [
+        {
+          "name": "astra:integration-id",
+          "value": "openaigamesdesigner"
+        },
+        {
+          "name": "astra:integration-mode",
+          "value": "selective-source-vendoring"
+        },
+        {
+          "name": "astra:runtime-status",
+          "value": "source-catalog-integrated; external-provider-runtime-not-assumed"
+        },
+        {
+          "name": "astra:source-pinned",
+          "value": "true"
+        },
+        {
+          "name": "astra:source-commit",
+          "value": "bf30148e34f259ed8fbf8d1498cb0f8d6d7d4bd3"
+        },
+        {
+          "name": "astra:license-audit-status",
+          "value": "upstream-license-and-third-party-source-register-retained"
+        },
+        {
+          "name": "astra:vendored-in-project",
+          "value": "true"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:generic/three@0.186.0",
+      "name": "three",
+      "version": "0.186.0",
+      "scope": "excluded",
+      "licenses": [
+        {
+          "expression": "MIT"
+        }
+      ],
+      "externalReferences": [
+        {
+          "type": "distribution",
+          "url": "https://registry.npmjs.org/three/-/three-0.186.0.tgz"
+        }
+      ],
+      "properties": [
+        {
+          "name": "astra:third-party-notice-source",
+          "value": "Integrations/OpenAIGamesDesigner/licenses/third-party-sources.json"
+        },
+        {
+          "name": "astra:third-party-notice-only",
+          "value": "true"
+        },
+        {
+          "name": "astra:actual-code-vendoring-verified",
+          "value": "false"
+        },
+        {
+          "name": "astra:license-notice-file-count",
+          "value": "1"
+        },
+        {
+          "name": "astra:license-notice-file-1",
+          "value": "third-party/three-LICENSE"
+        },
+        {
+          "name": "astra:license-notice-sha256-lf-1",
+          "value": "8b378ebe60e2fe500158cb0ac71cb5e8b7d92953c2abcc63a0eb90499653b5bc"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:generic/chevrotain@9.0.1",
+      "name": "chevrotain",
+      "version": "9.0.1",
+      "scope": "excluded",
+      "licenses": [
+        {
+          "expression": "Apache-2.0"
+        }
+      ],
+      "externalReferences": [
+        {
+          "type": "distribution",
+          "url": "https://registry.npmjs.org/chevrotain/-/chevrotain-9.0.1.tgz"
+        }
+      ],
+      "properties": [
+        {
+          "name": "astra:third-party-notice-source",
+          "value": "Integrations/OpenAIGamesDesigner/licenses/third-party-sources.json"
+        },
+        {
+          "name": "astra:third-party-notice-only",
+          "value": "true"
+        },
+        {
+          "name": "astra:actual-code-vendoring-verified",
+          "value": "false"
+        },
+        {
+          "name": "astra:license-notice-file-count",
+          "value": "1"
+        },
+        {
+          "name": "astra:license-notice-file-1",
+          "value": "third-party/chevrotain-LICENSE.txt"
+        },
+        {
+          "name": "astra:license-notice-sha256-lf-1",
+          "value": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:generic/fflate@0.8.2",
+      "name": "fflate",
+      "version": "0.8.2",
+      "scope": "excluded",
+      "licenses": [
+        {
+          "expression": "MIT"
+        }
+      ],
+      "externalReferences": [
+        {
+          "type": "distribution",
+          "url": "https://registry.npmjs.org/fflate/-/fflate-0.8.2.tgz"
+        }
+      ],
+      "properties": [
+        {
+          "name": "astra:third-party-notice-source",
+          "value": "Integrations/OpenAIGamesDesigner/licenses/third-party-sources.json"
+        },
+        {
+          "name": "astra:third-party-notice-only",
+          "value": "true"
+        },
+        {
+          "name": "astra:actual-code-vendoring-verified",
+          "value": "false"
+        },
+        {
+          "name": "astra:license-notice-file-count",
+          "value": "1"
+        },
+        {
+          "name": "astra:license-notice-file-1",
+          "value": "third-party/fflate-LICENSE"
+        },
+        {
+          "name": "astra:license-notice-sha256-lf-1",
+          "value": "805f6cb28bb8b6d3a0badd83c93bccd9671fa01a3b4b92b7042b0743325ac243"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:generic/lil-gui@0.17.0",
+      "name": "lil-gui",
+      "version": "0.17.0",
+      "scope": "excluded",
+      "licenses": [
+        {
+          "expression": "MIT"
+        }
+      ],
+      "externalReferences": [
+        {
+          "type": "distribution",
+          "url": "https://registry.npmjs.org/lil-gui/-/lil-gui-0.17.0.tgz"
+        }
+      ],
+      "properties": [
+        {
+          "name": "astra:third-party-notice-source",
+          "value": "Integrations/OpenAIGamesDesigner/licenses/third-party-sources.json"
+        },
+        {
+          "name": "astra:third-party-notice-only",
+          "value": "true"
+        },
+        {
+          "name": "astra:actual-code-vendoring-verified",
+          "value": "false"
+        },
+        {
+          "name": "astra:license-notice-file-count",
+          "value": "1"
+        },
+        {
+          "name": "astra:license-notice-file-1",
+          "value": "third-party/lil-gui-LICENSE.md"
+        },
+        {
+          "name": "astra:license-notice-sha256-lf-1",
+          "value": "8cf4a9691239b14c715613ed8e41580d18ee433c862e263058393b35be6c8e53"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:generic/meshoptimizer@1.1.0",
+      "name": "meshoptimizer",
+      "version": "1.1.0",
+      "scope": "excluded",
+      "licenses": [
+        {
+          "expression": "MIT"
+        }
+      ],
+      "externalReferences": [
+        {
+          "type": "distribution",
+          "url": "https://registry.npmjs.org/meshoptimizer/-/meshoptimizer-1.1.0.tgz"
+        }
+      ],
+      "properties": [
+        {
+          "name": "astra:third-party-notice-source",
+          "value": "Integrations/OpenAIGamesDesigner/licenses/third-party-sources.json"
+        },
+        {
+          "name": "astra:third-party-notice-only",
+          "value": "true"
+        },
+        {
+          "name": "astra:actual-code-vendoring-verified",
+          "value": "false"
+        },
+        {
+          "name": "astra:license-notice-file-count",
+          "value": "1"
+        },
+        {
+          "name": "astra:license-notice-file-1",
+          "value": "third-party/meshoptimizer-LICENSE.md"
+        },
+        {
+          "name": "astra:license-notice-sha256-lf-1",
+          "value": "f03037ca7bad1e3eb7f4a63fa6084a8baabd5ba30d3c239a9a7f35705d873e26"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:generic/%40webxr-input-profiles%2Fmotion-controllers@1.0.0",
+      "name": "@webxr-input-profiles/motion-controllers",
+      "version": "1.0.0",
+      "scope": "excluded",
+      "licenses": [
+        {
+          "expression": "MIT"
+        }
+      ],
+      "externalReferences": [
+        {
+          "type": "distribution",
+          "url": "https://registry.npmjs.org/@webxr-input-profiles/motion-controllers/-/motion-controllers-1.0.0.tgz"
+        }
+      ],
+      "properties": [
+        {
+          "name": "astra:third-party-notice-source",
+          "value": "Integrations/OpenAIGamesDesigner/licenses/third-party-sources.json"
+        },
+        {
+          "name": "astra:third-party-notice-only",
+          "value": "true"
+        },
+        {
+          "name": "astra:actual-code-vendoring-verified",
+          "value": "false"
+        },
+        {
+          "name": "astra:license-notice-file-count",
+          "value": "1"
+        },
+        {
+          "name": "astra:license-notice-file-1",
+          "value": "third-party/webxr-input-profiles--motion-controllers-LICENSE.md"
+        },
+        {
+          "name": "astra:license-notice-sha256-lf-1",
+          "value": "0ef0c87e8ffdd0681f332dc3b39f284dee2166d1f853fabc3853884fe81a6f30"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:generic/potpack@1.0.2",
+      "name": "potpack",
+      "version": "1.0.2",
+      "scope": "excluded",
+      "licenses": [
+        {
+          "expression": "ISC"
+        }
+      ],
+      "externalReferences": [
+        {
+          "type": "distribution",
+          "url": "https://registry.npmjs.org/potpack/-/potpack-1.0.2.tgz"
+        }
+      ],
+      "properties": [
+        {
+          "name": "astra:third-party-notice-source",
+          "value": "Integrations/OpenAIGamesDesigner/licenses/third-party-sources.json"
+        },
+        {
+          "name": "astra:third-party-notice-only",
+          "value": "true"
+        },
+        {
+          "name": "astra:actual-code-vendoring-verified",
+          "value": "false"
+        },
+        {
+          "name": "astra:license-notice-file-count",
+          "value": "1"
+        },
+        {
+          "name": "astra:license-notice-file-1",
+          "value": "third-party/potpack-LICENSE"
+        },
+        {
+          "name": "astra:license-notice-sha256-lf-1",
+          "value": "2c620eaf6c3ee3e33b07f3b6ef0dfd0a9e0a52c93a46aa4ccf7773dbb562daec"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:generic/stats.js@0.17.0",
+      "name": "stats.js",
+      "version": "0.17.0",
+      "scope": "excluded",
+      "licenses": [
+        {
+          "expression": "MIT"
+        }
+      ],
+      "externalReferences": [
+        {
+          "type": "distribution",
+          "url": "https://registry.npmjs.org/stats.js/-/stats.js-0.17.0.tgz"
+        }
+      ],
+      "properties": [
+        {
+          "name": "astra:third-party-notice-source",
+          "value": "Integrations/OpenAIGamesDesigner/licenses/third-party-sources.json"
+        },
+        {
+          "name": "astra:third-party-notice-only",
+          "value": "true"
+        },
+        {
+          "name": "astra:actual-code-vendoring-verified",
+          "value": "false"
+        },
+        {
+          "name": "astra:license-notice-file-count",
+          "value": "1"
+        },
+        {
+          "name": "astra:license-notice-file-1",
+          "value": "third-party/stats.js-LICENSE"
+        },
+        {
+          "name": "astra:license-notice-sha256-lf-1",
+          "value": "9d23ed2d037cc4b97860dc61dc3787ca2c1faac8b11402064a6fa90e91360adc"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:generic/isosurface@1.0.0",
+      "name": "isosurface",
+      "version": "1.0.0",
+      "scope": "excluded",
+      "licenses": [
+        {
+          "expression": "MIT"
+        }
+      ],
+      "externalReferences": [
+        {
+          "type": "distribution",
+          "url": "https://registry.npmjs.org/isosurface/-/isosurface-1.0.0.tgz"
+        }
+      ],
+      "properties": [
+        {
+          "name": "astra:third-party-notice-source",
+          "value": "Integrations/OpenAIGamesDesigner/licenses/third-party-sources.json"
+        },
+        {
+          "name": "astra:third-party-notice-only",
+          "value": "true"
+        },
+        {
+          "name": "astra:actual-code-vendoring-verified",
+          "value": "false"
+        },
+        {
+          "name": "astra:license-notice-file-count",
+          "value": "1"
+        },
+        {
+          "name": "astra:license-notice-file-1",
+          "value": "third-party/isosurface-LICENSE"
+        },
+        {
+          "name": "astra:license-notice-sha256-lf-1",
+          "value": "e67aed7df22dc8031e4fcf5338fe91cb33e3817e5c58a99a2a2802eea9069791"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:generic/utif@3.1.0",
+      "name": "utif",
+      "version": "3.1.0",
+      "scope": "excluded",
+      "licenses": [
+        {
+          "expression": "MIT"
+        }
+      ],
+      "externalReferences": [
+        {
+          "type": "distribution",
+          "url": "https://registry.npmjs.org/utif/-/utif-3.1.0.tgz"
+        }
+      ],
+      "properties": [
+        {
+          "name": "astra:third-party-notice-source",
+          "value": "Integrations/OpenAIGamesDesigner/licenses/third-party-sources.json"
+        },
+        {
+          "name": "astra:third-party-notice-only",
+          "value": "true"
+        },
+        {
+          "name": "astra:actual-code-vendoring-verified",
+          "value": "false"
+        },
+        {
+          "name": "astra:license-notice-file-count",
+          "value": "1"
+        },
+        {
+          "name": "astra:license-notice-file-1",
+          "value": "third-party/utif-LICENSE"
+        },
+        {
+          "name": "astra:license-notice-sha256-lf-1",
+          "value": "c1fb8861eca211bf5aea574358aba7039396c0c1824c2a1477cc126d398efd89"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:generic/ktx-parse@2.0.0",
+      "name": "ktx-parse",
+      "version": "2.0.0",
+      "scope": "excluded",
+      "licenses": [
+        {
+          "expression": "MIT"
+        }
+      ],
+      "externalReferences": [
+        {
+          "type": "distribution",
+          "url": "https://registry.npmjs.org/ktx-parse/-/ktx-parse-2.0.0.tgz"
+        }
+      ],
+      "properties": [
+        {
+          "name": "astra:third-party-notice-source",
+          "value": "Integrations/OpenAIGamesDesigner/licenses/third-party-sources.json"
+        },
+        {
+          "name": "astra:third-party-notice-only",
+          "value": "true"
+        },
+        {
+          "name": "astra:actual-code-vendoring-verified",
+          "value": "false"
+        },
+        {
+          "name": "astra:license-notice-file-count",
+          "value": "1"
+        },
+        {
+          "name": "astra:license-notice-file-1",
+          "value": "third-party/ktx-parse-LICENSE"
+        },
+        {
+          "name": "astra:license-notice-sha256-lf-1",
+          "value": "79847431f9ecef9cf399085cb863452e71a6dab99738f4f0c1ea06c6484b5692"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:generic/mikktspace@1.1.1",
+      "name": "mikktspace",
+      "version": "1.1.1",
+      "scope": "excluded",
+      "licenses": [
+        {
+          "expression": "MIT"
+        }
+      ],
+      "externalReferences": [
+        {
+          "type": "distribution",
+          "url": "https://registry.npmjs.org/mikktspace/-/mikktspace-1.1.1.tgz"
+        }
+      ],
+      "properties": [
+        {
+          "name": "astra:third-party-notice-source",
+          "value": "Integrations/OpenAIGamesDesigner/licenses/third-party-sources.json"
+        },
+        {
+          "name": "astra:third-party-notice-only",
+          "value": "true"
+        },
+        {
+          "name": "astra:actual-code-vendoring-verified",
+          "value": "false"
+        },
+        {
+          "name": "astra:license-notice-file-count",
+          "value": "1"
+        },
+        {
+          "name": "astra:license-notice-file-1",
+          "value": "third-party/mikktspace-LICENSE"
+        },
+        {
+          "name": "astra:license-notice-sha256-lf-1",
+          "value": "ec5114155d92f326802c964dcf9eb5261e09192c62f14d195d2a8be49eb1d489"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:generic/%40tweenjs%2Ftween.js@23.1.1",
+      "name": "@tweenjs/tween.js",
+      "version": "23.1.1",
+      "scope": "excluded",
+      "licenses": [
+        {
+          "expression": "MIT"
+        }
+      ],
+      "externalReferences": [
+        {
+          "type": "distribution",
+          "url": "https://registry.npmjs.org/@tweenjs/tween.js/-/tween.js-23.1.1.tgz"
+        }
+      ],
+      "properties": [
+        {
+          "name": "astra:third-party-notice-source",
+          "value": "Integrations/OpenAIGamesDesigner/licenses/third-party-sources.json"
+        },
+        {
+          "name": "astra:third-party-notice-only",
+          "value": "true"
+        },
+        {
+          "name": "astra:actual-code-vendoring-verified",
+          "value": "false"
+        },
+        {
+          "name": "astra:license-notice-file-count",
+          "value": "1"
+        },
+        {
+          "name": "astra:license-notice-file-1",
+          "value": "third-party/tweenjs--tween.js-LICENSE"
+        },
+        {
+          "name": "astra:license-notice-sha256-lf-1",
+          "value": "c95fecd88f2709bfc34e4d1f1ccc36d17048990e6ba26c283cfecdef0432936b"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:generic/zstddec@0.3.1",
+      "name": "zstddec",
+      "version": "0.3.1",
+      "scope": "excluded",
+      "licenses": [
+        {
+          "expression": "MIT AND BSD-3-Clause"
+        }
+      ],
+      "externalReferences": [
+        {
+          "type": "distribution",
+          "url": "https://registry.npmjs.org/zstddec/-/zstddec-0.3.1.tgz"
+        }
+      ],
+      "properties": [
+        {
+          "name": "astra:third-party-notice-source",
+          "value": "Integrations/OpenAIGamesDesigner/licenses/third-party-sources.json"
+        },
+        {
+          "name": "astra:third-party-notice-only",
+          "value": "true"
+        },
+        {
+          "name": "astra:actual-code-vendoring-verified",
+          "value": "false"
+        },
+        {
+          "name": "astra:license-notice-file-count",
+          "value": "1"
+        },
+        {
+          "name": "astra:license-notice-file-1",
+          "value": "third-party/zstddec-LICENSE"
+        },
+        {
+          "name": "astra:license-notice-sha256-lf-1",
+          "value": "8d078b49fc02bd63c1beaf4ddc629a8b48e4ba6a435415408c8209e2a5c3aacf"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:generic/gl-matrix@3.4.3",
+      "name": "gl-matrix",
+      "version": "3.4.3",
+      "scope": "excluded",
+      "licenses": [
+        {
+          "expression": "MIT"
+        }
+      ],
+      "externalReferences": [
+        {
+          "type": "distribution",
+          "url": "https://registry.npmjs.org/gl-matrix/-/gl-matrix-3.4.3.tgz"
+        }
+      ],
+      "properties": [
+        {
+          "name": "astra:third-party-notice-source",
+          "value": "Integrations/OpenAIGamesDesigner/licenses/third-party-sources.json"
+        },
+        {
+          "name": "astra:third-party-notice-only",
+          "value": "true"
+        },
+        {
+          "name": "astra:actual-code-vendoring-verified",
+          "value": "false"
+        },
+        {
+          "name": "astra:license-notice-file-count",
+          "value": "1"
+        },
+        {
+          "name": "astra:license-notice-file-1",
+          "value": "third-party/gl-matrix-LICENSE.md"
+        },
+        {
+          "name": "astra:license-notice-sha256-lf-1",
+          "value": "f87e6877ea01390f34e32b1a618c3e5a718d0d57c4730d8195681419bcdc64d3"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:generic/earcut@3.0.2",
+      "name": "earcut",
+      "version": "3.0.2",
+      "scope": "excluded",
+      "licenses": [
+        {
+          "expression": "ISC"
+        }
+      ],
+      "externalReferences": [
+        {
+          "type": "distribution",
+          "url": "https://registry.npmjs.org/earcut/-/earcut-3.0.2.tgz"
+        }
+      ],
+      "properties": [
+        {
+          "name": "astra:third-party-notice-source",
+          "value": "Integrations/OpenAIGamesDesigner/licenses/third-party-sources.json"
+        },
+        {
+          "name": "astra:third-party-notice-only",
+          "value": "true"
+        },
+        {
+          "name": "astra:actual-code-vendoring-verified",
+          "value": "false"
+        },
+        {
+          "name": "astra:license-notice-file-count",
+          "value": "1"
+        },
+        {
+          "name": "astra:license-notice-file-1",
+          "value": "third-party/earcut-LICENSE"
+        },
+        {
+          "name": "astra:license-notice-sha256-lf-1",
+          "value": "324139c19d87af03fda38afea1590e00ca354c4159bdb2ae9e9cec070cfa46a8"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:generic/%40chevrotain%2Futils@9.0.0",
+      "name": "@chevrotain/utils",
+      "version": "9.0.0",
+      "scope": "excluded",
+      "licenses": [
+        {
+          "expression": "Apache-2.0"
+        }
+      ],
+      "externalReferences": [
+        {
+          "type": "distribution",
+          "url": "https://registry.npmjs.org/@chevrotain/utils/-/utils-9.0.0.tgz"
+        }
+      ],
+      "properties": [
+        {
+          "name": "astra:third-party-notice-source",
+          "value": "Integrations/OpenAIGamesDesigner/licenses/third-party-sources.json"
+        },
+        {
+          "name": "astra:third-party-notice-only",
+          "value": "true"
+        },
+        {
+          "name": "astra:actual-code-vendoring-verified",
+          "value": "false"
+        },
+        {
+          "name": "astra:license-notice-file-count",
+          "value": "1"
+        },
+        {
+          "name": "astra:license-notice-file-1",
+          "value": "third-party/chevrotain--utils-LICENSE.txt"
+        },
+        {
+          "name": "astra:license-notice-sha256-lf-1",
+          "value": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:generic/%40chevrotain%2Ftypes@9.0.1",
+      "name": "@chevrotain/types",
+      "version": "9.0.1",
+      "scope": "excluded",
+      "licenses": [
+        {
+          "expression": "Apache-2.0"
+        }
+      ],
+      "externalReferences": [
+        {
+          "type": "distribution",
+          "url": "https://registry.npmjs.org/@chevrotain/types/-/types-9.0.1.tgz"
+        }
+      ],
+      "properties": [
+        {
+          "name": "astra:third-party-notice-source",
+          "value": "Integrations/OpenAIGamesDesigner/licenses/third-party-sources.json"
+        },
+        {
+          "name": "astra:third-party-notice-only",
+          "value": "true"
+        },
+        {
+          "name": "astra:actual-code-vendoring-verified",
+          "value": "false"
+        },
+        {
+          "name": "astra:license-notice-file-count",
+          "value": "1"
+        },
+        {
+          "name": "astra:license-notice-file-1",
+          "value": "third-party/chevrotain--types-LICENSE.txt"
+        },
+        {
+          "name": "astra:license-notice-sha256-lf-1",
+          "value": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:generic/regexp-to-ast@0.5.0",
+      "name": "regexp-to-ast",
+      "version": "0.5.0",
+      "scope": "excluded",
+      "licenses": [
+        {
+          "expression": "MIT"
+        }
+      ],
+      "externalReferences": [
+        {
+          "type": "distribution",
+          "url": "https://registry.npmjs.org/regexp-to-ast/-/regexp-to-ast-0.5.0.tgz"
+        }
+      ],
+      "properties": [
+        {
+          "name": "astra:third-party-notice-source",
+          "value": "Integrations/OpenAIGamesDesigner/licenses/third-party-sources.json"
+        },
+        {
+          "name": "astra:third-party-notice-only",
+          "value": "true"
+        },
+        {
+          "name": "astra:actual-code-vendoring-verified",
+          "value": "false"
+        },
+        {
+          "name": "astra:license-notice-file-count",
+          "value": "1"
+        },
+        {
+          "name": "astra:license-notice-file-1",
+          "value": "third-party/regexp-to-ast-LICENSE"
+        },
+        {
+          "name": "astra:license-notice-sha256-lf-1",
+          "value": "ffdfd706a54ae16965504e916e4e236bc76bcd1573c6f88045daec6c1fed64c5"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:generic/lodash@4.17.21",
+      "name": "lodash",
+      "version": "4.17.21",
+      "scope": "excluded",
+      "licenses": [
+        {
+          "expression": "MIT"
+        }
+      ],
+      "externalReferences": [
+        {
+          "type": "distribution",
+          "url": "https://registry.npmjs.org/lodash/-/lodash-4.17.21.tgz"
+        }
+      ],
+      "properties": [
+        {
+          "name": "astra:third-party-notice-source",
+          "value": "Integrations/OpenAIGamesDesigner/licenses/third-party-sources.json"
+        },
+        {
+          "name": "astra:third-party-notice-only",
+          "value": "true"
+        },
+        {
+          "name": "astra:actual-code-vendoring-verified",
+          "value": "false"
+        },
+        {
+          "name": "astra:license-notice-file-count",
+          "value": "1"
+        },
+        {
+          "name": "astra:license-notice-file-1",
+          "value": "third-party/lodash-LICENSE"
+        },
+        {
+          "name": "astra:license-notice-sha256-lf-1",
+          "value": "f71e8ed126b46346494aad5486874cd8f0aafe95092ed67d2e3cb6110f939abc"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:generic/pako@1.0.11",
+      "name": "pako",
+      "version": "1.0.11",
+      "scope": "excluded",
+      "licenses": [
+        {
+          "expression": "MIT AND Zlib"
+        }
+      ],
+      "externalReferences": [
+        {
+          "type": "distribution",
+          "url": "https://registry.npmjs.org/pako/-/pako-1.0.11.tgz"
+        }
+      ],
+      "properties": [
+        {
+          "name": "astra:third-party-notice-source",
+          "value": "Integrations/OpenAIGamesDesigner/licenses/third-party-sources.json"
+        },
+        {
+          "name": "astra:third-party-notice-only",
+          "value": "true"
+        },
+        {
+          "name": "astra:actual-code-vendoring-verified",
+          "value": "false"
+        },
+        {
+          "name": "astra:license-notice-file-count",
+          "value": "1"
+        },
+        {
+          "name": "astra:license-notice-file-1",
+          "value": "third-party/pako-LICENSE"
+        },
+        {
+          "name": "astra:license-notice-sha256-lf-1",
+          "value": "a04665b3b2de56c66730c1f720f528175739e4104f79073614aa611da1e85539"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:generic/Draco%20JS%2FWASM%20decoders@unknown",
+      "name": "Draco JS/WASM decoders",
+      "scope": "excluded",
+      "licenses": [
+        {
+          "expression": "Apache-2.0"
+        }
+      ],
+      "externalReferences": [
+        {
+          "type": "vcs",
+          "url": "https://raw.githubusercontent.com/google/draco/main/LICENSE"
+        }
+      ],
+      "properties": [
+        {
+          "name": "astra:third-party-notice-source",
+          "value": "Integrations/OpenAIGamesDesigner/licenses/third-party-sources.json"
+        },
+        {
+          "name": "astra:third-party-notice-only",
+          "value": "true"
+        },
+        {
+          "name": "astra:actual-code-vendoring-verified",
+          "value": "false"
+        },
+        {
+          "name": "astra:license-notice-file-count",
+          "value": "1"
+        },
+        {
+          "name": "astra:license-notice-file-1",
+          "value": "third-party/draco-LICENSE.txt"
+        },
+        {
+          "name": "astra:license-notice-sha256-lf-1",
+          "value": "d3709b0fb4b8a94bbb1d02b8a2e484f258b0d9c5c5a01f940391f3fe662cd1a4"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:generic/Draco%20authors@unknown",
+      "name": "Draco authors",
+      "scope": "excluded",
+      "licenses": [
+        {
+          "license": {
+            "name": "Attribution"
+          }
+        }
+      ],
+      "externalReferences": [
+        {
+          "type": "vcs",
+          "url": "https://raw.githubusercontent.com/google/draco/main/AUTHORS"
+        }
+      ],
+      "properties": [
+        {
+          "name": "astra:third-party-notice-source",
+          "value": "Integrations/OpenAIGamesDesigner/licenses/third-party-sources.json"
+        },
+        {
+          "name": "astra:third-party-notice-only",
+          "value": "true"
+        },
+        {
+          "name": "astra:actual-code-vendoring-verified",
+          "value": "false"
+        },
+        {
+          "name": "astra:license-notice-file-count",
+          "value": "1"
+        },
+        {
+          "name": "astra:license-notice-file-1",
+          "value": "third-party/draco-AUTHORS.txt"
+        },
+        {
+          "name": "astra:license-notice-sha256-lf-1",
+          "value": "7399754545fa82fbf402e3e91d50de0b63772870fd807c48dd9af25c042efb10"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:generic/Basis%20Universal%20JS%2FWASM%20transcoder@unknown",
+      "name": "Basis Universal JS/WASM transcoder",
+      "scope": "excluded",
+      "licenses": [
+        {
+          "expression": "Apache-2.0"
+        }
+      ],
+      "externalReferences": [
+        {
+          "type": "vcs",
+          "url": "https://raw.githubusercontent.com/BinomialLLC/basis_universal/master/LICENSE"
+        }
+      ],
+      "properties": [
+        {
+          "name": "astra:third-party-notice-source",
+          "value": "Integrations/OpenAIGamesDesigner/licenses/third-party-sources.json"
+        },
+        {
+          "name": "astra:third-party-notice-only",
+          "value": "true"
+        },
+        {
+          "name": "astra:actual-code-vendoring-verified",
+          "value": "false"
+        },
+        {
+          "name": "astra:license-notice-file-count",
+          "value": "1"
+        },
+        {
+          "name": "astra:license-notice-file-1",
+          "value": "third-party/basis-LICENSE.txt"
+        },
+        {
+          "name": "astra:license-notice-sha256-lf-1",
+          "value": "065fcf48d6af21c0b75e23be5ed5753aee75c892e1c2cf178fa6736305614a5c"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:generic/Basis%20Universal%20notices@unknown",
+      "name": "Basis Universal notices",
+      "scope": "excluded",
+      "licenses": [
+        {
+          "license": {
+            "name": "Attribution"
+          }
+        }
+      ],
+      "externalReferences": [
+        {
+          "type": "vcs",
+          "url": "https://raw.githubusercontent.com/BinomialLLC/basis_universal/master/NOTICE"
+        }
+      ],
+      "properties": [
+        {
+          "name": "astra:third-party-notice-source",
+          "value": "Integrations/OpenAIGamesDesigner/licenses/third-party-sources.json"
+        },
+        {
+          "name": "astra:third-party-notice-only",
+          "value": "true"
+        },
+        {
+          "name": "astra:actual-code-vendoring-verified",
+          "value": "false"
+        },
+        {
+          "name": "astra:license-notice-file-count",
+          "value": "1"
+        },
+        {
+          "name": "astra:license-notice-file-1",
+          "value": "third-party/basis-NOTICE.txt"
+        },
+        {
+          "name": "astra:license-notice-sha256-lf-1",
+          "value": "a710c77f53231533f19fbc00e04a7109077f2dec74232b62a96f2ac1a1c04c85"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:generic/JPEG%20decoder%20included%20by%20UTIF@unknown",
+      "name": "JPEG decoder included by UTIF",
+      "scope": "excluded",
+      "licenses": [
+        {
+          "expression": "Apache-2.0"
+        }
+      ],
+      "externalReferences": [
+        {
+          "type": "vcs",
+          "url": "https://raw.githubusercontent.com/mozilla/pdf.js/master/LICENSE"
+        }
+      ],
+      "properties": [
+        {
+          "name": "astra:third-party-notice-source",
+          "value": "Integrations/OpenAIGamesDesigner/licenses/third-party-sources.json"
+        },
+        {
+          "name": "astra:third-party-notice-only",
+          "value": "true"
+        },
+        {
+          "name": "astra:actual-code-vendoring-verified",
+          "value": "false"
+        },
+        {
+          "name": "astra:license-notice-file-count",
+          "value": "1"
+        },
+        {
+          "name": "astra:license-notice-file-1",
+          "value": "third-party/pdfjs-Apache-2.0.txt"
+        },
+        {
+          "name": "astra:license-notice-sha256-lf-1",
+          "value": "0d542e0c8804e39aa7f37eb00da5a762149dc682d7829451287e11b938e94594"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:generic/UZIP%20code%20referenced%20by%20compression%20libraries@unknown",
+      "name": "UZIP code referenced by compression libraries",
+      "scope": "excluded",
+      "licenses": [
+        {
+          "expression": "MIT"
+        }
+      ],
+      "externalReferences": [
+        {
+          "type": "vcs",
+          "url": "https://raw.githubusercontent.com/photopea/UZIP.js/master/LICENSE"
+        }
+      ],
+      "properties": [
+        {
+          "name": "astra:third-party-notice-source",
+          "value": "Integrations/OpenAIGamesDesigner/licenses/third-party-sources.json"
+        },
+        {
+          "name": "astra:third-party-notice-only",
+          "value": "true"
+        },
+        {
+          "name": "astra:actual-code-vendoring-verified",
+          "value": "false"
+        },
+        {
+          "name": "astra:license-notice-file-count",
+          "value": "1"
+        },
+        {
+          "name": "astra:license-notice-file-1",
+          "value": "third-party/uzip-MIT.txt"
+        },
+        {
+          "name": "astra:license-notice-sha256-lf-1",
+          "value": "786adae9320db47cd483f9a8774ebd3edab8876d714caa4fb0aee8e5b2c3edc0"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:generic/Zstandard%20decoder@unknown",
+      "name": "Zstandard decoder",
+      "scope": "excluded",
+      "licenses": [
+        {
+          "expression": "BSD-3-Clause"
+        }
+      ],
+      "externalReferences": [
+        {
+          "type": "vcs",
+          "url": "https://raw.githubusercontent.com/facebook/zstd/dev/LICENSE"
+        }
+      ],
+      "properties": [
+        {
+          "name": "astra:third-party-notice-source",
+          "value": "Integrations/OpenAIGamesDesigner/licenses/third-party-sources.json"
+        },
+        {
+          "name": "astra:third-party-notice-only",
+          "value": "true"
+        },
+        {
+          "name": "astra:actual-code-vendoring-verified",
+          "value": "false"
+        },
+        {
+          "name": "astra:license-notice-file-count",
+          "value": "1"
+        },
+        {
+          "name": "astra:license-notice-file-1",
+          "value": "third-party/zstd-BSD-3-Clause.txt"
+        },
+        {
+          "name": "astra:license-notice-sha256-lf-1",
+          "value": "7055266497633c9025b777c78eb7235af13922117480ed5c674677adc381c9d8"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:generic/Zstandard%20alternative%20license@unknown",
+      "name": "Zstandard alternative license",
+      "scope": "excluded",
+      "licenses": [
+        {
+          "expression": "Apache-2.0"
+        }
+      ],
+      "externalReferences": [
+        {
+          "type": "vcs",
+          "url": "https://raw.githubusercontent.com/facebook/zstd/dev/COPYING"
+        }
+      ],
+      "properties": [
+        {
+          "name": "astra:third-party-notice-source",
+          "value": "Integrations/OpenAIGamesDesigner/licenses/third-party-sources.json"
+        },
+        {
+          "name": "astra:third-party-notice-only",
+          "value": "true"
+        },
+        {
+          "name": "astra:actual-code-vendoring-verified",
+          "value": "false"
+        },
+        {
+          "name": "astra:license-notice-file-count",
+          "value": "1"
+        },
+        {
+          "name": "astra:license-notice-file-1",
+          "value": "third-party/zstd-Apache-2.0.txt"
+        },
+        {
+          "name": "astra:license-notice-sha256-lf-1",
+          "value": "f9c375a1be4a41f7b70301dd83c91cb89e41567478859b77eef375a52d782505"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:generic/Original%20MikkTSpace%20implementation@unknown",
+      "name": "Original MikkTSpace implementation",
+      "scope": "excluded",
+      "licenses": [
+        {
+          "expression": "Zlib"
+        }
+      ],
+      "externalReferences": [
+        {
+          "type": "vcs",
+          "url": "https://raw.githubusercontent.com/mmikk/MikkTSpace/master/mikktspace.h"
+        }
+      ],
+      "properties": [
+        {
+          "name": "astra:third-party-notice-source",
+          "value": "Integrations/OpenAIGamesDesigner/licenses/third-party-sources.json"
+        },
+        {
+          "name": "astra:third-party-notice-only",
+          "value": "true"
+        },
+        {
+          "name": "astra:actual-code-vendoring-verified",
+          "value": "false"
+        },
+        {
+          "name": "astra:license-notice-file-count",
+          "value": "1"
+        },
+        {
+          "name": "astra:license-notice-file-1",
+          "value": "third-party/MikkTSpace-zlib.txt"
+        },
+        {
+          "name": "astra:license-notice-sha256-lf-1",
+          "value": "cc78dcb9901d1f0cb893e099ad183fe8c4305d53e15bdce08e2cf5f57fb1e359"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:generic/demuxer_mp4.js%20adapted%20from%20W3C%20WebCodecs%20samples@unknown",
+      "name": "demuxer_mp4.js adapted from W3C WebCodecs samples",
+      "scope": "excluded",
+      "licenses": [
+        {
+          "license": {
+            "name": "W3C-20230101"
+          }
+        }
+      ],
+      "externalReferences": [
+        {
+          "type": "vcs",
+          "url": "https://www.w3.org/copyright/software-license-2023/"
+        }
+      ],
+      "properties": [
+        {
+          "name": "astra:third-party-notice-source",
+          "value": "Integrations/OpenAIGamesDesigner/licenses/third-party-sources.json"
+        },
+        {
+          "name": "astra:third-party-notice-only",
+          "value": "true"
+        },
+        {
+          "name": "astra:actual-code-vendoring-verified",
+          "value": "false"
+        },
+        {
+          "name": "astra:license-notice-file-count",
+          "value": "1"
+        },
+        {
+          "name": "astra:license-notice-file-1",
+          "value": "third-party/W3C-Software-and-Document.txt"
+        },
+        {
+          "name": "astra:license-notice-sha256-lf-1",
+          "value": "5245e5608132d3df02591ceb237119b2090ee1973ca523216de0b1d98893bf31"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:generic/MikkTSpace%20WebAssembly%20dependency%3A%20approx@0.4.0",
+      "name": "MikkTSpace WebAssembly dependency: approx",
+      "version": "0.4.0",
+      "scope": "excluded",
+      "licenses": [
+        {
+          "expression": "Apache-2.0"
+        }
+      ],
+      "externalReferences": [
+        {
+          "type": "distribution",
+          "url": "https://static.crates.io/crates/approx/approx-0.4.0.crate"
+        }
+      ],
+      "properties": [
+        {
+          "name": "astra:third-party-notice-source",
+          "value": "Integrations/OpenAIGamesDesigner/licenses/third-party-sources.json"
+        },
+        {
+          "name": "astra:third-party-notice-only",
+          "value": "true"
+        },
+        {
+          "name": "astra:actual-code-vendoring-verified",
+          "value": "false"
+        },
+        {
+          "name": "astra:license-notice-file-count",
+          "value": "1"
+        },
+        {
+          "name": "astra:license-notice-file-1",
+          "value": "third-party/rust/approx-0.4.0/approx-0.4.0--LICENSE"
+        },
+        {
+          "name": "astra:license-notice-sha256-lf-1",
+          "value": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:generic/MikkTSpace%20WebAssembly%20dependency%3A%20approx@0.5.1",
+      "name": "MikkTSpace WebAssembly dependency: approx",
+      "version": "0.5.1",
+      "scope": "excluded",
+      "licenses": [
+        {
+          "expression": "Apache-2.0"
+        }
+      ],
+      "externalReferences": [
+        {
+          "type": "distribution",
+          "url": "https://static.crates.io/crates/approx/approx-0.5.1.crate"
+        }
+      ],
+      "properties": [
+        {
+          "name": "astra:third-party-notice-source",
+          "value": "Integrations/OpenAIGamesDesigner/licenses/third-party-sources.json"
+        },
+        {
+          "name": "astra:third-party-notice-only",
+          "value": "true"
+        },
+        {
+          "name": "astra:actual-code-vendoring-verified",
+          "value": "false"
+        },
+        {
+          "name": "astra:license-notice-file-count",
+          "value": "1"
+        },
+        {
+          "name": "astra:license-notice-file-1",
+          "value": "third-party/rust/approx-0.5.1/approx-0.5.1--LICENSE"
+        },
+        {
+          "name": "astra:license-notice-sha256-lf-1",
+          "value": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:generic/MikkTSpace%20WebAssembly%20dependency%3A%20autocfg@1.5.0",
+      "name": "MikkTSpace WebAssembly dependency: autocfg",
+      "version": "1.5.0",
+      "scope": "excluded",
+      "licenses": [
+        {
+          "expression": "Apache-2.0 OR MIT"
+        }
+      ],
+      "externalReferences": [
+        {
+          "type": "distribution",
+          "url": "https://static.crates.io/crates/autocfg/autocfg-1.5.0.crate"
+        }
+      ],
+      "properties": [
+        {
+          "name": "astra:third-party-notice-source",
+          "value": "Integrations/OpenAIGamesDesigner/licenses/third-party-sources.json"
+        },
+        {
+          "name": "astra:third-party-notice-only",
+          "value": "true"
+        },
+        {
+          "name": "astra:actual-code-vendoring-verified",
+          "value": "false"
+        },
+        {
+          "name": "astra:license-notice-file-count",
+          "value": "2"
+        },
+        {
+          "name": "astra:license-notice-file-1",
+          "value": "third-party/rust/autocfg-1.5.0/autocfg-1.5.0--LICENSE-APACHE"
+        },
+        {
+          "name": "astra:license-notice-sha256-lf-1",
+          "value": "a60eea817514531668d7e00765731449fe14d059d3249e0bc93b36de45f759f2"
+        },
+        {
+          "name": "astra:license-notice-file-2",
+          "value": "third-party/rust/autocfg-1.5.0/autocfg-1.5.0--LICENSE-MIT"
+        },
+        {
+          "name": "astra:license-notice-sha256-lf-2",
+          "value": "27995d58ad5c1145c1a8cd86244ce844886958a35eb2b78c6b772748669999ac"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:generic/MikkTSpace%20WebAssembly%20dependency%3A%20bumpalo@3.19.0",
+      "name": "MikkTSpace WebAssembly dependency: bumpalo",
+      "version": "3.19.0",
+      "scope": "excluded",
+      "licenses": [
+        {
+          "expression": "MIT OR Apache-2.0"
+        }
+      ],
+      "externalReferences": [
+        {
+          "type": "distribution",
+          "url": "https://static.crates.io/crates/bumpalo/bumpalo-3.19.0.crate"
+        }
+      ],
+      "properties": [
+        {
+          "name": "astra:third-party-notice-source",
+          "value": "Integrations/OpenAIGamesDesigner/licenses/third-party-sources.json"
+        },
+        {
+          "name": "astra:third-party-notice-only",
+          "value": "true"
+        },
+        {
+          "name": "astra:actual-code-vendoring-verified",
+          "value": "false"
+        },
+        {
+          "name": "astra:license-notice-file-count",
+          "value": "2"
+        },
+        {
+          "name": "astra:license-notice-file-1",
+          "value": "third-party/rust/bumpalo-3.19.0/bumpalo-3.19.0--LICENSE-APACHE"
+        },
+        {
+          "name": "astra:license-notice-sha256-lf-1",
+          "value": "a60eea817514531668d7e00765731449fe14d059d3249e0bc93b36de45f759f2"
+        },
+        {
+          "name": "astra:license-notice-file-2",
+          "value": "third-party/rust/bumpalo-3.19.0/bumpalo-3.19.0--LICENSE-MIT"
+        },
+        {
+          "name": "astra:license-notice-sha256-lf-2",
+          "value": "65f94e99ddaf4f5d1782a6dae23f35d4293a9a01444a13135a6887017d353cee"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:generic/MikkTSpace%20WebAssembly%20dependency%3A%20bytemuck@1.24.0",
+      "name": "MikkTSpace WebAssembly dependency: bytemuck",
+      "version": "1.24.0",
+      "scope": "excluded",
+      "licenses": [
+        {
+          "expression": "Zlib OR Apache-2.0 OR MIT"
+        }
+      ],
+      "externalReferences": [
+        {
+          "type": "distribution",
+          "url": "https://static.crates.io/crates/bytemuck/bytemuck-1.24.0.crate"
+        }
+      ],
+      "properties": [
+        {
+          "name": "astra:third-party-notice-source",
+          "value": "Integrations/OpenAIGamesDesigner/licenses/third-party-sources.json"
+        },
+        {
+          "name": "astra:third-party-notice-only",
+          "value": "true"
+        },
+        {
+          "name": "astra:actual-code-vendoring-verified",
+          "value": "false"
+        },
+        {
+          "name": "astra:license-notice-file-count",
+          "value": "3"
+        },
+        {
+          "name": "astra:license-notice-file-1",
+          "value": "third-party/rust/bytemuck-1.24.0/bytemuck-1.24.0--LICENSE-APACHE"
+        },
+        {
+          "name": "astra:license-notice-sha256-lf-1",
+          "value": "e3ba223bb1423f0aad8c3dfce0fe3148db48926d41e6fbc3afbbf5ff9e1c89cb"
+        },
+        {
+          "name": "astra:license-notice-file-2",
+          "value": "third-party/rust/bytemuck-1.24.0/bytemuck-1.24.0--LICENSE-MIT"
+        },
+        {
+          "name": "astra:license-notice-sha256-lf-2",
+          "value": "9df9ba60a11af705f2e451b53762686e615d86f76b169cf075c3237730dbd7e2"
+        },
+        {
+          "name": "astra:license-notice-file-3",
+          "value": "third-party/rust/bytemuck-1.24.0/bytemuck-1.24.0--LICENSE-ZLIB"
+        },
+        {
+          "name": "astra:license-notice-sha256-lf-3",
+          "value": "84b34dd7608f7fb9b17bd588a6bf392bf7de504e2716f024a77d89f1b145a151"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:generic/MikkTSpace%20WebAssembly%20dependency%3A%20cfg-if@1.0.4",
+      "name": "MikkTSpace WebAssembly dependency: cfg-if",
+      "version": "1.0.4",
+      "scope": "excluded",
+      "licenses": [
+        {
+          "expression": "MIT OR Apache-2.0"
+        }
+      ],
+      "externalReferences": [
+        {
+          "type": "distribution",
+          "url": "https://static.crates.io/crates/cfg-if/cfg-if-1.0.4.crate"
+        }
+      ],
+      "properties": [
+        {
+          "name": "astra:third-party-notice-source",
+          "value": "Integrations/OpenAIGamesDesigner/licenses/third-party-sources.json"
+        },
+        {
+          "name": "astra:third-party-notice-only",
+          "value": "true"
+        },
+        {
+          "name": "astra:actual-code-vendoring-verified",
+          "value": "false"
+        },
+        {
+          "name": "astra:license-notice-file-count",
+          "value": "2"
+        },
+        {
+          "name": "astra:license-notice-file-1",
+          "value": "third-party/rust/cfg-if-1.0.4/cfg-if-1.0.4--LICENSE-APACHE"
+        },
+        {
+          "name": "astra:license-notice-sha256-lf-1",
+          "value": "a60eea817514531668d7e00765731449fe14d059d3249e0bc93b36de45f759f2"
+        },
+        {
+          "name": "astra:license-notice-file-2",
+          "value": "third-party/rust/cfg-if-1.0.4/cfg-if-1.0.4--LICENSE-MIT"
+        },
+        {
+          "name": "astra:license-notice-sha256-lf-2",
+          "value": "378f5840b258e2779c39418f3f2d7b2ba96f1c7917dd6be0713f88305dbda397"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:generic/MikkTSpace%20WebAssembly%20dependency%3A%20console_error_panic_hook@0.1.7",
+      "name": "MikkTSpace WebAssembly dependency: console_error_panic_hook",
+      "version": "0.1.7",
+      "scope": "excluded",
+      "licenses": [
+        {
+          "expression": "Apache-2.0 OR MIT"
+        }
+      ],
+      "externalReferences": [
+        {
+          "type": "distribution",
+          "url": "https://static.crates.io/crates/console_error_panic_hook/console_error_panic_hook-0.1.7.crate"
+        }
+      ],
+      "properties": [
+        {
+          "name": "astra:third-party-notice-source",
+          "value": "Integrations/OpenAIGamesDesigner/licenses/third-party-sources.json"
+        },
+        {
+          "name": "astra:third-party-notice-only",
+          "value": "true"
+        },
+        {
+          "name": "astra:actual-code-vendoring-verified",
+          "value": "false"
+        },
+        {
+          "name": "astra:license-notice-file-count",
+          "value": "2"
+        },
+        {
+          "name": "astra:license-notice-file-1",
+          "value": "third-party/rust/console_error_panic_hook-0.1.7/console_error_panic_hook-0.1.7--LICENSE-APACHE"
+        },
+        {
+          "name": "astra:license-notice-sha256-lf-1",
+          "value": "353b508bbc50274d47a23729f568bab2618e3d0eaa10208616f5fd475255b896"
+        },
+        {
+          "name": "astra:license-notice-file-2",
+          "value": "third-party/rust/console_error_panic_hook-0.1.7/console_error_panic_hook-0.1.7--LICENSE-MIT"
+        },
+        {
+          "name": "astra:license-notice-sha256-lf-2",
+          "value": "77674336af8ded214dc3ae07da631c7dd35cc8205f39298474ba98a889e57272"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:generic/MikkTSpace%20WebAssembly%20dependency%3A%20log@0.4.28",
+      "name": "MikkTSpace WebAssembly dependency: log",
+      "version": "0.4.28",
+      "scope": "excluded",
+      "licenses": [
+        {
+          "expression": "MIT OR Apache-2.0"
+        }
+      ],
+      "externalReferences": [
+        {
+          "type": "distribution",
+          "url": "https://static.crates.io/crates/log/log-0.4.28.crate"
+        }
+      ],
+      "properties": [
+        {
+          "name": "astra:third-party-notice-source",
+          "value": "Integrations/OpenAIGamesDesigner/licenses/third-party-sources.json"
+        },
+        {
+          "name": "astra:third-party-notice-only",
+          "value": "true"
+        },
+        {
+          "name": "astra:actual-code-vendoring-verified",
+          "value": "false"
+        },
+        {
+          "name": "astra:license-notice-file-count",
+          "value": "2"
+        },
+        {
+          "name": "astra:license-notice-file-1",
+          "value": "third-party/rust/log-0.4.28/log-0.4.28--LICENSE-APACHE"
+        },
+        {
+          "name": "astra:license-notice-sha256-lf-1",
+          "value": "a60eea817514531668d7e00765731449fe14d059d3249e0bc93b36de45f759f2"
+        },
+        {
+          "name": "astra:license-notice-file-2",
+          "value": "third-party/rust/log-0.4.28/log-0.4.28--LICENSE-MIT"
+        },
+        {
+          "name": "astra:license-notice-sha256-lf-2",
+          "value": "6485b8ed310d3f0340bf1ad1f47645069ce4069dcc6bb46c7d5c6faf41de1fdb"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:generic/MikkTSpace%20WebAssembly%20dependency%3A%20matrixmultiply@0.3.10",
+      "name": "MikkTSpace WebAssembly dependency: matrixmultiply",
+      "version": "0.3.10",
+      "scope": "excluded",
+      "licenses": [
+        {
+          "expression": "MIT OR Apache-2.0"
+        }
+      ],
+      "externalReferences": [
+        {
+          "type": "distribution",
+          "url": "https://static.crates.io/crates/matrixmultiply/matrixmultiply-0.3.10.crate"
+        }
+      ],
+      "properties": [
+        {
+          "name": "astra:third-party-notice-source",
+          "value": "Integrations/OpenAIGamesDesigner/licenses/third-party-sources.json"
+        },
+        {
+          "name": "astra:third-party-notice-only",
+          "value": "true"
+        },
+        {
+          "name": "astra:actual-code-vendoring-verified",
+          "value": "false"
+        },
+        {
+          "name": "astra:license-notice-file-count",
+          "value": "2"
+        },
+        {
+          "name": "astra:license-notice-file-1",
+          "value": "third-party/rust/matrixmultiply-0.3.10/matrixmultiply-0.3.10--LICENSE-APACHE"
+        },
+        {
+          "name": "astra:license-notice-sha256-lf-1",
+          "value": "a60eea817514531668d7e00765731449fe14d059d3249e0bc93b36de45f759f2"
+        },
+        {
+          "name": "astra:license-notice-file-2",
+          "value": "third-party/rust/matrixmultiply-0.3.10/matrixmultiply-0.3.10--LICENSE-MIT"
+        },
+        {
+          "name": "astra:license-notice-sha256-lf-2",
+          "value": "792d075c7bad6dac258a44e799eb64cbf465e24d9932d27669be08c5ec957e27"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:generic/MikkTSpace%20WebAssembly%20dependency%3A%20mikktspace@0.3.0",
+      "name": "MikkTSpace WebAssembly dependency: mikktspace",
+      "version": "0.3.0",
+      "scope": "excluded",
+      "licenses": [
+        {
+          "expression": "MIT OR Apache-2.0"
+        }
+      ],
+      "externalReferences": [
+        {
+          "type": "distribution",
+          "url": "https://static.crates.io/crates/mikktspace/mikktspace-0.3.0.crate"
+        }
+      ],
+      "properties": [
+        {
+          "name": "astra:third-party-notice-source",
+          "value": "Integrations/OpenAIGamesDesigner/licenses/third-party-sources.json"
+        },
+        {
+          "name": "astra:third-party-notice-only",
+          "value": "true"
+        },
+        {
+          "name": "astra:actual-code-vendoring-verified",
+          "value": "false"
+        },
+        {
+          "name": "astra:license-notice-file-count",
+          "value": "2"
+        },
+        {
+          "name": "astra:license-notice-file-1",
+          "value": "third-party/rust/mikktspace-0.3.0/mikktspace-0.3.0--LICENSE-APACHE"
+        },
+        {
+          "name": "astra:license-notice-sha256-lf-1",
+          "value": "3708458dee7f359ac6c9c5558023ed481be87e5372c43ebd7f2ca7ad23c12026"
+        },
+        {
+          "name": "astra:license-notice-file-2",
+          "value": "third-party/rust/mikktspace-0.3.0/mikktspace-0.3.0--LICENSE-MIT"
+        },
+        {
+          "name": "astra:license-notice-sha256-lf-2",
+          "value": "64683213376aa8247990850a6743bb101f31261cce3919c33035b835e75a8331"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:generic/MikkTSpace%20WebAssembly%20dependency%3A%20nalgebra@0.26.2",
+      "name": "MikkTSpace WebAssembly dependency: nalgebra",
+      "version": "0.26.2",
+      "scope": "excluded",
+      "licenses": [
+        {
+          "expression": "BSD-3-Clause"
+        }
+      ],
+      "externalReferences": [
+        {
+          "type": "distribution",
+          "url": "https://static.crates.io/crates/nalgebra/nalgebra-0.26.2.crate"
+        }
+      ],
+      "properties": [
+        {
+          "name": "astra:third-party-notice-source",
+          "value": "Integrations/OpenAIGamesDesigner/licenses/third-party-sources.json"
+        },
+        {
+          "name": "astra:third-party-notice-only",
+          "value": "true"
+        },
+        {
+          "name": "astra:actual-code-vendoring-verified",
+          "value": "false"
+        },
+        {
+          "name": "astra:license-notice-file-count",
+          "value": "1"
+        },
+        {
+          "name": "astra:license-notice-file-1",
+          "value": "third-party/rust/nalgebra-0.26.2/nalgebra-0.26.2--LICENSE"
+        },
+        {
+          "name": "astra:license-notice-sha256-lf-1",
+          "value": "ceacfa4d7fa67df64ab09a56fe248c50a3bfc9bc00374d69bd74ad763b14b89c"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:generic/MikkTSpace%20WebAssembly%20dependency%3A%20nalgebra@0.33.2",
+      "name": "MikkTSpace WebAssembly dependency: nalgebra",
+      "version": "0.33.2",
+      "scope": "excluded",
+      "licenses": [
+        {
+          "expression": "Apache-2.0"
+        }
+      ],
+      "externalReferences": [
+        {
+          "type": "distribution",
+          "url": "https://static.crates.io/crates/nalgebra/nalgebra-0.33.2.crate"
+        }
+      ],
+      "properties": [
+        {
+          "name": "astra:third-party-notice-source",
+          "value": "Integrations/OpenAIGamesDesigner/licenses/third-party-sources.json"
+        },
+        {
+          "name": "astra:third-party-notice-only",
+          "value": "true"
+        },
+        {
+          "name": "astra:actual-code-vendoring-verified",
+          "value": "false"
+        },
+        {
+          "name": "astra:license-notice-file-count",
+          "value": "1"
+        },
+        {
+          "name": "astra:license-notice-file-1",
+          "value": "third-party/rust/nalgebra-0.33.2/nalgebra-0.33.2--LICENSE"
+        },
+        {
+          "name": "astra:license-notice-sha256-lf-1",
+          "value": "ceacfa4d7fa67df64ab09a56fe248c50a3bfc9bc00374d69bd74ad763b14b89c"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:generic/MikkTSpace%20WebAssembly%20dependency%3A%20nalgebra-macros@0.2.2",
+      "name": "MikkTSpace WebAssembly dependency: nalgebra-macros",
+      "version": "0.2.2",
+      "scope": "excluded",
+      "licenses": [
+        {
+          "expression": "Apache-2.0"
+        }
+      ],
+      "externalReferences": [
+        {
+          "type": "distribution",
+          "url": "https://static.crates.io/crates/nalgebra-macros/nalgebra-macros-0.2.2.crate"
+        }
+      ],
+      "properties": [
+        {
+          "name": "astra:third-party-notice-source",
+          "value": "Integrations/OpenAIGamesDesigner/licenses/third-party-sources.json"
+        },
+        {
+          "name": "astra:third-party-notice-only",
+          "value": "true"
+        },
+        {
+          "name": "astra:actual-code-vendoring-verified",
+          "value": "false"
+        },
+        {
+          "name": "astra:license-notice-file-count",
+          "value": "1"
+        },
+        {
+          "name": "astra:license-notice-file-1",
+          "value": "third-party/rust/nalgebra-macros-0.2.2/nalgebra-macros-0.2.2--LICENSE"
+        },
+        {
+          "name": "astra:license-notice-sha256-lf-1",
+          "value": "1e881ecf2862d01e6e5bc2b861e46886d2a6fb01499c0c508a209a7271b13cf2"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:generic/MikkTSpace%20WebAssembly%20dependency%3A%20num-bigint@0.4.6",
+      "name": "MikkTSpace WebAssembly dependency: num-bigint",
+      "version": "0.4.6",
+      "scope": "excluded",
+      "licenses": [
+        {
+          "expression": "MIT OR Apache-2.0"
+        }
+      ],
+      "externalReferences": [
+        {
+          "type": "distribution",
+          "url": "https://static.crates.io/crates/num-bigint/num-bigint-0.4.6.crate"
+        }
+      ],
+      "properties": [
+        {
+          "name": "astra:third-party-notice-source",
+          "value": "Integrations/OpenAIGamesDesigner/licenses/third-party-sources.json"
+        },
+        {
+          "name": "astra:third-party-notice-only",
+          "value": "true"
+        },
+        {
+          "name": "astra:actual-code-vendoring-verified",
+          "value": "false"
+        },
+        {
+          "name": "astra:license-notice-file-count",
+          "value": "2"
+        },
+        {
+          "name": "astra:license-notice-file-1",
+          "value": "third-party/rust/num-bigint-0.4.6/num-bigint-0.4.6--LICENSE-APACHE"
+        },
+        {
+          "name": "astra:license-notice-sha256-lf-1",
+          "value": "a60eea817514531668d7e00765731449fe14d059d3249e0bc93b36de45f759f2"
+        },
+        {
+          "name": "astra:license-notice-file-2",
+          "value": "third-party/rust/num-bigint-0.4.6/num-bigint-0.4.6--LICENSE-MIT"
+        },
+        {
+          "name": "astra:license-notice-sha256-lf-2",
+          "value": "6485b8ed310d3f0340bf1ad1f47645069ce4069dcc6bb46c7d5c6faf41de1fdb"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:generic/MikkTSpace%20WebAssembly%20dependency%3A%20num-complex@0.3.1",
+      "name": "MikkTSpace WebAssembly dependency: num-complex",
+      "version": "0.3.1",
+      "scope": "excluded",
+      "licenses": [
+        {
+          "expression": "MIT OR Apache-2.0"
+        }
+      ],
+      "externalReferences": [
+        {
+          "type": "distribution",
+          "url": "https://static.crates.io/crates/num-complex/num-complex-0.3.1.crate"
+        }
+      ],
+      "properties": [
+        {
+          "name": "astra:third-party-notice-source",
+          "value": "Integrations/OpenAIGamesDesigner/licenses/third-party-sources.json"
+        },
+        {
+          "name": "astra:third-party-notice-only",
+          "value": "true"
+        },
+        {
+          "name": "astra:actual-code-vendoring-verified",
+          "value": "false"
+        },
+        {
+          "name": "astra:license-notice-file-count",
+          "value": "2"
+        },
+        {
+          "name": "astra:license-notice-file-1",
+          "value": "third-party/rust/num-complex-0.3.1/num-complex-0.3.1--LICENSE-APACHE"
+        },
+        {
+          "name": "astra:license-notice-sha256-lf-1",
+          "value": "a60eea817514531668d7e00765731449fe14d059d3249e0bc93b36de45f759f2"
+        },
+        {
+          "name": "astra:license-notice-file-2",
+          "value": "third-party/rust/num-complex-0.3.1/num-complex-0.3.1--LICENSE-MIT"
+        },
+        {
+          "name": "astra:license-notice-sha256-lf-2",
+          "value": "6485b8ed310d3f0340bf1ad1f47645069ce4069dcc6bb46c7d5c6faf41de1fdb"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:generic/MikkTSpace%20WebAssembly%20dependency%3A%20num-complex@0.4.6",
+      "name": "MikkTSpace WebAssembly dependency: num-complex",
+      "version": "0.4.6",
+      "scope": "excluded",
+      "licenses": [
+        {
+          "expression": "MIT OR Apache-2.0"
+        }
+      ],
+      "externalReferences": [
+        {
+          "type": "distribution",
+          "url": "https://static.crates.io/crates/num-complex/num-complex-0.4.6.crate"
+        }
+      ],
+      "properties": [
+        {
+          "name": "astra:third-party-notice-source",
+          "value": "Integrations/OpenAIGamesDesigner/licenses/third-party-sources.json"
+        },
+        {
+          "name": "astra:third-party-notice-only",
+          "value": "true"
+        },
+        {
+          "name": "astra:actual-code-vendoring-verified",
+          "value": "false"
+        },
+        {
+          "name": "astra:license-notice-file-count",
+          "value": "2"
+        },
+        {
+          "name": "astra:license-notice-file-1",
+          "value": "third-party/rust/num-complex-0.4.6/num-complex-0.4.6--LICENSE-APACHE"
+        },
+        {
+          "name": "astra:license-notice-sha256-lf-1",
+          "value": "a60eea817514531668d7e00765731449fe14d059d3249e0bc93b36de45f759f2"
+        },
+        {
+          "name": "astra:license-notice-file-2",
+          "value": "third-party/rust/num-complex-0.4.6/num-complex-0.4.6--LICENSE-MIT"
+        },
+        {
+          "name": "astra:license-notice-sha256-lf-2",
+          "value": "6485b8ed310d3f0340bf1ad1f47645069ce4069dcc6bb46c7d5c6faf41de1fdb"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:generic/MikkTSpace%20WebAssembly%20dependency%3A%20num-integer@0.1.46",
+      "name": "MikkTSpace WebAssembly dependency: num-integer",
+      "version": "0.1.46",
+      "scope": "excluded",
+      "licenses": [
+        {
+          "expression": "MIT OR Apache-2.0"
+        }
+      ],
+      "externalReferences": [
+        {
+          "type": "distribution",
+          "url": "https://static.crates.io/crates/num-integer/num-integer-0.1.46.crate"
+        }
+      ],
+      "properties": [
+        {
+          "name": "astra:third-party-notice-source",
+          "value": "Integrations/OpenAIGamesDesigner/licenses/third-party-sources.json"
+        },
+        {
+          "name": "astra:third-party-notice-only",
+          "value": "true"
+        },
+        {
+          "name": "astra:actual-code-vendoring-verified",
+          "value": "false"
+        },
+        {
+          "name": "astra:license-notice-file-count",
+          "value": "2"
+        },
+        {
+          "name": "astra:license-notice-file-1",
+          "value": "third-party/rust/num-integer-0.1.46/num-integer-0.1.46--LICENSE-APACHE"
+        },
+        {
+          "name": "astra:license-notice-sha256-lf-1",
+          "value": "a60eea817514531668d7e00765731449fe14d059d3249e0bc93b36de45f759f2"
+        },
+        {
+          "name": "astra:license-notice-file-2",
+          "value": "third-party/rust/num-integer-0.1.46/num-integer-0.1.46--LICENSE-MIT"
+        },
+        {
+          "name": "astra:license-notice-sha256-lf-2",
+          "value": "6485b8ed310d3f0340bf1ad1f47645069ce4069dcc6bb46c7d5c6faf41de1fdb"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:generic/MikkTSpace%20WebAssembly%20dependency%3A%20num-rational@0.3.2",
+      "name": "MikkTSpace WebAssembly dependency: num-rational",
+      "version": "0.3.2",
+      "scope": "excluded",
+      "licenses": [
+        {
+          "expression": "MIT OR Apache-2.0"
+        }
+      ],
+      "externalReferences": [
+        {
+          "type": "distribution",
+          "url": "https://static.crates.io/crates/num-rational/num-rational-0.3.2.crate"
+        }
+      ],
+      "properties": [
+        {
+          "name": "astra:third-party-notice-source",
+          "value": "Integrations/OpenAIGamesDesigner/licenses/third-party-sources.json"
+        },
+        {
+          "name": "astra:third-party-notice-only",
+          "value": "true"
+        },
+        {
+          "name": "astra:actual-code-vendoring-verified",
+          "value": "false"
+        },
+        {
+          "name": "astra:license-notice-file-count",
+          "value": "2"
+        },
+        {
+          "name": "astra:license-notice-file-1",
+          "value": "third-party/rust/num-rational-0.3.2/num-rational-0.3.2--LICENSE-APACHE"
+        },
+        {
+          "name": "astra:license-notice-sha256-lf-1",
+          "value": "a60eea817514531668d7e00765731449fe14d059d3249e0bc93b36de45f759f2"
+        },
+        {
+          "name": "astra:license-notice-file-2",
+          "value": "third-party/rust/num-rational-0.3.2/num-rational-0.3.2--LICENSE-MIT"
+        },
+        {
+          "name": "astra:license-notice-sha256-lf-2",
+          "value": "6485b8ed310d3f0340bf1ad1f47645069ce4069dcc6bb46c7d5c6faf41de1fdb"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:generic/MikkTSpace%20WebAssembly%20dependency%3A%20num-rational@0.4.2",
+      "name": "MikkTSpace WebAssembly dependency: num-rational",
+      "version": "0.4.2",
+      "scope": "excluded",
+      "licenses": [
+        {
+          "expression": "MIT OR Apache-2.0"
+        }
+      ],
+      "externalReferences": [
+        {
+          "type": "distribution",
+          "url": "https://static.crates.io/crates/num-rational/num-rational-0.4.2.crate"
+        }
+      ],
+      "properties": [
+        {
+          "name": "astra:third-party-notice-source",
+          "value": "Integrations/OpenAIGamesDesigner/licenses/third-party-sources.json"
+        },
+        {
+          "name": "astra:third-party-notice-only",
+          "value": "true"
+        },
+        {
+          "name": "astra:actual-code-vendoring-verified",
+          "value": "false"
+        },
+        {
+          "name": "astra:license-notice-file-count",
+          "value": "2"
+        },
+        {
+          "name": "astra:license-notice-file-1",
+          "value": "third-party/rust/num-rational-0.4.2/num-rational-0.4.2--LICENSE-APACHE"
+        },
+        {
+          "name": "astra:license-notice-sha256-lf-1",
+          "value": "a60eea817514531668d7e00765731449fe14d059d3249e0bc93b36de45f759f2"
+        },
+        {
+          "name": "astra:license-notice-file-2",
+          "value": "third-party/rust/num-rational-0.4.2/num-rational-0.4.2--LICENSE-MIT"
+        },
+        {
+          "name": "astra:license-notice-sha256-lf-2",
+          "value": "6485b8ed310d3f0340bf1ad1f47645069ce4069dcc6bb46c7d5c6faf41de1fdb"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:generic/MikkTSpace%20WebAssembly%20dependency%3A%20num-traits@0.2.19",
+      "name": "MikkTSpace WebAssembly dependency: num-traits",
+      "version": "0.2.19",
+      "scope": "excluded",
+      "licenses": [
+        {
+          "expression": "MIT OR Apache-2.0"
+        }
+      ],
+      "externalReferences": [
+        {
+          "type": "distribution",
+          "url": "https://static.crates.io/crates/num-traits/num-traits-0.2.19.crate"
+        }
+      ],
+      "properties": [
+        {
+          "name": "astra:third-party-notice-source",
+          "value": "Integrations/OpenAIGamesDesigner/licenses/third-party-sources.json"
+        },
+        {
+          "name": "astra:third-party-notice-only",
+          "value": "true"
+        },
+        {
+          "name": "astra:actual-code-vendoring-verified",
+          "value": "false"
+        },
+        {
+          "name": "astra:license-notice-file-count",
+          "value": "2"
+        },
+        {
+          "name": "astra:license-notice-file-1",
+          "value": "third-party/rust/num-traits-0.2.19/num-traits-0.2.19--LICENSE-APACHE"
+        },
+        {
+          "name": "astra:license-notice-sha256-lf-1",
+          "value": "a60eea817514531668d7e00765731449fe14d059d3249e0bc93b36de45f759f2"
+        },
+        {
+          "name": "astra:license-notice-file-2",
+          "value": "third-party/rust/num-traits-0.2.19/num-traits-0.2.19--LICENSE-MIT"
+        },
+        {
+          "name": "astra:license-notice-sha256-lf-2",
+          "value": "6485b8ed310d3f0340bf1ad1f47645069ce4069dcc6bb46c7d5c6faf41de1fdb"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:generic/MikkTSpace%20WebAssembly%20dependency%3A%20once_cell@1.21.3",
+      "name": "MikkTSpace WebAssembly dependency: once_cell",
+      "version": "1.21.3",
+      "scope": "excluded",
+      "licenses": [
+        {
+          "expression": "MIT OR Apache-2.0"
+        }
+      ],
+      "externalReferences": [
+        {
+          "type": "distribution",
+          "url": "https://static.crates.io/crates/once_cell/once_cell-1.21.3.crate"
+        }
+      ],
+      "properties": [
+        {
+          "name": "astra:third-party-notice-source",
+          "value": "Integrations/OpenAIGamesDesigner/licenses/third-party-sources.json"
+        },
+        {
+          "name": "astra:third-party-notice-only",
+          "value": "true"
+        },
+        {
+          "name": "astra:actual-code-vendoring-verified",
+          "value": "false"
+        },
+        {
+          "name": "astra:license-notice-file-count",
+          "value": "2"
+        },
+        {
+          "name": "astra:license-notice-file-1",
+          "value": "third-party/rust/once_cell-1.21.3/once_cell-1.21.3--LICENSE-APACHE"
+        },
+        {
+          "name": "astra:license-notice-sha256-lf-1",
+          "value": "a60eea817514531668d7e00765731449fe14d059d3249e0bc93b36de45f759f2"
+        },
+        {
+          "name": "astra:license-notice-file-2",
+          "value": "third-party/rust/once_cell-1.21.3/once_cell-1.21.3--LICENSE-MIT"
+        },
+        {
+          "name": "astra:license-notice-sha256-lf-2",
+          "value": "23f18e03dc49df91622fe2a76176497404e46ced8a715d9d2b67a7446571cca3"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:generic/MikkTSpace%20WebAssembly%20dependency%3A%20paste@1.0.15",
+      "name": "MikkTSpace WebAssembly dependency: paste",
+      "version": "1.0.15",
+      "scope": "excluded",
+      "licenses": [
+        {
+          "expression": "MIT OR Apache-2.0"
+        }
+      ],
+      "externalReferences": [
+        {
+          "type": "distribution",
+          "url": "https://static.crates.io/crates/paste/paste-1.0.15.crate"
+        }
+      ],
+      "properties": [
+        {
+          "name": "astra:third-party-notice-source",
+          "value": "Integrations/OpenAIGamesDesigner/licenses/third-party-sources.json"
+        },
+        {
+          "name": "astra:third-party-notice-only",
+          "value": "true"
+        },
+        {
+          "name": "astra:actual-code-vendoring-verified",
+          "value": "false"
+        },
+        {
+          "name": "astra:license-notice-file-count",
+          "value": "2"
+        },
+        {
+          "name": "astra:license-notice-file-1",
+          "value": "third-party/rust/paste-1.0.15/paste-1.0.15--LICENSE-APACHE"
+        },
+        {
+          "name": "astra:license-notice-sha256-lf-1",
+          "value": "62c7a1e35f56406896d7aa7ca52d0cc0d272ac022b5d2796e7d6905db8a3636a"
+        },
+        {
+          "name": "astra:license-notice-file-2",
+          "value": "third-party/rust/paste-1.0.15/paste-1.0.15--LICENSE-MIT"
+        },
+        {
+          "name": "astra:license-notice-sha256-lf-2",
+          "value": "23f18e03dc49df91622fe2a76176497404e46ced8a715d9d2b67a7446571cca3"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:generic/MikkTSpace%20WebAssembly%20dependency%3A%20proc-macro2@1.0.103",
+      "name": "MikkTSpace WebAssembly dependency: proc-macro2",
+      "version": "1.0.103",
+      "scope": "excluded",
+      "licenses": [
+        {
+          "expression": "MIT OR Apache-2.0"
+        }
+      ],
+      "externalReferences": [
+        {
+          "type": "distribution",
+          "url": "https://static.crates.io/crates/proc-macro2/proc-macro2-1.0.103.crate"
+        }
+      ],
+      "properties": [
+        {
+          "name": "astra:third-party-notice-source",
+          "value": "Integrations/OpenAIGamesDesigner/licenses/third-party-sources.json"
+        },
+        {
+          "name": "astra:third-party-notice-only",
+          "value": "true"
+        },
+        {
+          "name": "astra:actual-code-vendoring-verified",
+          "value": "false"
+        },
+        {
+          "name": "astra:license-notice-file-count",
+          "value": "2"
+        },
+        {
+          "name": "astra:license-notice-file-1",
+          "value": "third-party/rust/proc-macro2-1.0.103/proc-macro2-1.0.103--LICENSE-APACHE"
+        },
+        {
+          "name": "astra:license-notice-sha256-lf-1",
+          "value": "62c7a1e35f56406896d7aa7ca52d0cc0d272ac022b5d2796e7d6905db8a3636a"
+        },
+        {
+          "name": "astra:license-notice-file-2",
+          "value": "third-party/rust/proc-macro2-1.0.103/proc-macro2-1.0.103--LICENSE-MIT"
+        },
+        {
+          "name": "astra:license-notice-sha256-lf-2",
+          "value": "23f18e03dc49df91622fe2a76176497404e46ced8a715d9d2b67a7446571cca3"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:generic/MikkTSpace%20WebAssembly%20dependency%3A%20quote@1.0.41",
+      "name": "MikkTSpace WebAssembly dependency: quote",
+      "version": "1.0.41",
+      "scope": "excluded",
+      "licenses": [
+        {
+          "expression": "MIT OR Apache-2.0"
+        }
+      ],
+      "externalReferences": [
+        {
+          "type": "distribution",
+          "url": "https://static.crates.io/crates/quote/quote-1.0.41.crate"
+        }
+      ],
+      "properties": [
+        {
+          "name": "astra:third-party-notice-source",
+          "value": "Integrations/OpenAIGamesDesigner/licenses/third-party-sources.json"
+        },
+        {
+          "name": "astra:third-party-notice-only",
+          "value": "true"
+        },
+        {
+          "name": "astra:actual-code-vendoring-verified",
+          "value": "false"
+        },
+        {
+          "name": "astra:license-notice-file-count",
+          "value": "2"
+        },
+        {
+          "name": "astra:license-notice-file-1",
+          "value": "third-party/rust/quote-1.0.41/quote-1.0.41--LICENSE-APACHE"
+        },
+        {
+          "name": "astra:license-notice-sha256-lf-1",
+          "value": "62c7a1e35f56406896d7aa7ca52d0cc0d272ac022b5d2796e7d6905db8a3636a"
+        },
+        {
+          "name": "astra:license-notice-file-2",
+          "value": "third-party/rust/quote-1.0.41/quote-1.0.41--LICENSE-MIT"
+        },
+        {
+          "name": "astra:license-notice-sha256-lf-2",
+          "value": "23f18e03dc49df91622fe2a76176497404e46ced8a715d9d2b67a7446571cca3"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:generic/MikkTSpace%20WebAssembly%20dependency%3A%20rawpointer@0.2.1",
+      "name": "MikkTSpace WebAssembly dependency: rawpointer",
+      "version": "0.2.1",
+      "scope": "excluded",
+      "licenses": [
+        {
+          "expression": "MIT OR Apache-2.0"
+        }
+      ],
+      "externalReferences": [
+        {
+          "type": "distribution",
+          "url": "https://static.crates.io/crates/rawpointer/rawpointer-0.2.1.crate"
+        }
+      ],
+      "properties": [
+        {
+          "name": "astra:third-party-notice-source",
+          "value": "Integrations/OpenAIGamesDesigner/licenses/third-party-sources.json"
+        },
+        {
+          "name": "astra:third-party-notice-only",
+          "value": "true"
+        },
+        {
+          "name": "astra:actual-code-vendoring-verified",
+          "value": "false"
+        },
+        {
+          "name": "astra:license-notice-file-count",
+          "value": "2"
+        },
+        {
+          "name": "astra:license-notice-file-1",
+          "value": "third-party/rust/rawpointer-0.2.1/rawpointer-0.2.1--LICENSE-APACHE"
+        },
+        {
+          "name": "astra:license-notice-sha256-lf-1",
+          "value": "a60eea817514531668d7e00765731449fe14d059d3249e0bc93b36de45f759f2"
+        },
+        {
+          "name": "astra:license-notice-file-2",
+          "value": "third-party/rust/rawpointer-0.2.1/rawpointer-0.2.1--LICENSE-MIT"
+        },
+        {
+          "name": "astra:license-notice-sha256-lf-2",
+          "value": "7576269ea71f767b99297934c0b2367532690f8c4badc695edf8e04ab6a1e545"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:generic/MikkTSpace%20WebAssembly%20dependency%3A%20rustversion@1.0.22",
+      "name": "MikkTSpace WebAssembly dependency: rustversion",
+      "version": "1.0.22",
+      "scope": "excluded",
+      "licenses": [
+        {
+          "expression": "MIT OR Apache-2.0"
+        }
+      ],
+      "externalReferences": [
+        {
+          "type": "distribution",
+          "url": "https://static.crates.io/crates/rustversion/rustversion-1.0.22.crate"
+        }
+      ],
+      "properties": [
+        {
+          "name": "astra:third-party-notice-source",
+          "value": "Integrations/OpenAIGamesDesigner/licenses/third-party-sources.json"
+        },
+        {
+          "name": "astra:third-party-notice-only",
+          "value": "true"
+        },
+        {
+          "name": "astra:actual-code-vendoring-verified",
+          "value": "false"
+        },
+        {
+          "name": "astra:license-notice-file-count",
+          "value": "2"
+        },
+        {
+          "name": "astra:license-notice-file-1",
+          "value": "third-party/rust/rustversion-1.0.22/rustversion-1.0.22--LICENSE-APACHE"
+        },
+        {
+          "name": "astra:license-notice-sha256-lf-1",
+          "value": "62c7a1e35f56406896d7aa7ca52d0cc0d272ac022b5d2796e7d6905db8a3636a"
+        },
+        {
+          "name": "astra:license-notice-file-2",
+          "value": "third-party/rust/rustversion-1.0.22/rustversion-1.0.22--LICENSE-MIT"
+        },
+        {
+          "name": "astra:license-notice-sha256-lf-2",
+          "value": "23f18e03dc49df91622fe2a76176497404e46ced8a715d9d2b67a7446571cca3"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:generic/MikkTSpace%20WebAssembly%20dependency%3A%20safe_arch@0.7.4",
+      "name": "MikkTSpace WebAssembly dependency: safe_arch",
+      "version": "0.7.4",
+      "scope": "excluded",
+      "licenses": [
+        {
+          "expression": "Zlib OR Apache-2.0 OR MIT"
+        }
+      ],
+      "externalReferences": [
+        {
+          "type": "distribution",
+          "url": "https://static.crates.io/crates/safe_arch/safe_arch-0.7.4.crate"
+        }
+      ],
+      "properties": [
+        {
+          "name": "astra:third-party-notice-source",
+          "value": "Integrations/OpenAIGamesDesigner/licenses/third-party-sources.json"
+        },
+        {
+          "name": "astra:third-party-notice-only",
+          "value": "true"
+        },
+        {
+          "name": "astra:actual-code-vendoring-verified",
+          "value": "false"
+        },
+        {
+          "name": "astra:license-notice-file-count",
+          "value": "3"
+        },
+        {
+          "name": "astra:license-notice-file-1",
+          "value": "third-party/rust/safe_arch-0.7.4/safe_arch-0.7.4--LICENSE-APACHE.md"
+        },
+        {
+          "name": "astra:license-notice-sha256-lf-1",
+          "value": "e3ba223bb1423f0aad8c3dfce0fe3148db48926d41e6fbc3afbbf5ff9e1c89cb"
+        },
+        {
+          "name": "astra:license-notice-file-2",
+          "value": "third-party/rust/safe_arch-0.7.4/safe_arch-0.7.4--LICENSE-MIT.md"
+        },
+        {
+          "name": "astra:license-notice-sha256-lf-2",
+          "value": "e57011537d230b14e790f6666dc00816f7b371ebbd7da8a12491e51086fec278"
+        },
+        {
+          "name": "astra:license-notice-file-3",
+          "value": "third-party/rust/safe_arch-0.7.4/safe_arch-0.7.4--LICENSE-ZLIB.md"
+        },
+        {
+          "name": "astra:license-notice-sha256-lf-3",
+          "value": "c43b9a9b1387ed53d2c49263838261129a010e280e3a174a792242c3e2c98db9"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:generic/MikkTSpace%20WebAssembly%20dependency%3A%20simba@0.4.0",
+      "name": "MikkTSpace WebAssembly dependency: simba",
+      "version": "0.4.0",
+      "scope": "excluded",
+      "licenses": [
+        {
+          "expression": "Apache-2.0"
+        }
+      ],
+      "externalReferences": [
+        {
+          "type": "distribution",
+          "url": "https://static.crates.io/crates/simba/simba-0.4.0.crate"
+        }
+      ],
+      "properties": [
+        {
+          "name": "astra:third-party-notice-source",
+          "value": "Integrations/OpenAIGamesDesigner/licenses/third-party-sources.json"
+        },
+        {
+          "name": "astra:third-party-notice-only",
+          "value": "true"
+        },
+        {
+          "name": "astra:actual-code-vendoring-verified",
+          "value": "false"
+        },
+        {
+          "name": "astra:license-notice-file-count",
+          "value": "1"
+        },
+        {
+          "name": "astra:license-notice-file-1",
+          "value": "third-party/rust/simba-0.4.0/simba-0.4.0--LICENSE"
+        },
+        {
+          "name": "astra:license-notice-sha256-lf-1",
+          "value": "ceacfa4d7fa67df64ab09a56fe248c50a3bfc9bc00374d69bd74ad763b14b89c"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:generic/MikkTSpace%20WebAssembly%20dependency%3A%20simba@0.9.1",
+      "name": "MikkTSpace WebAssembly dependency: simba",
+      "version": "0.9.1",
+      "scope": "excluded",
+      "licenses": [
+        {
+          "expression": "Apache-2.0"
+        }
+      ],
+      "externalReferences": [
+        {
+          "type": "distribution",
+          "url": "https://static.crates.io/crates/simba/simba-0.9.1.crate"
+        }
+      ],
+      "properties": [
+        {
+          "name": "astra:third-party-notice-source",
+          "value": "Integrations/OpenAIGamesDesigner/licenses/third-party-sources.json"
+        },
+        {
+          "name": "astra:third-party-notice-only",
+          "value": "true"
+        },
+        {
+          "name": "astra:actual-code-vendoring-verified",
+          "value": "false"
+        },
+        {
+          "name": "astra:license-notice-file-count",
+          "value": "1"
+        },
+        {
+          "name": "astra:license-notice-file-1",
+          "value": "third-party/rust/simba-0.9.1/simba-0.9.1--LICENSE"
+        },
+        {
+          "name": "astra:license-notice-sha256-lf-1",
+          "value": "ceacfa4d7fa67df64ab09a56fe248c50a3bfc9bc00374d69bd74ad763b14b89c"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:generic/MikkTSpace%20WebAssembly%20dependency%3A%20syn@2.0.108",
+      "name": "MikkTSpace WebAssembly dependency: syn",
+      "version": "2.0.108",
+      "scope": "excluded",
+      "licenses": [
+        {
+          "expression": "MIT OR Apache-2.0"
+        }
+      ],
+      "externalReferences": [
+        {
+          "type": "distribution",
+          "url": "https://static.crates.io/crates/syn/syn-2.0.108.crate"
+        }
+      ],
+      "properties": [
+        {
+          "name": "astra:third-party-notice-source",
+          "value": "Integrations/OpenAIGamesDesigner/licenses/third-party-sources.json"
+        },
+        {
+          "name": "astra:third-party-notice-only",
+          "value": "true"
+        },
+        {
+          "name": "astra:actual-code-vendoring-verified",
+          "value": "false"
+        },
+        {
+          "name": "astra:license-notice-file-count",
+          "value": "2"
+        },
+        {
+          "name": "astra:license-notice-file-1",
+          "value": "third-party/rust/syn-2.0.108/syn-2.0.108--LICENSE-APACHE"
+        },
+        {
+          "name": "astra:license-notice-sha256-lf-1",
+          "value": "62c7a1e35f56406896d7aa7ca52d0cc0d272ac022b5d2796e7d6905db8a3636a"
+        },
+        {
+          "name": "astra:license-notice-file-2",
+          "value": "third-party/rust/syn-2.0.108/syn-2.0.108--LICENSE-MIT"
+        },
+        {
+          "name": "astra:license-notice-sha256-lf-2",
+          "value": "23f18e03dc49df91622fe2a76176497404e46ced8a715d9d2b67a7446571cca3"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:generic/MikkTSpace%20WebAssembly%20dependency%3A%20typenum@1.19.0",
+      "name": "MikkTSpace WebAssembly dependency: typenum",
+      "version": "1.19.0",
+      "scope": "excluded",
+      "licenses": [
+        {
+          "expression": "MIT OR Apache-2.0"
+        }
+      ],
+      "externalReferences": [
+        {
+          "type": "distribution",
+          "url": "https://static.crates.io/crates/typenum/typenum-1.19.0.crate"
+        }
+      ],
+      "properties": [
+        {
+          "name": "astra:third-party-notice-source",
+          "value": "Integrations/OpenAIGamesDesigner/licenses/third-party-sources.json"
+        },
+        {
+          "name": "astra:third-party-notice-only",
+          "value": "true"
+        },
+        {
+          "name": "astra:actual-code-vendoring-verified",
+          "value": "false"
+        },
+        {
+          "name": "astra:license-notice-file-count",
+          "value": "3"
+        },
+        {
+          "name": "astra:license-notice-file-1",
+          "value": "third-party/rust/typenum-1.19.0/typenum-1.19.0--LICENSE"
+        },
+        {
+          "name": "astra:license-notice-sha256-lf-1",
+          "value": "db11fec9946737df39ca3898d9cd8c10ec6f6c3a884a6802b0ad0b81b4e8f23a"
+        },
+        {
+          "name": "astra:license-notice-file-2",
+          "value": "third-party/rust/typenum-1.19.0/typenum-1.19.0--LICENSE-APACHE"
+        },
+        {
+          "name": "astra:license-notice-sha256-lf-2",
+          "value": "516b24e051bf5630880ebbd55c40a25ce9552ebaf8970a53e8976eb70e522406"
+        },
+        {
+          "name": "astra:license-notice-file-3",
+          "value": "third-party/rust/typenum-1.19.0/typenum-1.19.0--LICENSE-MIT"
+        },
+        {
+          "name": "astra:license-notice-sha256-lf-3",
+          "value": "a825bd853ab71619a4923d7b4311221427848070ff44d990da39b0b274c1683f"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:generic/MikkTSpace%20WebAssembly%20dependency%3A%20unicode-ident@1.0.20",
+      "name": "MikkTSpace WebAssembly dependency: unicode-ident",
+      "version": "1.0.20",
+      "scope": "excluded",
+      "licenses": [
+        {
+          "license": {
+            "name": "(MIT OR Apache-2.0) AND Unicode-3.0"
+          }
+        }
+      ],
+      "externalReferences": [
+        {
+          "type": "distribution",
+          "url": "https://static.crates.io/crates/unicode-ident/unicode-ident-1.0.20.crate"
+        }
+      ],
+      "properties": [
+        {
+          "name": "astra:third-party-notice-source",
+          "value": "Integrations/OpenAIGamesDesigner/licenses/third-party-sources.json"
+        },
+        {
+          "name": "astra:third-party-notice-only",
+          "value": "true"
+        },
+        {
+          "name": "astra:actual-code-vendoring-verified",
+          "value": "false"
+        },
+        {
+          "name": "astra:license-notice-file-count",
+          "value": "3"
+        },
+        {
+          "name": "astra:license-notice-file-1",
+          "value": "third-party/rust/unicode-ident-1.0.20/unicode-ident-1.0.20--LICENSE-APACHE"
+        },
+        {
+          "name": "astra:license-notice-sha256-lf-1",
+          "value": "62c7a1e35f56406896d7aa7ca52d0cc0d272ac022b5d2796e7d6905db8a3636a"
+        },
+        {
+          "name": "astra:license-notice-file-2",
+          "value": "third-party/rust/unicode-ident-1.0.20/unicode-ident-1.0.20--LICENSE-MIT"
+        },
+        {
+          "name": "astra:license-notice-sha256-lf-2",
+          "value": "23f18e03dc49df91622fe2a76176497404e46ced8a715d9d2b67a7446571cca3"
+        },
+        {
+          "name": "astra:license-notice-file-3",
+          "value": "third-party/rust/unicode-ident-1.0.20/unicode-ident-1.0.20--LICENSE-UNICODE"
+        },
+        {
+          "name": "astra:license-notice-sha256-lf-3",
+          "value": "f7db81051789b729fea528a63ec4c938fdcb93d9d61d97dc8cc2e9df6d47f2a1"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:generic/MikkTSpace%20WebAssembly%20dependency%3A%20wasm-bindgen@0.2.104",
+      "name": "MikkTSpace WebAssembly dependency: wasm-bindgen",
+      "version": "0.2.104",
+      "scope": "excluded",
+      "licenses": [
+        {
+          "expression": "MIT OR Apache-2.0"
+        }
+      ],
+      "externalReferences": [
+        {
+          "type": "distribution",
+          "url": "https://static.crates.io/crates/wasm-bindgen/wasm-bindgen-0.2.104.crate"
+        }
+      ],
+      "properties": [
+        {
+          "name": "astra:third-party-notice-source",
+          "value": "Integrations/OpenAIGamesDesigner/licenses/third-party-sources.json"
+        },
+        {
+          "name": "astra:third-party-notice-only",
+          "value": "true"
+        },
+        {
+          "name": "astra:actual-code-vendoring-verified",
+          "value": "false"
+        },
+        {
+          "name": "astra:license-notice-file-count",
+          "value": "2"
+        },
+        {
+          "name": "astra:license-notice-file-1",
+          "value": "third-party/rust/wasm-bindgen-0.2.104/wasm-bindgen-0.2.104--LICENSE-APACHE"
+        },
+        {
+          "name": "astra:license-notice-sha256-lf-1",
+          "value": "a60eea817514531668d7e00765731449fe14d059d3249e0bc93b36de45f759f2"
+        },
+        {
+          "name": "astra:license-notice-file-2",
+          "value": "third-party/rust/wasm-bindgen-0.2.104/wasm-bindgen-0.2.104--LICENSE-MIT"
+        },
+        {
+          "name": "astra:license-notice-sha256-lf-2",
+          "value": "378f5840b258e2779c39418f3f2d7b2ba96f1c7917dd6be0713f88305dbda397"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:generic/MikkTSpace%20WebAssembly%20dependency%3A%20wasm-bindgen-backend@0.2.104",
+      "name": "MikkTSpace WebAssembly dependency: wasm-bindgen-backend",
+      "version": "0.2.104",
+      "scope": "excluded",
+      "licenses": [
+        {
+          "expression": "MIT OR Apache-2.0"
+        }
+      ],
+      "externalReferences": [
+        {
+          "type": "distribution",
+          "url": "https://static.crates.io/crates/wasm-bindgen-backend/wasm-bindgen-backend-0.2.104.crate"
+        }
+      ],
+      "properties": [
+        {
+          "name": "astra:third-party-notice-source",
+          "value": "Integrations/OpenAIGamesDesigner/licenses/third-party-sources.json"
+        },
+        {
+          "name": "astra:third-party-notice-only",
+          "value": "true"
+        },
+        {
+          "name": "astra:actual-code-vendoring-verified",
+          "value": "false"
+        },
+        {
+          "name": "astra:license-notice-file-count",
+          "value": "2"
+        },
+        {
+          "name": "astra:license-notice-file-1",
+          "value": "third-party/rust/wasm-bindgen-backend-0.2.104/wasm-bindgen-backend-0.2.104--LICENSE-APACHE"
+        },
+        {
+          "name": "astra:license-notice-sha256-lf-1",
+          "value": "a60eea817514531668d7e00765731449fe14d059d3249e0bc93b36de45f759f2"
+        },
+        {
+          "name": "astra:license-notice-file-2",
+          "value": "third-party/rust/wasm-bindgen-backend-0.2.104/wasm-bindgen-backend-0.2.104--LICENSE-MIT"
+        },
+        {
+          "name": "astra:license-notice-sha256-lf-2",
+          "value": "378f5840b258e2779c39418f3f2d7b2ba96f1c7917dd6be0713f88305dbda397"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:generic/MikkTSpace%20WebAssembly%20dependency%3A%20wasm-bindgen-macro@0.2.104",
+      "name": "MikkTSpace WebAssembly dependency: wasm-bindgen-macro",
+      "version": "0.2.104",
+      "scope": "excluded",
+      "licenses": [
+        {
+          "expression": "MIT OR Apache-2.0"
+        }
+      ],
+      "externalReferences": [
+        {
+          "type": "distribution",
+          "url": "https://static.crates.io/crates/wasm-bindgen-macro/wasm-bindgen-macro-0.2.104.crate"
+        }
+      ],
+      "properties": [
+        {
+          "name": "astra:third-party-notice-source",
+          "value": "Integrations/OpenAIGamesDesigner/licenses/third-party-sources.json"
+        },
+        {
+          "name": "astra:third-party-notice-only",
+          "value": "true"
+        },
+        {
+          "name": "astra:actual-code-vendoring-verified",
+          "value": "false"
+        },
+        {
+          "name": "astra:license-notice-file-count",
+          "value": "2"
+        },
+        {
+          "name": "astra:license-notice-file-1",
+          "value": "third-party/rust/wasm-bindgen-macro-0.2.104/wasm-bindgen-macro-0.2.104--LICENSE-APACHE"
+        },
+        {
+          "name": "astra:license-notice-sha256-lf-1",
+          "value": "a60eea817514531668d7e00765731449fe14d059d3249e0bc93b36de45f759f2"
+        },
+        {
+          "name": "astra:license-notice-file-2",
+          "value": "third-party/rust/wasm-bindgen-macro-0.2.104/wasm-bindgen-macro-0.2.104--LICENSE-MIT"
+        },
+        {
+          "name": "astra:license-notice-sha256-lf-2",
+          "value": "378f5840b258e2779c39418f3f2d7b2ba96f1c7917dd6be0713f88305dbda397"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:generic/MikkTSpace%20WebAssembly%20dependency%3A%20wasm-bindgen-macro-support@0.2.104",
+      "name": "MikkTSpace WebAssembly dependency: wasm-bindgen-macro-support",
+      "version": "0.2.104",
+      "scope": "excluded",
+      "licenses": [
+        {
+          "expression": "MIT OR Apache-2.0"
+        }
+      ],
+      "externalReferences": [
+        {
+          "type": "distribution",
+          "url": "https://static.crates.io/crates/wasm-bindgen-macro-support/wasm-bindgen-macro-support-0.2.104.crate"
+        }
+      ],
+      "properties": [
+        {
+          "name": "astra:third-party-notice-source",
+          "value": "Integrations/OpenAIGamesDesigner/licenses/third-party-sources.json"
+        },
+        {
+          "name": "astra:third-party-notice-only",
+          "value": "true"
+        },
+        {
+          "name": "astra:actual-code-vendoring-verified",
+          "value": "false"
+        },
+        {
+          "name": "astra:license-notice-file-count",
+          "value": "2"
+        },
+        {
+          "name": "astra:license-notice-file-1",
+          "value": "third-party/rust/wasm-bindgen-macro-support-0.2.104/wasm-bindgen-macro-support-0.2.104--LICENSE-APACHE"
+        },
+        {
+          "name": "astra:license-notice-sha256-lf-1",
+          "value": "a60eea817514531668d7e00765731449fe14d059d3249e0bc93b36de45f759f2"
+        },
+        {
+          "name": "astra:license-notice-file-2",
+          "value": "third-party/rust/wasm-bindgen-macro-support-0.2.104/wasm-bindgen-macro-support-0.2.104--LICENSE-MIT"
+        },
+        {
+          "name": "astra:license-notice-sha256-lf-2",
+          "value": "378f5840b258e2779c39418f3f2d7b2ba96f1c7917dd6be0713f88305dbda397"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:generic/MikkTSpace%20WebAssembly%20dependency%3A%20wasm-bindgen-shared@0.2.104",
+      "name": "MikkTSpace WebAssembly dependency: wasm-bindgen-shared",
+      "version": "0.2.104",
+      "scope": "excluded",
+      "licenses": [
+        {
+          "expression": "MIT OR Apache-2.0"
+        }
+      ],
+      "externalReferences": [
+        {
+          "type": "distribution",
+          "url": "https://static.crates.io/crates/wasm-bindgen-shared/wasm-bindgen-shared-0.2.104.crate"
+        }
+      ],
+      "properties": [
+        {
+          "name": "astra:third-party-notice-source",
+          "value": "Integrations/OpenAIGamesDesigner/licenses/third-party-sources.json"
+        },
+        {
+          "name": "astra:third-party-notice-only",
+          "value": "true"
+        },
+        {
+          "name": "astra:actual-code-vendoring-verified",
+          "value": "false"
+        },
+        {
+          "name": "astra:license-notice-file-count",
+          "value": "2"
+        },
+        {
+          "name": "astra:license-notice-file-1",
+          "value": "third-party/rust/wasm-bindgen-shared-0.2.104/wasm-bindgen-shared-0.2.104--LICENSE-APACHE"
+        },
+        {
+          "name": "astra:license-notice-sha256-lf-1",
+          "value": "a60eea817514531668d7e00765731449fe14d059d3249e0bc93b36de45f759f2"
+        },
+        {
+          "name": "astra:license-notice-file-2",
+          "value": "third-party/rust/wasm-bindgen-shared-0.2.104/wasm-bindgen-shared-0.2.104--LICENSE-MIT"
+        },
+        {
+          "name": "astra:license-notice-sha256-lf-2",
+          "value": "378f5840b258e2779c39418f3f2d7b2ba96f1c7917dd6be0713f88305dbda397"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:generic/MikkTSpace%20WebAssembly%20dependency%3A%20wide@0.7.33",
+      "name": "MikkTSpace WebAssembly dependency: wide",
+      "version": "0.7.33",
+      "scope": "excluded",
+      "licenses": [
+        {
+          "expression": "Zlib OR Apache-2.0 OR MIT"
+        }
+      ],
+      "externalReferences": [
+        {
+          "type": "distribution",
+          "url": "https://static.crates.io/crates/wide/wide-0.7.33.crate"
+        }
+      ],
+      "properties": [
+        {
+          "name": "astra:third-party-notice-source",
+          "value": "Integrations/OpenAIGamesDesigner/licenses/third-party-sources.json"
+        },
+        {
+          "name": "astra:third-party-notice-only",
+          "value": "true"
+        },
+        {
+          "name": "astra:actual-code-vendoring-verified",
+          "value": "false"
+        },
+        {
+          "name": "astra:license-notice-file-count",
+          "value": "1"
+        },
+        {
+          "name": "astra:license-notice-file-1",
+          "value": "third-party/rust/wide-0.7.33/wide-0.7.33--LICENSE-ZLIB.md"
+        },
+        {
+          "name": "astra:license-notice-sha256-lf-1",
+          "value": "c43b9a9b1387ed53d2c49263838261129a010e280e3a174a792242c3e2c98db9"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:generic/TinyEXR-derived%20code%20in%20EXRLoader@unknown",
+      "name": "TinyEXR-derived code in EXRLoader",
+      "scope": "excluded",
+      "licenses": [
+        {
+          "expression": "BSD-3-Clause"
+        }
+      ],
+      "externalReferences": [
+        {
+          "type": "vcs",
+          "url": "https://github.com/mrdoob/three.js/blob/r186/examples/jsm/loaders/EXRLoader.js"
+        }
+      ],
+      "properties": [
+        {
+          "name": "astra:third-party-notice-source",
+          "value": "Integrations/OpenAIGamesDesigner/licenses/third-party-sources.json"
+        },
+        {
+          "name": "astra:third-party-notice-only",
+          "value": "true"
+        },
+        {
+          "name": "astra:actual-code-vendoring-verified",
+          "value": "false"
+        },
+        {
+          "name": "astra:license-notice-file-count",
+          "value": "1"
+        },
+        {
+          "name": "astra:license-notice-file-1",
+          "value": "third-party/TinyEXR-BSD-3-Clause.txt"
+        },
+        {
+          "name": "astra:license-notice-sha256-lf-1",
+          "value": "a2e49959b2925a0f32a825b04ad4416ddea8c060d7ad74ae90a4a40fc848f635"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:generic/Exact%20notice%20preserved%20in%20bundled%20potpack@unknown",
+      "name": "Exact notice preserved in bundled potpack",
+      "scope": "excluded",
+      "licenses": [
+        {
+          "expression": "ISC"
+        }
+      ],
+      "externalReferences": [
+        {
+          "type": "vcs",
+          "url": "https://github.com/mrdoob/three.js/blob/r186/examples/jsm/libs/potpack.module.js"
+        }
+      ],
+      "properties": [
+        {
+          "name": "astra:third-party-notice-source",
+          "value": "Integrations/OpenAIGamesDesigner/licenses/third-party-sources.json"
+        },
+        {
+          "name": "astra:third-party-notice-only",
+          "value": "true"
+        },
+        {
+          "name": "astra:actual-code-vendoring-verified",
+          "value": "false"
+        },
+        {
+          "name": "astra:license-notice-file-count",
+          "value": "1"
+        },
+        {
+          "name": "astra:license-notice-file-1",
+          "value": "third-party/potpack-vendored-ISC.txt"
+        },
+        {
+          "name": "astra:license-notice-sha256-lf-1",
+          "value": "048f2fc9100272c9621934d73920d7696a8cacd46bf58e8096adf91737237f30"
+        }
+      ]
+    }
+  ],
+  "dependencies": [
+    {
+      "ref": "pkg:generic/AstraGameStudio@unreleased",
+      "dependsOn": [
+        "pkg:generic/Microsoft%20Playwright%20Core@1.65.1",
+        "pkg:generic/Khronos%20glTF%20Validator@2.0.0-dev.3.10",
+        "pkg:generic/OpenAIGamesDesigner@bf30148e34f259ed8fbf8d1498cb0f8d6d7d4bd3"
+      ]
+    }
+  ]
+}

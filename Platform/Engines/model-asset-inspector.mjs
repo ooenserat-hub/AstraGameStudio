@@ -1,5 +1,6 @@
 import { lstat, readFile, realpath } from 'node:fs/promises';
 import path from 'node:path';
+import { GltfValidationEngine } from './gltf-validation-engine.mjs';
 
 const MAX_MODEL_BYTES = 64 * 1024 * 1024;
 const MAX_PREVIEW_VERTICES = 20000;
@@ -167,14 +168,17 @@ function parseStl(buffer) {
 }
 
 export class ModelAssetInspector {
+  constructor({ gltfValidator = new GltfValidationEngine() } = {}) {
+    this.gltfValidator = gltfValidator;
+  }
   async #readSafe(projectDirectory,relativePath) {
     if(typeof relativePath!=='string'||!relativePath||path.isAbsolute(relativePath)||relativePath.includes('\\'))throw new Error('A safe project-relative model path is required');
     const root=await realpath(projectDirectory),target=path.resolve(root,relativePath),relative=path.relative(root,target);
-    if(!relative||relative==='..'||relative.startsWith('..'+path.sep)||path.isAbsolute(relative))throw new Error('Model path escapes project directory');
+    if(!relative||relative==='..'||relative.startsWith('..'+path.sep)||path.isAbsolute(relative))throw Object.assign(new Error('Model path escapes project directory'),{status:400});
     const info=await lstat(target);
-    if(info.isSymbolicLink()||!info.isFile())throw new Error('Model must be a regular non-symbolic-link file');
+    if(info.isSymbolicLink()||!info.isFile())throw Object.assign(new Error('Model must be a regular non-symbolic-link file'),{status:400});
     if(info.size>MAX_MODEL_BYTES)throw new Error('Model exceeds the 64 MiB inspection limit');
-    const extension=path.extname(target).toLowerCase();if(!SUPPORTED.has(extension))throw new Error('Unsupported 3D model format');
+    const extension=path.extname(target).toLowerCase();if(!SUPPORTED.has(extension))throw Object.assign(new Error('Unsupported 3D model format'),{status:400});
     return{root,target,relative,info,extension,bytes:await readFile(target)};
   }
   async inspect(projectDirectory,relativePath) {
@@ -185,6 +189,82 @@ export class ModelAssetInspector {
     else details=parseStl(file.bytes);
     return{path:file.relative.split(path.sep).join('/'),sizeBytes:file.info.size,modifiedAt:file.info.mtime.toISOString(),...details};
   }
+  async validateGltf(projectDirectory, relativePath) {
+    const file = await this.#readSafe(projectDirectory, relativePath);
+    if (!['.gltf', '.glb'].includes(file.extension)) {
+      throw Object.assign(new Error('Khronos validation supports glTF and GLB files only'), { status: 400 });
+    }
+
+    let externalBytes = 0;
+    let externalCount = 0;
+    const externalResourceFunction = async uri => {
+      if (typeof uri !== 'string' || !uri || uri.length > 2048) {
+        throw new Error('External glTF resource URI is invalid or exceeds its limit');
+      }
+      let decoded;
+      try { decoded = decodeURIComponent(uri); }
+      catch { throw new Error('External glTF resource URI has invalid percent encoding'); }
+      if (!decoded || decoded.includes('\\') || decoded.includes('\0') ||
+          decoded.includes('?') || decoded.includes('#') || decoded.includes(':') ||
+          decoded.startsWith('/') || path.isAbsolute(decoded)) {
+        throw new Error('External glTF resource URI must be a safe project-relative path');
+      }
+      if (++externalCount > 64) throw new Error('glTF validation exceeds 64 external resources');
+      const target = path.resolve(path.dirname(file.target), decoded);
+      const relative = path.relative(file.root, target);
+      if (!relative || relative === '..' || relative.startsWith('..' + path.sep) || path.isAbsolute(relative)) {
+        throw new Error('External glTF resource escapes the project directory');
+      }
+      const info = await lstat(target);
+      if (info.isSymbolicLink() || !info.isFile()) throw new Error('External glTF resource must be a regular non-symbolic-link file');
+      if (info.size > MAX_MODEL_BYTES) throw new Error('External glTF resource exceeds the 64 MiB limit');
+      const resolved = await realpath(target);
+      const resolvedRelative = path.relative(file.root, resolved);
+      if (!resolvedRelative || resolvedRelative === '..' || resolvedRelative.startsWith('..' + path.sep) || path.isAbsolute(resolvedRelative)) {
+        throw new Error('External glTF resource resolves outside the project directory');
+      }
+      externalBytes += info.size;
+      if (externalBytes > 128 * 1024 * 1024) throw new Error('glTF external resources exceed the 128 MiB aggregate limit');
+      return new Uint8Array(await readFile(resolved));
+    };
+
+    const document = file.extension === '.glb'
+      ? readGlbChunks(file.bytes).document
+      : JSON.parse(file.bytes.toString('utf8'));
+    const resourceCache = new Map();
+    const loadExternalResource = async uri => {
+      if (resourceCache.has(uri)) return resourceCache.get(uri);
+      try {
+        const bytes = await externalResourceFunction(uri);
+        resourceCache.set(uri, bytes);
+        return bytes;
+      } catch (error) {
+        throw Object.assign(new Error(error.message || 'External glTF resource validation failed'), { status: 400 });
+      }
+    };
+    const externalUris = [
+      ...(Array.isArray(document.buffers) ? document.buffers.map(item => item?.uri) : []),
+      ...(Array.isArray(document.images) ? document.images.map(item => item?.uri) : []),
+    ].filter(uri => typeof uri === 'string' && !uri.startsWith('data:'));
+    for (const uri of new Set(externalUris)) await loadExternalResource(uri);
+
+    const report = await this.gltfValidator.validate({
+      bytes: file.bytes,
+      uri: file.relative.split(path.sep).join('/'),
+      format: file.extension === '.glb' ? 'glb' : 'gltf',
+      externalResourceFunction: loadExternalResource,
+    });
+    return {
+      path: file.relative.split(path.sep).join('/'),
+      sizeBytes: file.info.size,
+      modifiedAt: file.info.mtime.toISOString(),
+      ...report,
+      resourceLimits: { maxExternalFiles: 64, maxExternalFileBytes: MAX_MODEL_BYTES, maxAggregateExternalBytes: 128 * 1024 * 1024 },
+      resourcesValidated: externalCount,
+      externalResourceBytes: externalBytes,
+    };
+  }
+
   async previewGltf(projectDirectory,relativePath) {
     const file=await this.#readSafe(projectDirectory,relativePath);
     let document,buffers=[];

@@ -234,6 +234,15 @@ function applyOperation(scene, operation) {
   }
 }
 
+export function replaySceneOperations(scene, operations) {
+  if (!Array.isArray(operations) || operations.length < 1 || operations.length > MAX_OPERATIONS) {
+    throw new SceneTransactionError('Replay operation count is invalid', 'SCENE_REPLAY_INVALID');
+  }
+  const draft = normalizeHierarchy(clone(scene));
+  for (const operation of operations) applyOperation(draft, operation);
+  validateHierarchy(draft);
+  return draft;
+}
 export class SceneTransactionEngine {
   #scene;
   #revision;
@@ -262,6 +271,10 @@ export class SceneTransactionEngine {
 
   getJournal() {
     return clone(this.#journal);
+  }
+
+  acknowledgeJournal() {
+    this.#journal.length = 0;
   }
 
   subscribe(listener) {
@@ -299,10 +312,12 @@ export class SceneTransactionEngine {
     this.#scene = draft;
     this.#revision += 1;
     const entry = {
+      kind: 'TRANSACTION',
       revision: this.#revision,
       transactionId,
       operationCount: transaction.operations.length,
       operationTypes: transaction.operations.map(operation => operation.type),
+      operations: clone(transaction.operations),
       timestamp: new Date().toISOString(),
     };
     this.#appendJournal(entry);
@@ -318,7 +333,7 @@ export class SceneTransactionEngine {
     this.#scene = this.#undo.pop();
     validateHierarchy(this.#scene);
     this.#revision += 1;
-    const entry = { revision: this.#revision, transactionId: null, operationCount: 0, operationTypes: [], action: 'undo', timestamp: new Date().toISOString() };
+    const entry = { revision: this.#revision, transactionId: null, operationCount: 0, operationTypes: [], kind: 'UNDO', action: 'undo', snapshot: clone(this.#scene), timestamp: new Date().toISOString() };
     this.#appendJournal(entry);
     this.#publish({ type: 'undo', ...clone(entry), scene: clone(this.#scene) });
     return { changed: true, revision: this.#revision, scene: clone(this.#scene) };
@@ -331,7 +346,7 @@ export class SceneTransactionEngine {
     this.#scene = this.#redo.pop();
     validateHierarchy(this.#scene);
     this.#revision += 1;
-    const entry = { revision: this.#revision, transactionId: null, operationCount: 0, operationTypes: [], action: 'redo', timestamp: new Date().toISOString() };
+    const entry = { revision: this.#revision, transactionId: null, operationCount: 0, operationTypes: [], kind: 'REDO', action: 'redo', snapshot: clone(this.#scene), timestamp: new Date().toISOString() };
     this.#appendJournal(entry);
     this.#publish({ type: 'redo', ...clone(entry), scene: clone(this.#scene) });
     return { changed: true, revision: this.#revision, scene: clone(this.#scene) };

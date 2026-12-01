@@ -16,3 +16,8 @@
 ## ADR-004: Evidence-based completion
 **Decision:** Mark work complete only when implementation and relevant tests/build evidence exist.
 **Reason:** Documentation and scaffolding alone do not prove a working editor or game build.
+
+## ADR-005: Open-source tools remain behind Astra-owned adapters
+**Decision:** Register Godot, Blender, Krita, Material Maker, Tracy and Playwright as independently versioned open-source integrations. Keep Unreal Engine as the primary engine direction; Godot is an optional secondary engine.
+**Reason:** Reuse mature tools without duplicating their capabilities or binding Astra to one vendor. Separate-process integration also keeps tool upgrades and license obligations isolated.
+**Consequence:** Each integration needs an exact revision, license/dependency audit, runtime discovery, adapter tests and a real end-to-end workflow before it can be marked production-ready. Public repository visibility is not permission to redistribute code or assets.

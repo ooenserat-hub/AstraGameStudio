@@ -39,7 +39,8 @@ export class TaskExecutionEngine {
     } catch (error) {
       const failure = {
         message: typeof error?.message === 'string' ? error.message.slice(0, 1000) : 'Task execution failed',
-        code: typeof error?.code === 'string' ? error.code.slice(0, 100) : 'TASK_EXECUTION_FAILED'
+        code: typeof error?.code === 'string' ? error.code.slice(0, 100) : 'TASK_EXECUTION_FAILED',
+        ...(error?.details && typeof error.details === 'object' && !Array.isArray(error.details) ? { details: error.details } : {}),
       };
       this.tasks.updateStatus(taskId, 'failed', failure);
       this.agentRuns.updateStatus(run.id, 'failed', failure, startedAt, new Date().toISOString());

@@ -1,0 +1,58 @@
+{
+  "schemaVersion": 1,
+  "integrationId": "khronos-gltf-validator",
+  "name": "Khronos glTF Validator",
+  "sourceRepository": "https://github.com/KhronosGroup/glTF-Validator",
+  "sourceCommit": "40a561dad1bfaee4f1adbcb3d0fb0718fdf6b200",
+  "sourceCommitDate": "2026-11-24",
+  "license": "Apache-2.0",
+  "npmPackage": {
+    "name": "gltf-validator",
+    "version": "2.0.0-dev.3.10",
+    "integrity": "sha512-odJ4k0tRkGXiDGn78yDBg+fBbAIvBnXxh3RwAta0emSxGtyagFE8B4xELB1oYe3S5RD8Ci3uZAsZaascH2LAEQ==",
+    "sha256Tarball": "4e03dbdc3bc0d1342afd5d2d7ae341a7e3474502ccb872b02dbbaddaee0fdec6",
+    "sha256Runtime": "b73a7b2d455ac217567725138b46d826a13d7d1bb0c88c15f7c571bfb349298c"
+  },
+  "origin": "Khronos Group, international open standards consortium",
+  "integrationMode": "vendored-official-npm-runtime",
+  "capabilities": [
+    {
+      "id": "gltf-specification-validation",
+      "operation": "validateGltf",
+      "formats": ["gltf", "glb"],
+      "output": "structured-validation-report",
+      "autonomousUse": "asset-import-quality-gate",
+      "api": "POST /api/v1/discovery/validate-model",
+      "taskType": "validate-gltf-asset",
+      "registrationGate": "POST /api/v1/discovery/register"
+    }
+  ],
+  "dependencies": {
+    "runtime": ["Node.js built-ins"],
+    "externalServices": [],
+    "networkRequiredAtRuntime": false,
+    "paidServicesRequired": false
+  },
+  "resourceLimits": {
+    "maxAssetBytes": 67108864,
+    "maxExternalFiles": 64,
+    "maxExternalFileBytes": 67108864,
+    "maxAggregateExternalBytes": 134217728,
+    "maxReportedIssues": 100
+  },
+  "executionConstraints": [
+    "Only project-relative regular files are read",
+    "External URI schemes, absolute paths, traversal, symbolic links, and out-of-project resources are rejected",
+    "Validator reports errors and warnings; it does not mutate source assets",
+    "Failed glTF and GLB files are excluded from discovered asset registration"
+  ],
+  "healthCheck": "GltfValidationEngine.metadata",
+  "testStatus": {
+    "unitTests": 3,
+    "apiIntegrationTests": 2,
+    "assetInspectorTests": 1,
+    "status": "passed"
+  },
+  "runtimeStatus": "locally-executed-and-validated",
+  "productionStatus": "integration-tested; real Unreal import pipeline validation pending"
+}

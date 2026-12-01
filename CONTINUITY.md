@@ -135,6 +135,31 @@ A feature is complete only when:
 - Its status is reflected in the project checkpoint.
 
 ## 12. Current next action
-Complete user-approved installation of the transferred debug APK on the RMX3710, then verify launch, touch controls, lifecycle, and rendering on the physical device. Do not claim installation until package presence and launch are confirmed. Separately establish the Unreal Engine 5 production path: UnrealEditor.exe was not found in standard install paths and must be located or installed before claiming an Unreal-based game build. The current Canvas 2D WebView APK is only a playable alpha shell, not the commercial Unreal game target.
-
+Continue GitHub-side game and platform engineering. Prioritize closing gameplay and production-quality gaps in Afterfall, validating durable progression and gameplay balance, and strengthening engine-neutral production workflows. Android APK installation and physical-device validation are explicitly deferred until the user resumes APK work. The current Canvas 2D/WebView build remains an alpha shell, not the commercial Unreal Engine game target.
 **CONTINUE EXISTING WORK. DO NOT RESTART. DO NOT LOSE THE MISSION.**
+
+## 2026-12-01 - Afterfall Android diagnostic build 0.1.1
+
+- Rebuilt the Android WebView wrapper as package `com.astragamestudio.afterfall`, versionName `0.1.1`, versionCode `2` (upgrade identity increments from 0.1.0/code 1).
+- Added guarded startup diagnostics, persistent app-private startup log, WebView main-frame load error reporting, renderer-process exit reporting, JavaScript console forwarding, post-load JavaScript error/unhandled-rejection hooks, and lifecycle forwarding/cleanup.
+- Offline security posture retained: no manifest permissions; network loads blocked; universal/file-URL cross-origin access disabled; mixed content blocked.
+- Build command: `powershell -NoProfile -ExecutionPolicy Bypass -File Android/Afterfall/build-debug.ps1`.
+- Build result: success. APK size 21,021 bytes; SHA-256 `F2990BB7748FDADEB821EDD1763EA2AD0CE3D96C3783E1389F439E5998D69108`.
+- APK signature verification: v1/v2/v3 passed; zipalign verification passed. `aapt dump badging` confirmed package, versionCode 2, versionName 0.1.1, minSdk 23, targetSdk 35.
+- Compared original 0.1.0 and diagnostic 0.1.1 signing certificate SHA-256; both are `bd23370ba8f4b6210b9cc77511f582941f213e4a9c7122dee4a09305b5081fef`, so the new APK is signature-compatible as an in-place update.
+- Added `Tests/afterfall-android-wrapper.test.mjs`: 4 passed, 0 failed. These are static wrapper/security/lifecycle checks, not physical-device runtime tests.
+- Copied the new APK to RMX3710 `/sdcard/Download/Afterfall-debug-diagnostic-0.1.1.apk`; phone SHA-256 exactly matches the build.
+- Installation/update and runtime launch remain UNVERIFIED. Termux package-manager queries do not establish package presence; user must approve Android's installer and launch the updated app. No crash cause is claimed yet.
+- No source commit or push made in this checkpoint. Existing modified/untracked worktree files were preserved; generated `Android/Afterfall/build/` artifacts remain ignored.
+
+### Next action
+Open the transferred 0.1.1 APK installer on RMX3710, approve the compatible update, launch Afterfall, and retrieve `afterfall-startup.log` or the on-screen diagnostic if it still fails. Then fix the evidence-backed cause and test gameplay/touch/lifecycle on-device. Keep the Canvas 2D/WebView alpha distinct from the Unreal Engine 5 commercial target.
+
+## 2026-12-01 Afterfall 0.1.2 DEX packaging fix
+- Device screenshot showed `NoClassDefFoundError: MainActivity$GameDiagnostics` at startup.
+- Root cause confirmed in `Android/Afterfall/build-debug.ps1`: javac emitted `MainActivity$GameDiagnostics.class` and other nested/anonymous classes, but D8 was given only `MainActivity.class`; the APK therefore omitted the referenced inner class.
+- Fixed D8 input to include every compiled `*.class` recursively. Bumped Android package to versionName `0.1.2`, versionCode `3` so it upgrades over 0.1.1.
+- Rebuilt APK successfully. `dexdump` confirms `Lcom/astragamestudio/afterfall/MainActivity$GameDiagnostics;` is present in `classes.dex`.
+- APK: `Android/Afterfall/build/Afterfall-debug.apk`, 25,117 bytes, SHA-256 `3D1CA82172B52452E4E8352467896644A89E0C6483814D064D511C95267F1FFE`.
+- Signature verification v1/v2/v3 and zipalign verification succeeded. Signing certificate remains identical to 0.1.0/0.1.1: `bd23370ba8f4b6210b9cc77511f582941f213e4a9c7122dee4a09305b5081fef`.
+- Updated wrapper static test expectations and class-presence assertion: 4 passed, 0 failed. Device installation/launch of 0.1.2 is NOT YET VERIFIED; ADB on BLADE sees no connected device. No commit/push. Preserve all other dirty work.

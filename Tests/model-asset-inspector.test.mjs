@@ -167,3 +167,26 @@ test('rejects cyclic glTF scene-node hierarchies', async () => {
     await assert.rejects(()=>new ModelAssetInspector().previewGltf(root,'cycle.gltf'),/cycle/);
   } finally { await rm(root,{recursive:true,force:true}); }
 });
+
+test('Khronos validation resolves external glTF resources only inside the project root', async () => {
+  const root=await mkdtemp(path.join(os.tmpdir(),'astra-gltf-resource-boundary-'));
+  const outsideName=path.basename(root)+'-outside.bin';
+  const outsidePath=path.join(path.dirname(root),outsideName);
+  try {
+    await mkdir(path.join(root,'Assets'),{recursive:true});
+    await writeFile(outsidePath,Buffer.alloc(4));
+    const document={asset:{version:'2.0'},buffers:[{byteLength:4,uri:'../../'+outsideName}]};
+    await writeFile(path.join(root,'Assets','escape.gltf'),JSON.stringify(document));
+    const inspector=new ModelAssetInspector();
+    await assert.rejects(()=>inspector.validateGltf(root,'Assets/escape.gltf'),/escapes the project directory/);
+    await writeFile(path.join(root,'Assets','inside.bin'),Buffer.alloc(4));
+    document.buffers[0].uri='inside.bin';
+    await writeFile(path.join(root,'Assets','inside.gltf'),JSON.stringify(document));
+    const result=await inspector.validateGltf(root,'Assets/inside.gltf');
+    assert.equal(result.resourcesValidated,1);
+    assert.equal(result.externalResourceBytes,4);
+  } finally {
+    await rm(root,{recursive:true,force:true});
+    await rm(outsidePath,{force:true});
+  }
+});

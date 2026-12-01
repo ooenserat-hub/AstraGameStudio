@@ -1,0 +1,76 @@
+{
+  "schemaVersion": 1,
+  "integrationId": "playwright-browser-game-test",
+  "name": "Microsoft Playwright Core",
+  "sourceRepository": "https://github.com/microsoft/playwright",
+  "sourceCommit": "bbd948344ea9a60bf1e6f125c02ca99b2b51593b",
+  "sourceTag": "v1.65.1",
+  "license": "Apache-2.0",
+  "npmPackage": {
+    "name": "playwright-core",
+    "version": "1.65.1",
+    "integrity": "sha512-hqPpz7blSMPxWVdoeE1yiBSzXsKiVOd2k+kjCvmUywD2GPO2Dd9HfcWnq9NN0GHbNZDFgZ9JfBFr+X5/BLo0qw==",
+    "sha256Tarball": "6f5a60be62a4fddfbe7d10c448d8fbd54547da3358f2f8a04211440471ee863e",
+    "sha256CoreBundle": "874451b4e7acf90cda4330be42db2259c9e5036c22150f18016f04768434234c",
+    "sha256UtilsBundle": "897440163be29ea4c73c6203ce2fc244aebb2916839d37b8591a94b72d929a0a"
+  },
+  "origin": "Microsoft, United States",
+  "integrationMode": "selective-official-npm-runtime-vendoring",
+  "importedFiles": [
+    "package/index.js",
+    "package/index.mjs",
+    "package/package.json",
+    "package/browsers.json",
+    "package/LICENSE",
+    "package/NOTICE",
+    "package/ThirdPartyNotices.txt",
+    "package/lib/bootstrap.js",
+    "package/lib/coreBundle.js",
+    "package/lib/utilsBundle.js"
+  ],
+  "excludedComponents": [
+    "Playwright Test runner",
+    "Playwright CLI and recorder",
+    "Bundled browser binaries",
+    "Trace Viewer and HTML reporter",
+    "Browser installation scripts"
+  ],
+  "capabilities": [
+    {
+      "id": "browser-game-smoke-test",
+      "operation": "runSmokeTest",
+      "input": ["local-loopback-base-url", "game-route", "project-directory", "viewport-set", "safe-keyboard-actions"],
+      "output": ["game-start-status", "canvas-metrics", "console-errors", "page-errors", "failed-requests", "http-errors", "screenshot-evidence", "sha256"],
+      "autonomousUse": "playable-game-browser-quality-gate",
+      "taskType": "playable-game-smoke-test"
+    }
+  ],
+  "dependencies": {
+    "runtime": ["Node.js >= 20", "locally installed Chrome or Edge"],
+    "npmRuntimeDependencies": [],
+    "externalServices": [],
+    "networkRequiredAtRuntime": false,
+    "paidServicesRequired": false,
+    "browserDownloadRequired": false
+  },
+  "resourceRequirements": {
+    "browserProcess": "Chromium-compatible browser; memory use depends on game",
+    "testViewports": ["1280x800 desktop", "390x844 touch/mobile"],
+    "screenshots": "PNG evidence written under project .astra/quality/browser/"
+  },
+  "executionConstraints": [
+    "Only localhost, 127.0.0.1, and IPv6 loopback targets are allowed",
+    "Only fixed safe selectors and a bounded keyboard action set are accepted",
+    "Browser tests run headless and read-only against the game runtime",
+    "Evidence files are additive and stored inside the selected project",
+    "The current task handler exposes the registered Starfall game route only"
+  ],
+  "healthCheck": "BrowserGameTestEngine.discoverBrowser",
+  "testStatus": {
+    "unitTests": 2,
+    "apiTaskIntegrationTests": 1,
+    "status": "passed"
+  },
+  "runtimeStatus": "locally-executed-and-validated",
+  "productionStatus": "integrated-smoke-test; broader project-specific gameplay assertions pending"
+}

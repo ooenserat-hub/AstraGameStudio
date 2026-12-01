@@ -1,113 +1,56 @@
 import { createHash, randomUUID } from 'node:crypto';
+import { isDeepStrictEqual } from 'node:util';
+import { replaySceneOperations } from '../../../Games/SceneRuntime/scene-transactions.mjs';
+import { normalizeHierarchy, validateHierarchy } from '../../../Games/SceneRuntime/scene-hierarchy.mjs';
 
-const stamp = () => new Date().toISOString();
-
+const stamp=()=>new Date().toISOString(), sha=value=>createHash('sha256').update(value).digest('hex');
+const digest=o=>sha(JSON.stringify({sceneId:o.sceneId,revision:o.revision,transactionId:o.transactionId,operationType:o.operationType,payloadHash:o.payloadHash,previousHash:o.previousHash||'',payloadJson:o.payloadJson||'[]',...(o.integrityVersion>=2?{snapshotJson:o.snapshotJson||''}:{})}));
+const checkpoint=row=>{try{return row?.snapshot_json?JSON.parse(row.snapshot_json):null;}catch{return null;}};
+const arr=s=>{try{const v=JSON.parse(s||'[]');return Array.isArray(v)?v:[];}catch{return[];}};
+const payloadHash=(name,scene,journal)=>sha(JSON.stringify({name,scene,journal}));
 export class SceneRevisionConflictError extends Error {
-  constructor(message, { expectedRevision, currentRevision } = {}) {
-    super(message);
-    this.name = 'SceneRevisionConflictError';
-    this.code = 'SCENE_REVISION_CONFLICT';
-    this.expectedRevision = expectedRevision;
-    this.currentRevision = currentRevision;
-    this.status = 409;
-  }
+ constructor(message,{expectedRevision,currentRevision}={}){super(message);this.name='SceneRevisionConflictError';this.code='SCENE_REVISION_CONFLICT';this.expectedRevision=expectedRevision;this.currentRevision=currentRevision;this.status=409;}
 }
-
-export class SceneIdempotencyConflictError extends Error {
-  constructor(message) {
-    super(message);
-    this.name = 'SceneIdempotencyConflictError';
-    this.code = 'SCENE_IDEMPOTENCY_CONFLICT';
-    this.status = 409;
-  }
+export class SceneIdempotencyConflictError extends Error {constructor(message){super(message);this.name='SceneIdempotencyConflictError';this.code='SCENE_IDEMPOTENCY_CONFLICT';this.status=409;}}
+function journalInput(value){
+ if(value===undefined)return[];if(!Array.isArray(value)||value.length>500)throw Object.assign(new Error('operationJournal must contain at most 500 entries'),{status:400});
+ if(Buffer.byteLength(JSON.stringify(value))>48*1024)throw Object.assign(new Error('operationJournal too large'),{status:413});
+ for(const e of value)if(!e||typeof e!=='object'||typeof(e.kind??e.type)!=='string'||!Number.isSafeInteger(e.revision)||e.revision<1)throw Object.assign(new Error('Invalid operation journal entry'),{status:400});
+ return value;
 }
-
-function hashPayload(name, scene) {
-  return createHash('sha256').update(JSON.stringify({ name, scene })).digest('hex');
-}
-
 export class SceneRepository {
-  constructor(db) { this.db = db; }
-
-  list(projectId) {
-    return this.db.prepare('SELECT id,project_id,name,revision,created_at,updated_at FROM scenes WHERE project_id=? ORDER BY updated_at DESC').all(projectId);
+ constructor(db){this.db=db;}
+ list(projectId){return this.db.prepare('SELECT id,project_id,name,revision,created_at,updated_at FROM scenes WHERE project_id=? ORDER BY updated_at DESC').all(projectId);}
+ get(projectId,id){const r=this.db.prepare('SELECT * FROM scenes WHERE project_id=? AND id=?').get(projectId,id);return r?{...r,scene:JSON.parse(r.scene_json)}:null;}
+ #rows(id){const rows=this.db.prepare('SELECT revision,transaction_id,operation_type,payload_hash,payload_json,previous_hash,entry_hash,snapshot_json,integrity_version,created_at FROM scene_transactions WHERE scene_id=? ORDER BY revision').all(id);let prev='',failed=null,anchored=false,count=0;const validRows=[];
+  for(const r of rows){if(!/^[a-f0-9]{64}$/.test(r.entry_hash||''))continue;const v=Number(r.integrity_version||1),d=digest({sceneId:id,revision:r.revision,transactionId:r.transaction_id,operationType:r.operation_type,payloadHash:r.payload_hash,previousHash:r.previous_hash,payloadJson:r.payload_json,snapshotJson:r.snapshot_json,integrityVersion:v}),chain=(r.previous_hash||'')===(count?prev:'');const anchor=r.operation_type==='SCENE_RECOVERY'&&d===r.entry_hash&&chain&&failed!==null;if(d!==r.entry_hash||!chain||(failed!==null&&!anchored&&!anchor)){failed??=r.revision;continue;}if(anchor)anchored=true;prev=r.entry_hash;count++;validRows.push(r);}
+  return{valid:failed===null,failedRevision:failed,verifiedEntries:count,latestHash:prev||'',validRows};
+ }
+ #insert({id,revision,transactionId,type,payloadHash,json,snapshot,previous,now}){const version=2,entry=digest({sceneId:id,revision,transactionId,operationType:type,payloadHash,previousHash:previous,payloadJson:json,snapshotJson:snapshot,integrityVersion:version});this.db.prepare('INSERT INTO scene_transactions(id,scene_id,revision,transaction_id,operation_type,payload_hash,payload_json,previous_hash,entry_hash,snapshot_json,integrity_version,created_at) VALUES(?,?,?,?,?,?,?,?,?,?,?,?)').run(randomUUID(),id,revision,transactionId,type,payloadHash,json,previous||'',entry,snapshot||'',version,now);}
+ history(projectId,id,limit=100){if(!this.get(projectId,id))return null;return this.db.prepare('SELECT revision,transaction_id,operation_type,payload_hash,payload_json,previous_hash,entry_hash,created_at FROM scene_transactions WHERE scene_id=? ORDER BY revision DESC LIMIT ?').all(id,Math.max(1,Math.min(500,Number(limit)||100)).map?Math.max(1,Math.min(500,Number(limit)||100)):100).map(r=>({...r,operations:arr(r.payload_json),payload_json:undefined}));}
+ verifyHistory(projectId,id){if(!this.get(projectId,id))return null;const{validRows,...result}=this.#rows(id);return result;}
+ historyState(projectId,id){const current=this.get(projectId,id);if(!current)return null;const s=this.db.prepare('SELECT undo_revisions_json,redo_revisions_json FROM scene_history_state WHERE scene_id=?').get(id),u=arr(s?.undo_revisions_json),r=arr(s?.redo_revisions_json);return{revision:current.revision,canUndo:!!u.length,canRedo:!!r.length,undoDepth:u.length,redoDepth:r.length};}
+ save({projectId,id=null,name,scene,expectedRevision,transactionId=randomUUID(),operationJournal=[]}){
+  if(typeof transactionId!=='string'||!transactionId.trim()||transactionId.length>100)throw Object.assign(new Error('Invalid transactionId'),{status:400});
+  const journal=journalInput(operationJournal),json=JSON.stringify(journal),snapshot=JSON.stringify(scene),now=stamp(),hash=payloadHash(name,scene,journal);this.db.exec('BEGIN IMMEDIATE');
+  try{if(id){const old=this.db.prepare('SELECT revision FROM scenes WHERE project_id=? AND id=?').get(projectId,id);if(!old){this.db.exec('ROLLBACK');return null;}
+   const prior=this.db.prepare('SELECT revision,payload_hash FROM scene_transactions WHERE scene_id=? AND transaction_id=?').get(id,transactionId);if(prior){if(prior.payload_hash!==hash)throw new SceneIdempotencyConflictError('Transaction ID reused with different payload');const out=this.get(projectId,id);this.db.exec('COMMIT');return{...out,duplicate:true,transactionRevision:prior.revision};}
+   if(!Number.isSafeInteger(expectedRevision)||expectedRevision<1)throw Object.assign(new Error('expectedRevision must be positive'),{status:400});if(old.revision!==expectedRevision)throw new SceneRevisionConflictError('Scene revision conflict',{expectedRevision,currentRevision:old.revision});
+   const integrity=this.#rows(id);if(!integrity.valid)throw Object.assign(new Error('Scene journal integrity damaged; restore a verified checkpoint'),{status:409,code:'SCENE_HISTORY_INTEGRITY_FAILURE'});
+   const next=old.revision+1;const u=this.db.prepare('UPDATE scenes SET name=?,scene_json=?,revision=?,updated_at=? WHERE project_id=? AND id=? AND revision=?').run(name,snapshot,next,now,projectId,id,expectedRevision);if(Number(u.changes)!==1)throw new SceneRevisionConflictError('Concurrent scene update',{expectedRevision,currentRevision:this.get(projectId,id)?.revision});
+   this.#insert({id,revision:next,transactionId,type:'SCENE_SNAPSHOT_SAVE',payloadHash:hash,json,snapshot,previous:integrity.latestHash,now});
+   const state=this.db.prepare('SELECT undo_revisions_json FROM scene_history_state WHERE scene_id=?').get(id),undo=arr(state?.undo_revisions_json);if(integrity.validRows.some(r=>r.revision===old.revision&&checkpoint(r))){undo.push(old.revision);if(undo.length>100)undo.shift();}
+   this.db.prepare('INSERT INTO scene_history_state(scene_id,undo_revisions_json,redo_revisions_json,updated_at) VALUES(?,?,?,?) ON CONFLICT(scene_id) DO UPDATE SET undo_revisions_json=excluded.undo_revisions_json,redo_revisions_json=excluded.redo_revisions_json,updated_at=excluded.updated_at').run(id,JSON.stringify(undo),'[]',now);
+   const out=this.get(projectId,id);this.db.exec('COMMIT');return out;
   }
-
-  get(projectId, id) {
-    const row = this.db.prepare('SELECT * FROM scenes WHERE project_id=? AND id=?').get(projectId, id);
-    return row ? { ...row, scene: JSON.parse(row.scene_json) } : null;
-  }
-
-  history(projectId, id, limit = 100) {
-    if (!this.get(projectId, id)) return null;
-    return this.db.prepare(
-      'SELECT revision,transaction_id,operation_type,payload_hash,created_at FROM scene_transactions WHERE scene_id=? ORDER BY revision DESC LIMIT ?'
-    ).all(id, limit);
-  }
-
-  save({ projectId, id = null, name, scene, expectedRevision, transactionId = randomUUID() }) {
-    if (typeof transactionId !== 'string' || !transactionId.trim() || transactionId.length > 100) {
-      throw Object.assign(new Error('Invalid transactionId'), { status: 400 });
-    }
-    const now = stamp();
-    const payloadHash = hashPayload(name, scene);
-    this.db.exec('BEGIN IMMEDIATE');
-    try {
-      if (id) {
-        const existing = this.db.prepare('SELECT id,revision FROM scenes WHERE project_id=? AND id=?').get(projectId, id);
-        if (!existing) { this.db.exec('ROLLBACK'); return null; }
-
-        const prior = this.db.prepare(
-          'SELECT revision,payload_hash FROM scene_transactions WHERE scene_id=? AND transaction_id=?'
-        ).get(id, transactionId);
-        if (prior) {
-          if (prior.payload_hash !== payloadHash) throw new SceneIdempotencyConflictError('Transaction ID was reused with a different scene payload');
-          const duplicate = this.get(projectId, id);
-          this.db.exec('COMMIT');
-          return { ...duplicate, duplicate: true, transactionRevision: prior.revision };
-        }
-
-        if (!Number.isSafeInteger(expectedRevision) || expectedRevision < 1) {
-          throw Object.assign(new Error('expectedRevision must be a positive integer'), { status: 400 });
-        }
-        if (existing.revision !== expectedRevision) {
-          throw new SceneRevisionConflictError(
-            `Scene revision conflict: expected ${expectedRevision}, current ${existing.revision}`,
-            { expectedRevision, currentRevision: existing.revision }
-          );
-        }
-        const nextRevision = existing.revision + 1;
-        const update = this.db.prepare(
-          'UPDATE scenes SET name=?,scene_json=?,revision=?,updated_at=? WHERE project_id=? AND id=? AND revision=?'
-        ).run(name, JSON.stringify(scene), nextRevision, now, projectId, id, expectedRevision);
-        if (Number(update.changes) !== 1) {
-          const current = this.db.prepare('SELECT revision FROM scenes WHERE project_id=? AND id=?').get(projectId, id);
-          throw new SceneRevisionConflictError('Scene was modified by another editor', {
-            expectedRevision, currentRevision: current?.revision ?? null
-          });
-        }
-        this.db.prepare(
-          'INSERT INTO scene_transactions(id,scene_id,revision,transaction_id,operation_type,payload_hash,created_at) VALUES(?,?,?,?,?,?,?)'
-        ).run(randomUUID(), id, nextRevision, transactionId, 'SCENE_SNAPSHOT_SAVE', payloadHash, now);
-        const saved = this.get(projectId, id);
-        this.db.exec('COMMIT');
-        return saved;
-      }
-
-      const sceneId = randomUUID();
-      const initialRevision = 1;
-      this.db.prepare(
-        'INSERT INTO scenes(id,project_id,name,scene_json,revision,created_at,updated_at) VALUES(?,?,?,?,?,?,?)'
-      ).run(sceneId, projectId, name, JSON.stringify(scene), initialRevision, now, now);
-      this.db.prepare(
-        'INSERT INTO scene_transactions(id,scene_id,revision,transaction_id,operation_type,payload_hash,created_at) VALUES(?,?,?,?,?,?,?)'
-      ).run(randomUUID(), sceneId, initialRevision, transactionId, 'SCENE_CREATE', payloadHash, now);
-      const saved = this.get(projectId, sceneId);
-      this.db.exec('COMMIT');
-      return saved;
-    } catch (error) {
-      try { this.db.exec('ROLLBACK'); } catch {}
-      throw error;
-    }
-  }
+  const sid=randomUUID();this.db.prepare('INSERT INTO scenes(id,project_id,name,scene_json,revision,created_at,updated_at) VALUES(?,?,?,?,?,?,?)').run(sid,projectId,name,snapshot,1,now,now);this.#insert({id:sid,revision:1,transactionId,type:'SCENE_CREATE',payloadHash:hash,json,snapshot,previous:'',now});this.db.prepare('INSERT INTO scene_history_state(scene_id,undo_revisions_json,redo_revisions_json,updated_at) VALUES(?,?,?,?)').run(sid,'[]','[]',now);const out=this.get(projectId,sid);this.db.exec('COMMIT');return out;
+  }catch(e){try{this.db.exec('ROLLBACK');}catch{}throw e;}
+ }
+ historyAction({projectId,id,action,expectedRevision,transactionId=randomUUID()}){if(!Number.isSafeInteger(expectedRevision)||expectedRevision<1)throw Object.assign(new Error('expectedRevision must be a positive integer'),{status:400});if(typeof transactionId!=='string'||!transactionId.trim()||transactionId.length>100)throw Object.assign(new Error('Invalid transactionId'),{status:400});if(!['undo','redo'].includes(action))throw Object.assign(new Error('Invalid action'),{status:400});this.db.exec('BEGIN IMMEDIATE');try{const cur=this.get(projectId,id);if(!cur){this.db.exec('ROLLBACK');return null;}if(cur.revision!==expectedRevision)throw new SceneRevisionConflictError('Scene revision conflict',{expectedRevision,currentRevision:cur.revision});const integrity=this.#rows(id);if(!integrity.valid)throw Object.assign(new Error('Journal integrity failure'),{status:409,code:'SCENE_HISTORY_INTEGRITY_FAILURE'});const st=this.db.prepare('SELECT undo_revisions_json,redo_revisions_json FROM scene_history_state WHERE scene_id=?').get(id),undo=arr(st?.undo_revisions_json),redo=arr(st?.redo_revisions_json),src=action==='undo'?undo:redo,dst=action==='undo'?redo:undo;if(!src.length)throw Object.assign(new Error('History stack empty'),{status:409,code:'SCENE_HISTORY_EMPTY'});const rev=src.pop(),row=integrity.validRows.find(r=>r.revision===rev),target=row&&checkpoint(row);if(!target)throw Object.assign(new Error('Checkpoint missing'),{status:409,code:'SCENE_HISTORY_CHECKPOINT_MISSING'});dst.push(cur.revision);if(dst.length>100)dst.shift();const next=cur.revision+1,now=stamp(),snapshot=JSON.stringify(target),json=JSON.stringify([{kind:action.toUpperCase(),sourceRevision:rev}]),hash=payloadHash(cur.name,target,JSON.parse(json));this.db.prepare('UPDATE scenes SET scene_json=?,revision=?,updated_at=? WHERE project_id=? AND id=?').run(snapshot,next,now,projectId,id);this.db.prepare('INSERT INTO scene_history_state(scene_id,undo_revisions_json,redo_revisions_json,updated_at) VALUES(?,?,?,?) ON CONFLICT(scene_id) DO UPDATE SET undo_revisions_json=excluded.undo_revisions_json,redo_revisions_json=excluded.redo_revisions_json,updated_at=excluded.updated_at').run(id,JSON.stringify(undo),JSON.stringify(redo),now);this.#insert({id,revision:next,transactionId,type:action==='undo'?'SCENE_UNDO':'SCENE_REDO',payloadHash:hash,json,snapshot,previous:integrity.latestHash,now});const out=this.get(projectId,id);this.db.exec('COMMIT');return out;}catch(e){try{this.db.exec('ROLLBACK');}catch{}throw e;}}
+ historyVersions(projectId,id,limit=100){if(!this.get(projectId,id))return null;const v=this.#rows(id);if(!v.valid)return{valid:false,status:'INTEGRITY_FAILURE',failedRevision:v.failedRevision,versions:[]};return{valid:true,currentRevision:this.get(projectId,id).revision,versions:v.validRows.filter(r=>checkpoint(r)).slice(-Math.max(1,Math.min(200,limit))).reverse().map(r=>({revision:r.revision,transactionId:r.transaction_id,operationType:r.operation_type,createdAt:r.created_at,entryHash:r.entry_hash,scene:checkpoint(r)}))};}
+ historyDiff(projectId,id,fromRevision,toRevision){if(!this.get(projectId,id))return null;if(![fromRevision,toRevision].every(n=>Number.isSafeInteger(n)&&n>0))throw Object.assign(new Error('Invalid revisions'),{status:400});const v=this.#rows(id);if(!v.valid)return{valid:false,status:'INTEGRITY_FAILURE',failedRevision:v.failedRevision,changes:[]};const a=v.validRows.find(r=>r.revision===fromRevision&&checkpoint(r)),b=v.validRows.find(r=>r.revision===toRevision&&checkpoint(r));if(!a||!b)throw Object.assign(new Error('Revision not found'),{status:404,code:'SCENE_HISTORY_REVISION_NOT_FOUND'});const changes=[];const walk=(x,y,p)=>{if(isDeepStrictEqual(x,y)||changes.length>=1000)return;const xo=x&&typeof x==='object'&&!Array.isArray(x),yo=y&&typeof y==='object'&&!Array.isArray(y);if(xo&&yo){for(const k of [...new Set([...Object.keys(x),...Object.keys(y)])].sort()){const q=p?p+'.'+k:k;if(!(k in x))changes.push({type:'added',path:q,after:y[k]});else if(!(k in y))changes.push({type:'removed',path:q,before:x[k]});else walk(x[k],y[k],q);if(changes.length>=1000)break;}}else changes.push({type:'changed',path:p||'$',before:x,after:y});};walk(checkpoint(a),checkpoint(b),'');return{valid:true,fromRevision,toRevision,truncated:changes.length>=1000,changes};}
+ restoreVersion({projectId,id,revision,expectedRevision,transactionId=randomUUID()}){if(!Number.isSafeInteger(revision)||revision<1||!Number.isSafeInteger(expectedRevision)||expectedRevision<1)throw Object.assign(new Error('revision and expectedRevision must be positive integers'),{status:400});if(typeof transactionId!=='string'||!transactionId.trim()||transactionId.length>100)throw Object.assign(new Error('Invalid transactionId'),{status:400});this.db.exec('BEGIN IMMEDIATE');try{const cur=this.get(projectId,id);if(!cur){this.db.exec('ROLLBACK');return null;}if(cur.revision!==expectedRevision)throw new SceneRevisionConflictError('Scene revision conflict',{expectedRevision,currentRevision:cur.revision});const v=this.#rows(id);if(!v.valid)throw Object.assign(new Error('Journal integrity failure'),{status:409,code:'SCENE_HISTORY_INTEGRITY_FAILURE'});const row=v.validRows.find(r=>r.revision===revision),target=row&&checkpoint(row);if(!target)throw Object.assign(new Error('Verified checkpoint not found'),{status:404,code:'SCENE_HISTORY_REVISION_NOT_FOUND'});const st=this.db.prepare('SELECT undo_revisions_json FROM scene_history_state WHERE scene_id=?').get(id),undo=arr(st?.undo_revisions_json);undo.push(cur.revision);if(undo.length>100)undo.shift();const next=cur.revision+1,now=stamp(),snapshot=JSON.stringify(target),json=JSON.stringify([{kind:'RESTORE',sourceRevision:revision}]),hash=payloadHash(cur.name,target,JSON.parse(json));this.db.prepare('UPDATE scenes SET scene_json=?,revision=?,updated_at=? WHERE project_id=? AND id=?').run(snapshot,next,now,projectId,id);this.db.prepare('INSERT INTO scene_history_state(scene_id,undo_revisions_json,redo_revisions_json,updated_at) VALUES(?,?,?,?) ON CONFLICT(scene_id) DO UPDATE SET undo_revisions_json=excluded.undo_revisions_json,redo_revisions_json=excluded.redo_revisions_json,updated_at=excluded.updated_at').run(id,JSON.stringify(undo),'[]',now);this.#insert({id,revision:next,transactionId,type:'SCENE_RESTORE',payloadHash:hash,json,snapshot,previous:v.latestHash,now});const out=this.get(projectId,id);this.db.exec('COMMIT');return out;}catch(e){try{this.db.exec('ROLLBACK');}catch{}throw e;}}
+ replay(projectId,id){const cur=this.get(projectId,id);if(!cur)return null;const v=this.#rows(id);if(!v.valid)return{valid:false,status:'INTEGRITY_FAILURE',failedRevision:v.failedRevision,checkedRevisions:0};let prior=null,count=0;for(const r of v.validRows.filter(x=>checkpoint(x))){let expected;try{expected=normalizeHierarchy(checkpoint(r));validateHierarchy(expected);}catch(e){return{valid:false,status:'INVALID_CHECKPOINT',failedRevision:r.revision,checkedRevisions:count,reason:e.message};}let actual=expected;if(prior&&!['SCENE_RECOVERY','SCENE_UNDO','SCENE_REDO','SCENE_RESTORE'].includes(r.operation_type)){try{const tx=arr(r.payload_json).find(x=>x.kind==='TRANSACTION');if(tx)actual=normalizeHierarchy(replaySceneOperations(prior,tx.operations));}catch(e){return{valid:false,status:'OPERATION_REPLAY_FAILURE',failedRevision:r.revision,checkedRevisions:count,reason:e.message};}if(!isDeepStrictEqual(actual,expected))return{valid:false,status:'SNAPSHOT_MISMATCH',failedRevision:r.revision,checkedRevisions:count};}prior=expected;count++;}if(!prior||!isDeepStrictEqual(prior,normalizeHierarchy(cur.scene)))return{valid:false,status:'CURRENT_SNAPSHOT_MISMATCH',checkedRevisions:count};return{valid:true,status:'VERIFIED',checkedRevisions:count,latestRevision:cur.revision};}
+ recovery(projectId,id){const cur=this.get(projectId,id);if(!cur)return null;const v=this.#rows(id);let cp=null;for(const r of v.validRows)if(checkpoint(r))cp={revision:r.revision,scene:checkpoint(r),transactionId:r.transaction_id,createdAt:r.created_at};return{available:!!cp,checkpoint:cp,currentRevision:cur.revision,integrity:{valid:v.valid,verifiedEntries:v.verifiedEntries,failedRevision:v.failedRevision},requiresExplicitRestore:!!cp&&(!v.valid||cp.revision!==cur.revision)};}
+ restoreRecovery({projectId,id,expectedRevision,transactionId=randomUUID()}){if(!Number.isSafeInteger(expectedRevision)||expectedRevision<1)throw Object.assign(new Error('expectedRevision must be a positive integer'),{status:400});if(typeof transactionId!=='string'||!transactionId.trim()||transactionId.length>100)throw Object.assign(new Error('Invalid transactionId'),{status:400});this.db.exec('BEGIN IMMEDIATE');try{const cur=this.get(projectId,id);if(!cur){this.db.exec('ROLLBACK');return null;}if(cur.revision!==expectedRevision)throw new SceneRevisionConflictError('Scene revision conflict',{expectedRevision,currentRevision:cur.revision});const v=this.#rows(id),target=[...v.validRows].reverse().map(checkpoint).find(Boolean);if(!target)throw Object.assign(new Error('No verified checkpoint'),{status:409,code:'SCENE_RECOVERY_UNAVAILABLE'});const next=cur.revision+1,now=stamp(),snapshot=JSON.stringify(target),json=JSON.stringify([{kind:'RECOVERY'}]),hash=payloadHash(cur.name,target,JSON.parse(json));this.db.prepare('UPDATE scenes SET scene_json=?,revision=?,updated_at=? WHERE project_id=? AND id=?').run(snapshot,next,now,projectId,id);this.#insert({id,revision:next,transactionId,type:'SCENE_RECOVERY',payloadHash:hash,json,snapshot,previous:v.latestHash,now});const out=this.get(projectId,id);this.db.exec('COMMIT');return{...out,recoveredFromIntegrityFailure:!v.valid};}catch(e){try{this.db.exec('ROLLBACK');}catch{}throw e;}}
 }

@@ -1,0 +1,1 @@
+﻿{"id":"coin-catcher","name":"Coin Catcher","description":"A responsive 2D arcade collection game with keyboard and touch controls.","runtime":"web-canvas-2d","entry":"/coin-catcher/","assets":["/coin-catcher.css","/coin-catcher.js"],"targets":["Web","Windows (browser)","Android (browser)"],"status":"playable-prototype","engine":"Standalone Web Runtime","version":"1.0.0"}

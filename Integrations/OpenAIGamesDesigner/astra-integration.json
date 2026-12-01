@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 1,
+  "integrationId": "openaigamesdesigner",
+  "name": "OpenAIGamesDesigner",
+  "sourceRepository": "https://github.com/openaigames/OpenAIGamesDesigner",
+  "sourceCommit": "bf30148e34f259ed8fbf8d1498cb0f8d6d7d4bd3",
+  "license": "MIT",
+  "integrationMode": "selective-source-vendoring",
+  "importedAt": "2026-11-30",
+  "importedPaths": ["skills/", "schemas/", "workflows/", "adapters/", "tools/ (excluding tools/workbench/web/)", "templates/", "tests/", "licenses/", "LICENSE", "UPSTREAM_README.md", "UPSTREAM_THIRD_PARTY_NOTICES.md"],
+  "excludedPaths": ["tools/workbench/web/", ".git/"],
+  "capabilities": [
+    {"id":"game-preproduction","role":"production planning","type":"guidance-and-contracts","autonomousUse":"game-intake-and-production-plan"},
+    {"id":"game-concept","role":"game concept development","type":"guidance","autonomousUse":"concept-to-design-brief"},
+    {"id":"game-design","role":"systems and GDD design","type":"guidance-and-contracts","autonomousUse":"design-document-generation"},
+    {"id":"game-level-design","role":"level and world design","type":"guidance","autonomousUse":"level-layout-and-acceptance-criteria"},
+    {"id":"game-character-art","role":"character and equipment art","type":"guidance-and-assets","autonomousUse":"character-art-production"},
+    {"id":"game-environment-art","role":"environment art","type":"guidance-and-assets","autonomousUse":"environment-production"},
+    {"id":"game-animation-pipeline","role":"animation pipeline","type":"source-code-and-guidance","autonomousUse":"animation-inspection-and-retargeting"},
+    {"id":"game-audio-design","role":"audio production","type":"guidance","autonomousUse":"audio-brief-and-production"},
+    {"id":"game-vfx-design","role":"visual effects","type":"guidance","autonomousUse":"vfx-production"},
+    {"id":"game-art-direction","role":"art direction","type":"guidance-and-tools","autonomousUse":"visual-consistency-review"},
+    {"id":"game-combat-design","role":"combat systems","type":"guidance","autonomousUse":"combat-design-and-balance"},
+    {"id":"game-numerical-design","role":"game economy and balancing","type":"guidance-and-tools","autonomousUse":"numerical-validation"},
+    {"id":"game-technical-art","role":"technical art","type":"guidance-and-source-code","autonomousUse":"asset-and-rendering-validation"},
+    {"id":"game-technical-design","role":"technical design and engineering","type":"guidance","autonomousUse":"engineering-specification"},
+    {"id":"game-ui-ux","role":"game UI and UX","type":"guidance-and-tools","autonomousUse":"interface-design"},
+    {"id":"game-prototype-validation","role":"prototype validation","type":"guidance-and-tests","autonomousUse":"prototype-quality-gate"}
+  ],
+  "runtimePolicy": {
+    "externalProvidersEnabledByDefault": false,
+    "networkAccessEnabledByDefault": false,
+    "localToolsRequireDiscovery": true,
+    "humanApprovalRequiredFor": ["external-publication", "destructive-project-changes", "license-acceptance", "paid-service-use"]
+  }
+}
