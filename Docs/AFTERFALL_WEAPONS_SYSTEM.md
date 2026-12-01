@@ -27,6 +27,7 @@
 - Separate fire and reload arm poses in the shared character animator.
 - Transient impact mesh and short-lived point light at each confirmed physics-ray surface hit.
 - Confirmed-hit marker only when a ray actually damages an infected.
+- Confirmed infected hits spawn a short-lived emissive impact spark and local light pulse; misses do not spawn impact feedback.
 - Shotgun pellet spread includes horizontal and vertical variation; it remains an approximation, not a ballistic simulation.
 
 ## Controls
@@ -36,11 +37,12 @@
 - Desktop aiming without the touch stick continues to use movement-facing fallback; mouse cursor ray aiming is not implemented.
 
 ## Verification status
-- Current repository verification: 34/34 focused Afterfall Node tests pass, including the combat-feedback assertion and water lifecycle regressions.
-- `gdparse` accepts the updated `weapon_system.gd`; this is a syntax check, not a Godot engine import or runtime test.
-- Godot headless runtime, clean editor import, Android export/install, physical-device multi-touch behavior and performance testing were not rerun in this audit.
-
-## Known limitations — not complete
+- Godot 4.7.2 runtime: 16/16 native test scripts passed sequentially on BLADE.
+- Weapon hitscan integration passed with the impact effect attached to the active world even when the test scene has no `current_scene`.
+- Focused Node regression suite: 35/35 passed, including combat feedback and water lifecycle contracts.
+- Main-scene headless smoke test completed 120 frames with exit code 0 and no runtime errors.
+- Android debug APK exported as version 0.3.0-alpha (versionCode 2), ARM64-v8a, min SDK 24 / target SDK 36; signature and zip alignment verified.
+- Physical Android installation, touch behavior and sustained-fire VFX performance remain unverified because ADB had no connected device.## Known limitations — not complete
 - Weapon meshes are primitive blockouts, not final realistic weapon models.
 - No final weapon audio, shell ejection, camera recoil, bullet drop, penetration or projectile simulation.
 - No aim-assist, dynamic reticle, or mouse-cursor world ray aiming.

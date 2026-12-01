@@ -48,7 +48,7 @@
 | Weapon catalog | Pistol, patrol rifle, shotgun, bolt-action rifle | PARTIAL | Melee weapon variants, defensive equipment, progression and loot tables |
 | Fire, reload, ammo and switching | Runtime weapon system and tests | IMPLEMENTED — VERIFIED for current slice | Edge cases: empty magazine, interrupted reload, switching during reload, reserve caps and persistence |
 | Mobile aiming and multi-touch | Independent movement/aim controls | PARTIAL | Real-device multi-touch, safe-area, sensitivity, camera and orientation tests |
-| Hitscan damage and impact feedback | Physics ray queries, infected damage integration, transient impact mesh/light and confirmed-hit marker; 34/34 focused Node source-contract regressions pass | PARTIAL — engine runtime pending | Verify in-engine hit effects, cover/material rules, head/body zones, range falloff, deterministic spread and VFX lifecycle/performance |
+| Hitscan damage and impact feedback | Physics ray queries, infected damage integration, transient impact mesh/light and confirmed-hit marker; weapon integration test passed in Godot 4.7.2 | PARTIAL — tested lane verified | Cover/material rules, head/body zones, range falloff, deterministic spread and sustained-fire VFX performance |
 | Projectile ballistics | No projectile simulation confirmed | PLANNED | Velocity, gravity, drag, collision, damage transfer and deterministic tests |
 | Penetration and ricochet | Not implemented | PLANNED | Material penetration budgets, energy loss, ricochet angles and abuse/performance limits |
 | Recoil and weapon handling | Procedural visual recoil | PARTIAL | Camera recoil, per-weapon handling, aim sway, movement penalties and tuning |
@@ -72,10 +72,10 @@
 
 | Requirement | Current evidence | Status | Remaining acceptance work |
 |---|---|---|---|
-| Godot project and Android export configuration | Godot 4.7.2 project and export preset are present locally | PARTIAL | Reconfirm clean import/export from committed tree and resolve all warnings |
-| Automated Godot tests | Runtime test scripts exist, including water-contact registry; Godot 4.7.2 executable was unavailable during this audit, so no engine test was run now | BLOCKED / NOT VERIFIED in this audit | Run clean headless import and all runtime scripts on Godot 4.7.2; add negative-coordinate/corner/stream-unload water cases and platform-specific tests |
-| Node.js integration tests | 34/34 focused Afterfall Node tests passed; full repository test suite not run | PARTIAL | Run full project suite when appropriate and retain per-test CI evidence |
-| Android install and runtime | No physical-device evidence in this audit | BLOCKED / NOT VERIFIED | Install, launch, input, lifecycle, graphics, memory, thermal and FPS tests |
+| Godot project and Android export configuration | Godot 4.7.2 headless scan and ARM64 Android debug export succeeded; APK signature and zipalign verified | PARTIAL | Add project icon, reproduce from clean checkout and verify installation on physical Android hardware |
+| Automated Godot tests | 16/16 native Godot runtime test scripts passed sequentially on BLADE, including water overlap/dive/oxygen, weapons, roads, terrain, landmarks, river and vehicle | PARTIAL | Add negative-coordinate/corner/stream-unload water cases and platform-specific tests; preserve CI evidence |
+| Node.js integration tests | 35/35 focused Afterfall Node tests passed; full repository test suite not run | PARTIAL | Run full project suite when appropriate and retain per-test CI evidence |
+| Android install and runtime | APK export/signature/alignment verified; ADB found no connected device | BLOCKED / NOT VERIFIED | Install, launch, input, lifecycle, graphics, memory, thermal and FPS tests on physical Android hardware |
 | Performance budgets | Streaming/LOD design exists | NOT VERIFIED | Measure frame time, memory, draw calls, physics and loading on target Android tiers |
 | Asset licensing/provenance | Policy specified in manifest/docs | PARTIAL | Asset-by-asset source/license register and release audit |
 | Missions and campaign progression | Mission identifiers in manifest | PLANNED | Actual mission data, objective runtime, completion, rewards, branching and persistence |

@@ -28,6 +28,7 @@ func _run() -> void:
     assert(fired, "pistol should fire when loaded")
     assert(enemy.health == before - 24, "hitscan must damage the enemy in the firing lane")
     assert(weapons.snapshot().ammo_in_magazine == 11, "firing must consume one round")
+    assert(world.get_child_count() == 3, "confirmed hit must spawn a short-lived world impact effect")
     world.free()
     await process_frame
     print("WEAPON_HITSCAN_INTEGRATION_PASS")

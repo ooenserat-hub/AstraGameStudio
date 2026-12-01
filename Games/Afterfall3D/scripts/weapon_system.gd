@@ -134,13 +134,19 @@ func is_automatic() -> bool:
     return not inventory.is_empty() and bool(inventory[equipped_index].automatic)
 
 func _spawn_impact_feedback(hit: Dictionary) -> void:
-    var scene := get_tree().current_scene
-    if not is_instance_valid(scene):
-        return
+    var scene: Node = get_tree().current_scene
+    if scene == null and is_instance_valid(owner_actor):
+        scene = owner_actor.get_parent()
+    if scene == null:
+        scene = get_tree().root
     var hit_position: Vector3 = hit.get("position", Vector3.ZERO)
     var hit_normal: Vector3 = hit.get("normal", Vector3.UP).normalized()
     if hit_normal.length_squared() < 0.001:
         hit_normal = Vector3.UP
+
+    var effect := Node3D.new()
+    scene.add_child(effect)
+    effect.global_position = hit_position + hit_normal * 0.035
 
     var impact := MeshInstance3D.new()
     var sphere := SphereMesh.new()
@@ -155,25 +161,21 @@ func _spawn_impact_feedback(hit: Dictionary) -> void:
     material.emission_energy_multiplier = 2.0
     material.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
     impact.material_override = material
-    impact.global_position = hit_position + hit_normal * 0.035
     impact.scale = Vector3.ONE * 0.65
-    scene.add_child(impact)
+    effect.add_child(impact)
 
     var impact_light := OmniLight3D.new()
     impact_light.light_color = Color(1.0, 0.48, 0.18)
     impact_light.light_energy = 0.8
     impact_light.omni_range = 1.4
-    impact_light.position = impact.global_position
-    scene.add_child(impact_light)
+    effect.add_child(impact_light)
 
-    var tween := create_tween()
+    var tween := effect.create_tween()
     tween.set_parallel(true)
     tween.tween_property(impact, "scale", Vector3.ONE * 0.12, 0.12)
     tween.tween_property(material, "albedo_color:a", 0.0, 0.12)
     tween.tween_property(impact_light, "light_energy", 0.0, 0.12)
-    tween.chain().tween_callback(impact.queue_free)
-    tween.tween_callback(impact_light.queue_free)
-
+    tween.chain().tween_callback(effect.queue_free)
 func _flash_muzzle() -> void:
     if not is_instance_valid(muzzle_light):
         return

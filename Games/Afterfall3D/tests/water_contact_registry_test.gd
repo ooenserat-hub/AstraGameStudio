@@ -9,8 +9,8 @@ func _initialize() -> void:
 
 func _run() -> void:
     var player = PLAYER_SCRIPT.new()
-    player.set_physics_process(false)
     root.add_child(player)
+    player.set_physics_process(false)
     var streamer = STREAMER_SCRIPT.new()
     root.add_child(streamer)
     await physics_frame

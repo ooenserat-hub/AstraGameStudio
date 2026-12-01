@@ -110,3 +110,14 @@ test('curved river runtime has cross-region continuity and real swim/dive trigge
   assert.match(runtimeTest, /streamed region seam/);
   assert.match(runtimeTest, /continuous swim\/dive trigger volumes/);
 });
+
+test('player water traversal integration covers overlap counting, swim, dive, oxygen and final exit', async () => {
+  const integration = await read('tests/water_traversal_integration_test.gd');
+  assert.match(integration, /player\.enter_water\(2\.5\)/);
+  assert.match(integration, /water_contact_count == 2/);
+  assert.match(integration, /Mode\.SWIM/);
+  assert.match(integration, /Mode\.DIVE/);
+  assert.match(integration, /oxygen/);
+  assert.match(integration, /leaving one overlapping volume/);
+  assert.match(integration, /leaving the final volume/);
+});
