@@ -1,5 +1,7 @@
 extends Node
 
+const RIGGED_CONTROLLER_SCRIPT := preload("res://scripts/rigged_character_animator.gd")
+
 var torso: Node3D
 var head_pivot: Node3D
 var arm_left: Node3D
@@ -12,8 +14,11 @@ var action_time := 0.0
 var action_name := "idle"
 var move_amount := 0.0
 var traversal_pose := "ground"
+var rigged_controller: Node
 
 func _process(delta: float) -> void:
+    if is_instance_valid(rigged_controller):
+        return
     phase += delta * (5.2 if infected else 7.0)
     if action_time > 0.0:
         action_time = maxf(0.0, action_time - delta)
@@ -86,9 +91,15 @@ func _process(delta: float) -> void:
                 leg_right.rotation.x = -sin(phase * 1.3) * 0.38
 
 func set_moving(value: bool) -> void:
+    if is_instance_valid(rigged_controller):
+        rigged_controller.set_moving(value)
+        return
     move_amount = move_toward(move_amount, 1.0 if value else 0.0, 6.0 * get_process_delta_time())
 
 func set_traversal_pose(pose: String) -> void:
+    if is_instance_valid(rigged_controller):
+        rigged_controller.set_traversal_pose(pose)
+        return
     traversal_pose = pose
     if pose == "ground":
         if is_instance_valid(arm_left):
@@ -97,6 +108,9 @@ func set_traversal_pose(pose: String) -> void:
             arm_right.rotation.z = 0.0
 
 func play_action(action: String) -> void:
+    if is_instance_valid(rigged_controller):
+        rigged_controller.play_action(action)
+        return
     action_name = action
     match action:
         "attack":
@@ -111,3 +125,14 @@ func play_action(action: String) -> void:
             action_time = 0.8
         _:
             action_time = 0.0
+
+func configure_rigged(animation_player: AnimationPlayer, skeleton: Skeleton3D, use_infected_profile: bool = false) -> Dictionary:
+    if is_instance_valid(rigged_controller):
+        rigged_controller.queue_free()
+    rigged_controller = RIGGED_CONTROLLER_SCRIPT.new()
+    add_child(rigged_controller)
+    var result: Dictionary = rigged_controller.configure(animation_player, skeleton, use_infected_profile)
+    if not result.get("success", false):
+        rigged_controller.queue_free()
+        rigged_controller = null
+    return result

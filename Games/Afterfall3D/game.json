@@ -63,7 +63,10 @@
                    "assets/third_party/kinemiq_cc0/GLB/Walk_crouched_forwards.glb",
                    "assets/third_party/kinemiq_cc0/GLB/Walk_formal.glb",
                    "assets/third_party/kinemiq_cc0/GLB/Walk_forwards.glb",
-                   "assets/third_party/kinemiq_cc0/GLB/Walk_zombie_forwards.glb"
+                   "assets/third_party/kinemiq_cc0/GLB/Walk_zombie_forwards.glb",
+                   "scripts/rigged_character_animator.gd",
+                   "tests/rigged_character_animator_test.gd",
+                   "icon.svg"
                ],
     "targets":  [
                     "Android",

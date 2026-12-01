@@ -1,4 +1,4 @@
-﻿# AFTERFALL — Rigged Animation Integration Record
+# AFTERFALL — Rigged Animation Integration Record
 
 ## Scope
 
@@ -59,3 +59,10 @@ Run with:
 ## Next production gate
 
 Select and validate distinct CC0/free hero and infected meshes on the same 66-bone skeleton contract, then build a rigged animator that preserves `set_moving()`, `set_traversal_pose()`, and `play_action()` before enabling the new path for gameplay.
+## Gameplay animator adapter (follow-up)
+
+`scripts/rigged_character_animator.gd` now provides the rigged animation state controller. It selects hero/infected locomotion, supported melee/hit/death actions, and the climb traversal clip. Unsupported firearm actions (`fire`, `reload`) and unsupported traversal clips (rappel, zipline, parachute, swim, dive) are explicitly rejected instead of being represented by incorrect animations.
+
+`scripts/character_animator.gd` retains its existing public methods and procedural implementation. It can now accept an optional rigged backend through `configure_rigged(AnimationPlayer, Skeleton3D, infected_profile)`. When configured, the old `Animator` interface delegates movement, traversal and actions to the rigged controller; when not configured, the procedural path remains unchanged. This creates a controlled migration seam without switching the current roster to one generic mannequin.
+
+`tests/rigged_character_animator_test.gd` checks hero and infected animation selection, unsupported-action rejection, animation-finished handoff to traversal, the legacy Animator delegation path, and the unchanged procedural factory fallback.
