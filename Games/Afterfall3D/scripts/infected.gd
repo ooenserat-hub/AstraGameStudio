@@ -10,6 +10,9 @@ signal defeated(position: Vector3)
 @export var attack_range := 1.55
 @export var attack_windup := 0.32
 
+const CHARACTER_FACTORY = preload("res://scripts/character_factory.gd")
+var character_id := "hollow_man"
+var character_name := "The Hollow Man"
 var health := 70
 var attack_timer := 0.0
 var windup_timer := 0.0
@@ -17,8 +20,17 @@ var target: Node3D
 var dead := false
 var knockback := Vector3.ZERO
 var body_material: StandardMaterial3D
-var body_mesh: MeshInstance3D
-var attack_flash: OmniLight3D
+var animator: Node
+
+func configure_character(data: Dictionary) -> void:
+    character_id = String(data.id)
+    character_name = String(data.name)
+    max_health = int(data.health)
+    health = max_health
+    move_speed = float(data.speed)
+    attack_damage = int(data.damage)
+    attack_interval = 1.1 if data.role != "Alpha" else 0.82
+    attack_range = 1.55 if data.role != "Brute" else 1.9
 
 func _ready() -> void:
     health = max_health
@@ -28,12 +40,10 @@ func _ready() -> void:
 func _physics_process(delta: float) -> void:
     if dead or not is_instance_valid(target):
         return
-
     attack_timer = maxf(0.0, attack_timer - delta)
     var offset: Vector3 = target.global_position - global_position
     var flat := Vector3(offset.x, 0.0, offset.z)
     var distance := flat.length()
-
     if windup_timer > 0.0:
         windup_timer = maxf(0.0, windup_timer - delta)
         velocity.x = move_toward(velocity.x, 0.0, move_speed * delta * 5.0)
@@ -50,7 +60,8 @@ func _physics_process(delta: float) -> void:
         velocity.z = move_toward(velocity.z, 0.0, move_speed * delta * 4.0)
         if attack_timer <= 0.0:
             _begin_attack()
-
+    if is_instance_valid(animator):
+        animator.set_moving(Vector2(velocity.x, velocity.z).length() > 0.12)
     velocity.x += knockback.x
     velocity.z += knockback.z
     knockback = knockback.move_toward(Vector3.ZERO, delta * 12.0)
@@ -60,10 +71,8 @@ func _physics_process(delta: float) -> void:
 func _begin_attack() -> void:
     attack_timer = attack_interval
     windup_timer = attack_windup
-    if body_material:
-        body_material.albedo_color = Color(0.72, 0.24, 0.16)
-    if attack_flash:
-        attack_flash.light_energy = 1.6
+    if is_instance_valid(animator):
+        animator.play_action("attack")
 
 func _resolve_attack() -> void:
     if not is_instance_valid(target) or not target.has_method("take_damage"):
@@ -72,10 +81,6 @@ func _resolve_attack() -> void:
     var distance := Vector2(offset.x, offset.z).length()
     if distance <= attack_range + 0.35:
         target.take_damage(attack_damage)
-    if body_material:
-        body_material.albedo_color = Color(0.36, 0.46, 0.27)
-    if attack_flash:
-        attack_flash.light_energy = 0.0
 
 func _steer_around_obstacles(direction: Vector3) -> Vector3:
     var space := get_world_3d().direct_space_state
@@ -108,48 +113,23 @@ func take_damage(amount: int) -> void:
     away.y = 0.0
     if away.length_squared() > 0.001:
         knockback += away.normalized() * 2.8
-    if body_material:
-        body_material.albedo_color = Color(0.95, 0.72, 0.58)
-        var tween := create_tween()
-        tween.tween_property(body_material, "albedo_color", Color(0.36, 0.46, 0.27), 0.16)
+    if is_instance_valid(animator):
+        animator.play_action("hurt")
     if health <= 0:
         dead = true
+        if is_instance_valid(animator):
+            animator.play_action("death")
         defeated.emit(global_position)
         queue_free()
 
 func _build_body() -> void:
-    var capsule := CapsuleMesh.new()
-    capsule.radius = 0.43
-    capsule.height = 1.55
-    body_material = StandardMaterial3D.new()
-    body_material.albedo_color = Color(0.36, 0.46, 0.27)
-    body_material.roughness = 0.92
-    body_mesh = MeshInstance3D.new()
-    body_mesh.mesh = capsule
-    body_mesh.material_override = body_material
-    body_mesh.position.y = 0.8
-    add_child(body_mesh)
-
-    var head := MeshInstance3D.new()
-    var head_mesh := SphereMesh.new()
-    head_mesh.radius = 0.28
-    head_mesh.height = 0.56
-    head.mesh = head_mesh
-    head.material_override = body_material
-    head.position = Vector3(0, 1.62, 0)
-    add_child(head)
-
-    attack_flash = OmniLight3D.new()
-    attack_flash.light_color = Color(1.0, 0.12, 0.06)
-    attack_flash.light_energy = 0.0
-    attack_flash.omni_range = 2.4
-    attack_flash.position = Vector3(0, 1.0, 0)
-    add_child(attack_flash)
-
+    var model := CHARACTER_FACTORY.build_enemy_model(character_id)
+    add_child(model)
+    animator = model.get_node_or_null("Animator")
     var shape := CollisionShape3D.new()
     var capsule_shape := CapsuleShape3D.new()
-    capsule_shape.radius = 0.43
-    capsule_shape.height = 1.55
+    capsule_shape.radius = 0.40
+    capsule_shape.height = 1.65
     shape.shape = capsule_shape
-    shape.position.y = 0.8
+    shape.position.y = 0.82
     add_child(shape)

@@ -1,0 +1,56 @@
+# AFTERFALL — Weapons and Mobile Aim System
+
+## Implemented weapon vertical slice
+- Weapon catalog: service pistol, patrol rifle, pump shotgun, bolt-action rifle.
+- Magazine/reserve ammunition, reload timer, unlock state and equipped weapon.
+- Hitscan firing through Godot physics ray queries.
+- Per-weapon damage, range, fire interval, magazine capacity, reload time, spread and pellet count.
+- Semi-automatic pistol, shotgun and sniper; automatic patrol rifle.
+- Weapon switching, ammunition replenishment and field unlock APIs.
+- Procedural low-poly weapon blockout; functional placeholder, not final art.
+- Touch FIRE, RELOAD and SWAP controls; HUD ammunition and reload state.
+- World pickups for shotgun, sniper rifle, rifle ammunition and pistol ammunition.
+
+## Mobile aim and firing direction
+- Added an independent right-side virtual aim stick. The left movement joystick remains independently owned.
+- Touch finger ownership is tracked separately for movement, aim and action buttons; releasing the aim finger clears all four aim actions.
+- Aim input has a deadzone and normalized diagonal movement to reduce drift and inconsistent sensitivity.
+- Screen-space aim is converted to the camera's flattened world-space right/forward axes.
+- Weapon fire now uses the camera-relative aim direction when the aim stick is active.
+- With no active aim input, firing falls back to the player's movement-facing direction.
+- Melee targeting remains tied to movement-facing direction; aiming does not silently redirect melee attacks.
+- Added a pure aim-controller test for deadzone, normalization, camera-relative mapping and safe fallback behavior.
+
+## Combat feedback
+- Weapon-model recoil kick with time-based recovery.
+- Short muzzle flash using a transient OmniLight3D.
+- Separate fire and reload arm poses in the shared character animator.
+- Confirmed-hit marker only when a ray actually damages an infected.
+- Shotgun pellet spread includes horizontal and vertical variation; it remains an approximation, not a ballistic simulation.
+
+## Controls
+- Keyboard: K or mouse-left fire, Q reload, E next weapon, Z previous weapon.
+- Android touch: left movement stick; independent right-side AIM stick; FIRE, RELOAD, SWAP and existing survival/action controls.
+- Existing SPACE melee, movement, sprint, food and water controls remain.
+- Desktop aiming without the touch stick continues to use movement-facing fallback; mouse cursor ray aiming is not implemented.
+
+## Verification status
+- Previously passed: Godot 4.7.2 headless import, weapon unit test, hitscan integration, survival test (16 checks), main-scene runtime smoke test, Node suite (15/15), and git diff --check.
+- New aim-controller test has been added and must pass in the current verification run before this change is considered validated.
+- Android device export, multi-touch hardware behavior and performance testing have not been completed.
+
+## Known limitations — not complete
+- Weapon meshes are primitive blockouts, not final realistic weapon models.
+- No final weapon audio, shell ejection, camera recoil, bullet drop, penetration or projectile simulation.
+- No aim-assist, dynamic reticle, or mouse-cursor world ray aiming.
+- The hit marker is feedback, not a full aiming reticle.
+- Reload/fire poses are short procedural arm rotations, not authored skeletal animations.
+- No weapon durability, attachments, crafting or weapon maintenance.
+- Pickups are fixed world placements; no randomized loot tables, container search, or respawn logic.
+
+## Next engineering priorities
+1. Verify touch aim and independent movement on a real Android device, then tune layout/sensitivity from device results.
+2. Add weapon audio, impact effects and shell ejection with mobile performance limits.
+3. Replace blockout meshes and procedural poses with production assets and rigged animations.
+4. Add melee weapon variants, defensive equipment and inventory/loot integration.
+5. Start vehicle engineering only after combat passes on-device testing.

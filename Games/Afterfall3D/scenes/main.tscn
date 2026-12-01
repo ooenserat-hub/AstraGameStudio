@@ -1,6 +1,10 @@
-[gd_scene load_steps=2 format=3]
+[gd_scene load_steps=3 format=3]
 
 [ext_resource type="Script" path="res://scripts/game.gd" id="1_game"]
+[ext_resource type="Script" path="res://scripts/world_region_streamer.gd" id="2_world_streamer"]
 
 [node name="Afterfall3D" type="Node3D"]
 script = ExtResource("1_game")
+
+[node name="WorldRegionStreamer" type="Node3D" parent="."]
+script = ExtResource("2_world_streamer")

@@ -1,7 +1,7 @@
 {
   "id": "afterfall-3d",
   "name": "Afterfall - Survival Protocol 3D",
-  "description": "Android-first 3D top-down survival game. Explore a ruined sector, fight infected, collect scrap, and survive escalating waves.",
+  "description": "Android-first 3D survival game with eight selectable original survivors, eight infected archetypes, and a connected streamed world.",
   "runtime": "godot-4",
   "engineVersion": "4.7.2-stable",
   "project": "Games/Afterfall3D/project.godot",
@@ -11,15 +11,23 @@
     "scenes/main.tscn",
     "scripts/game.gd",
     "scripts/player.gd",
+    "scripts/survival_engine.gd",
     "scripts/infected.gd",
+    "scripts/character_factory.gd",
+    "scripts/character_animator.gd",
     "scripts/scrap_pickup.gd",
-    "scripts/touch_controls.gd"
+    "scripts/weapon_system.gd",
+    "scripts/weapon_pickup.gd",
+    "scripts/touch_controls.gd",
+    "scripts/aim_controller.gd",
+    "scripts/world_region_streamer.gd",
+    "world/world_manifest.json"
   ],
   "targets": ["Android", "Windows"],
   "status": "alpha-playable",
   "engine": "Godot Engine 4.7.2",
   "renderer": "gl_compatibility",
-  "version": "0.1.0-alpha",
+  "version": "0.3.0-alpha",
   "commercialModel": "free-to-play with optional cosmetic purchases (planned; no purchases implemented)",
   "contentRating": "provisional-12-plus"
 }

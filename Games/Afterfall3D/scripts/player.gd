@@ -3,6 +3,9 @@ class_name AfterfallPlayer
 
 signal health_changed(current: int, maximum: int)
 signal scrap_changed(total: int)
+signal survival_changed(state: Dictionary)
+signal weapon_changed(state: Dictionary)
+signal weapon_shot(hit: bool)
 signal player_died
 
 @export var move_speed := 6.2
@@ -10,70 +13,135 @@ signal player_died
 @export var attack_damage := 45
 @export var attack_range := 2.25
 @export var attack_cooldown := 0.42
+@export var sprint_multiplier := 1.55
+@export var ambient_temperature_c := 18.0
 
+const CHARACTER_FACTORY = preload("res://scripts/character_factory.gd")
+const SURVIVAL_ENGINE = preload("res://scripts/survival_engine.gd")
+const WEAPON_SYSTEM_SCRIPT = preload("res://scripts/weapon_system.gd")
+const AIM_CONTROLLER = preload("res://scripts/aim_controller.gd")
+
+var character_id := "iron_warden"
+var character_name := "Iron Warden"
 var health := 100
 var scrap := 0
+var injury := 0.0
 var attack_timer := 0.0
 var invulnerability_timer := 0.0
 var facing := Vector3.FORWARD
+var aim_direction := Vector3.FORWARD
 var dead := false
+var animator: Node
+var model_root: Node3D
+var survival: AfterfallSurvivalEngine
+var weapon_system: Node
 
 func _ready() -> void:
     health = max_health
+    survival = SURVIVAL_ENGINE.new()
+    weapon_system = WEAPON_SYSTEM_SCRIPT.new()
+    add_child(weapon_system)
+    weapon_system.initialize(self)
+    weapon_system.weapon_changed.connect(_on_weapon_changed)
+    weapon_system.shot_fired.connect(_on_weapon_shot_fired)
     add_to_group("player")
     _build_body()
+
+func configure_character(data: Dictionary) -> void:
+    character_id = String(data.id)
+    character_name = String(data.name)
+    max_health = int(data.health)
+    health = max_health
+    move_speed = float(data.speed)
+    attack_damage = int(data.damage)
+    attack_range = float(data.range)
+    attack_cooldown = float(data.cooldown)
+
+func select_character(index: int) -> void:
+    if dead:
+        return
+    var data := CHARACTER_FACTORY.hero(index)
+    configure_character(data)
+    if is_instance_valid(model_root):
+        model_root.queue_free()
+    _build_body()
+    health_changed.emit(health, max_health)
 
 func _physics_process(delta: float) -> void:
     if dead:
         return
     attack_timer = maxf(0.0, attack_timer - delta)
+    weapon_system.tick(delta)
     invulnerability_timer = maxf(0.0, invulnerability_timer - delta)
     var input := Vector2(Input.get_action_strength("move_right") - Input.get_action_strength("move_left"), Input.get_action_strength("move_back") - Input.get_action_strength("move_forward"))
     if input.length_squared() > 1.0:
         input = input.normalized()
     var direction := Vector3(input.x, 0.0, input.y)
-    velocity.x = direction.x * move_speed
-    velocity.z = direction.z * move_speed
+    var moving := direction.length_squared() > 0.001
+    var sprinting := Input.is_action_pressed("sprint") and moving and survival.stamina > 1.0
+    var survival_damage: int = survival.simulate(delta, moving, ambient_temperature_c, sprinting)
+    if survival_damage > 0:
+        take_damage(survival_damage)
+    if Engine.get_physics_frames() % 15 == 0:
+        survival_changed.emit(survival.snapshot())
+    var effective_speed := move_speed * survival.movement_multiplier()
+    if sprinting:
+        effective_speed *= sprint_multiplier
+    velocity.x = direction.x * effective_speed
+    velocity.z = direction.z * effective_speed
     velocity.y = 0.0
-    if direction.length_squared() > 0.001:
+    if moving:
         facing = direction.normalized()
         rotation.y = atan2(-facing.x, -facing.z)
+    var aim_input := Vector2(
+        Input.get_action_strength("aim_right") - Input.get_action_strength("aim_left"),
+        Input.get_action_strength("aim_down") - Input.get_action_strength("aim_up")
+    )
+    var active_camera := get_viewport().get_camera_3d()
+    aim_direction = AIM_CONTROLLER.choose_direction(aim_input, active_camera.global_basis if is_instance_valid(active_camera) else Basis.IDENTITY, facing)
+    if aim_input.length_squared() > 0.04:
+        rotation.y = atan2(-aim_direction.x, -aim_direction.z)
+    if is_instance_valid(animator):
+        animator.set_moving(moving)
     move_and_slide()
     if Input.is_action_just_pressed("attack"):
         attack()
+    if Input.is_action_pressed("fire_weapon") and (weapon_system.is_automatic() or Input.is_action_just_pressed("fire_weapon")):
+        weapon_system.fire(self, aim_direction)
+    if Input.is_action_just_pressed("reload_weapon") and weapon_system.reload():
+        if is_instance_valid(animator):
+            animator.play_action("reload")
+    if Input.is_action_just_pressed("weapon_next"):
+        weapon_system.cycle_weapon(1)
+    if Input.is_action_just_pressed("weapon_previous"):
+        weapon_system.cycle_weapon(-1)
+    if Input.is_action_just_pressed("use_food") and survival.consume_food():
+        survival_changed.emit(survival.snapshot())
+    if Input.is_action_just_pressed("use_water") and survival.consume_water():
+        survival_changed.emit(survival.snapshot())
+
+func apply_injury(severity: float) -> void:
+    injury = clampf(injury + maxf(0.0, severity), 0.0, 100.0)
+    move_speed = maxf(2.5, move_speed - severity * 0.025)
 
 func _build_body() -> void:
-    var capsule := CapsuleMesh.new()
-    capsule.radius = 0.42
-    capsule.height = 1.65
-    var material := _material(Color(0.22, 0.48, 0.42))
-    material.metallic = 0.12
-    material.roughness = 0.48
-    var mesh := MeshInstance3D.new()
-    mesh.mesh = capsule
-    mesh.material_override = material
-    mesh.position.y = 0.85
-    add_child(mesh)
-    var head := MeshInstance3D.new()
-    var head_mesh := SphereMesh.new()
-    head_mesh.radius = 0.27
-    head_mesh.height = 0.54
-    head.mesh = head_mesh
-    head.material_override = _material(Color(0.72, 0.62, 0.48))
-    head.position = Vector3(0, 1.72, 0)
-    add_child(head)
+    model_root = CHARACTER_FACTORY.build_hero_model(character_id)
+    add_child(model_root)
+    animator = model_root.get_node_or_null("Animator")
     var shape := CollisionShape3D.new()
     var capsule_shape := CapsuleShape3D.new()
-    capsule_shape.radius = 0.42
-    capsule_shape.height = 1.65
+    capsule_shape.radius = 0.38
+    capsule_shape.height = 1.75
     shape.shape = capsule_shape
-    shape.position.y = 0.85
+    shape.position.y = 0.88
     add_child(shape)
 
 func attack() -> void:
     if attack_timer > 0.0:
         return
     attack_timer = attack_cooldown
+    if is_instance_valid(animator):
+        animator.play_action("attack")
     var hit_count := 0
     for enemy in get_tree().get_nodes_in_group("infected"):
         if not is_instance_valid(enemy):
@@ -92,9 +160,35 @@ func take_damage(amount: int) -> void:
     health = maxi(0, health - amount)
     invulnerability_timer = 0.65
     health_changed.emit(health, max_health)
+    if is_instance_valid(animator):
+        animator.play_action("hurt")
     if health <= 0:
         dead = true
+        if is_instance_valid(animator):
+            animator.play_action("death")
         player_died.emit()
+
+func get_survival_state() -> Dictionary:
+    return survival.snapshot() if survival != null else {}
+
+func get_weapon_state() -> Dictionary:
+    return weapon_system.snapshot() if is_instance_valid(weapon_system) else {}
+
+func _on_weapon_changed(state: Dictionary) -> void:
+    weapon_changed.emit(state)
+
+func _on_weapon_shot_fired(_weapon_id: String, hit: bool) -> void:
+    weapon_shot.emit(hit)
+    if is_instance_valid(animator):
+        animator.play_action("fire")
+
+func collect_weapon_pickup(weapon_id: String, ammo_class: String, amount: int) -> bool:
+    var collected := false
+    if not weapon_id.is_empty():
+        collected = weapon_system.unlock_weapon(weapon_id, amount)
+    elif not ammo_class.is_empty():
+        collected = weapon_system.add_ammo(ammo_class, amount) > 0
+    return collected
 
 func collect_scrap(amount: int) -> void:
     scrap += amount
@@ -110,9 +204,3 @@ func _show_attack_feedback() -> void:
     var tween := create_tween()
     tween.tween_property(flash, "light_energy", 0.0, 0.12)
     tween.tween_callback(flash.queue_free)
-
-func _material(color: Color) -> StandardMaterial3D:
-    var value := StandardMaterial3D.new()
-    value.albedo_color = color
-    value.roughness = 0.72
-    return value

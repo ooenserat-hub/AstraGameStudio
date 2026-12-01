@@ -4,6 +4,8 @@ const PLAYER_SCRIPT = preload("res://scripts/player.gd")
 const INFECTED_SCRIPT = preload("res://scripts/infected.gd")
 const SCRAP_SCRIPT = preload("res://scripts/scrap_pickup.gd")
 const TOUCH_SCRIPT = preload("res://scripts/touch_controls.gd")
+const CHARACTER_FACTORY = preload("res://scripts/character_factory.gd")
+const WEAPON_PICKUP_SCRIPT = preload("res://scripts/weapon_pickup.gd")
 
 var player: CharacterBody3D
 var camera: Camera3D
@@ -17,6 +19,7 @@ var game_over := false
 func _ready() -> void:
     _configure_input()
     _build_world()
+    _spawn_weapon_pickups()
     _build_player()
     _build_camera()
     _build_hud()
@@ -48,6 +51,20 @@ func _configure_input() -> void:
     _bind_key("move_right", KEY_RIGHT)
     _bind_key("attack", KEY_SPACE)
     _bind_key("attack", KEY_J)
+    _bind_key("sprint", KEY_SHIFT)
+    _bind_key("use_food", KEY_F)
+    _bind_key("use_water", KEY_R)
+    _bind_key("fire_weapon", KEY_K)
+    _bind_key("reload_weapon", KEY_Q)
+    _bind_key("weapon_next", KEY_E)
+    _bind_key("weapon_previous", KEY_Z)
+    for aim_action in ["aim_left", "aim_right", "aim_up", "aim_down"]:
+        if not InputMap.has_action(aim_action):
+            InputMap.add_action(aim_action)
+
+    var mouse_fire := InputEventMouseButton.new()
+    mouse_fire.button_index = MOUSE_BUTTON_LEFT
+    InputMap.action_add_event("fire_weapon", mouse_fire)
 
 func _bind_key(action: StringName, keycode: Key) -> void:
     if not InputMap.has_action(action):
@@ -86,6 +103,22 @@ func _build_world() -> void:
     _build_ruins()
     _build_forest_edge()
     _build_lighting_props()
+
+func _spawn_weapon_pickups() -> void:
+    _add_weapon_pickup(Vector3(-14.0, 0.0, 4.0), "pump_shotgun", "", 18, "SHOTGUN CACHE")
+    _add_weapon_pickup(Vector3(14.0, 0.0, 4.0), "bolt_sniper", "", 10, "PRECISION CACHE")
+    _add_weapon_pickup(Vector3(0.0, 0.0, 14.0), "", "assault_rifle", 45, "RIFLE AMMO")
+    _add_weapon_pickup(Vector3(0.0, 0.0, -14.0), "", "pistol", 24, "SIDEARM AMMO")
+
+func _add_weapon_pickup(at: Vector3, weapon_id: String, ammo_class: String, amount: int, label: String) -> void:
+    var pickup := Area3D.new()
+    pickup.set_script(WEAPON_PICKUP_SCRIPT)
+    pickup.set("weapon_id", weapon_id)
+    pickup.set("ammo_class", ammo_class)
+    pickup.set("amount", amount)
+    pickup.set("pickup_label", label)
+    pickup.position = at
+    add_child(pickup)
 
 func _build_ruins() -> void:
     var concrete := Color(0.25, 0.29, 0.28)
@@ -159,10 +192,14 @@ func _add_box(parent: Node3D, at: Vector3, size: Vector3, color: Color, collidab
 func _build_player() -> void:
     player = CharacterBody3D.new()
     player.set_script(PLAYER_SCRIPT)
+    player.configure_character(CHARACTER_FACTORY.hero(0))
     player.position = Vector3(0, 0.95, 0)
     add_child(player)
     player.connect("health_changed", Callable(self, "_on_health_changed"))
     player.connect("scrap_changed", Callable(self, "_on_scrap_changed"))
+    player.connect("survival_changed", Callable(self, "_on_survival_changed"))
+    player.connect("weapon_changed", Callable(self, "_on_weapon_changed"))
+    player.connect("weapon_shot", Callable(self, "_on_weapon_shot"))
     player.connect("player_died", Callable(self, "_on_player_died"))
 
 func _build_camera() -> void:
@@ -180,7 +217,7 @@ func _build_hud() -> void:
     add_child(hud)
     var panel := PanelContainer.new()
     panel.position = Vector2(22, 20)
-    panel.custom_minimum_size = Vector2(360, 102)
+    panel.custom_minimum_size = Vector2(460, 176)
     hud.add_child(panel)
     var stack := VBoxContainer.new()
     panel.add_child(stack)
@@ -190,11 +227,33 @@ func _build_hud() -> void:
     stack.add_child(title)
     var stats := Label.new()
     stats.name = "Stats"
-    stats.text = "VITALS  100   //   SCRAP  0   //   WAVE  1"
+    stats.text = "HP 100  FOOD 100  WATER 100  STAMINA 100\nTEMP 37.0 C  FATIGUE 0  RATIONS 3/3"
     stats.add_theme_color_override("font_color", Color(0.7, 0.84, 0.76))
     stack.add_child(stats)
+    var weapon_stats := Label.new()
+    weapon_stats.name = "WeaponStats"
+    weapon_stats.text = "WEAPON SERVICE PISTOL  |  12 / 48"
+    weapon_stats.add_theme_color_override("font_color", Color(0.92, 0.76, 0.48))
+    stack.add_child(weapon_stats)
+    var hit_marker := Label.new()
+    hit_marker.name = "HitMarker"
+    hit_marker.text = "✕"
+    hit_marker.visible = false
+    hit_marker.add_theme_font_size_override("font_size", 30)
+    hit_marker.add_theme_color_override("font_color", Color(1.0, 0.78, 0.34))
+    hit_marker.set_anchors_and_offsets_preset(Control.PRESET_CENTER)
+    hit_marker.position = Vector2(-12.0, -18.0)
+    hud.add_child(hit_marker)
+    var hero_select := OptionButton.new()
+    hero_select.name = "HeroSelect"
+    hero_select.add_item("SELECT OPERATIVE")
+    for hero_data in CHARACTER_FACTORY.HEROES:
+        hero_select.add_item(String(hero_data.name) + " / " + String(hero_data.role))
+    hero_select.select(1)
+    hero_select.item_selected.connect(_on_hero_selected)
+    stack.add_child(hero_select)
     var hint := Label.new()
-    hint.text = "WASD MOVE   •   SPACE / J STRIKE"
+    hint.text = "WASD MOVE • SHIFT RUN • K / MOUSE FIRE • Q RELOAD • E / Z SWITCH • SPACE MELEE"
     hint.add_theme_font_size_override("font_size", 12)
     stack.add_child(hint)
     var touch_controls := Control.new()
@@ -211,6 +270,8 @@ func _start_wave() -> void:
 func _spawn_infected() -> void:
     var enemy := CharacterBody3D.new()
     enemy.set_script(INFECTED_SCRIPT)
+    var roster_index := posmod(wave * 3 + spawned, 8)
+    enemy.configure_character(CHARACTER_FACTORY.enemy(roster_index))
     var angle := randf() * TAU
     var distance := randf_range(13.0, 17.0)
     enemy.position = player.global_position + Vector3(cos(angle) * distance, 0.85, sin(angle) * distance)
@@ -233,6 +294,23 @@ func _on_health_changed(_current: int, _maximum: int) -> void:
 func _on_scrap_changed(_total: int) -> void:
     _update_hud()
 
+func _on_survival_changed(_state: Dictionary) -> void:
+    _update_hud()
+
+func _on_weapon_changed(_state: Dictionary) -> void:
+    _update_hud()
+
+func _on_weapon_shot(hit: bool) -> void:
+    if not hit or hud == null:
+        return
+    var marker := hud.get_node_or_null("HitMarker")
+    if marker == null:
+        return
+    marker.visible = true
+    var tween := create_tween()
+    tween.tween_interval(0.11)
+    tween.tween_callback(func(): marker.visible = false)
+
 func _on_player_died() -> void:
     game_over = true
     var overlay := ColorRect.new()
@@ -252,4 +330,13 @@ func _update_hud() -> void:
         return
     var stats := hud.get_node_or_null("PanelContainer/VBoxContainer/Stats")
     if stats:
-        stats.text = "VITALS  %03d   //   SCRAP  %03d   //   WAVE  %02d" % [int(player.get("health")), int(player.get("scrap")), wave]
+        var state: Dictionary = player.get_survival_state()
+        stats.text = "HP %03d  FOOD %03d  WATER %03d  STAMINA %03d\nTEMP %.1f C  FATIGUE %03d  RATIONS %d/%d  SCRAP %03d  WAVE %02d" % [int(player.get("health")), int(state.get("hunger", 100)), int(state.get("thirst", 100)), int(state.get("stamina", 100)), float(state.get("body_temperature", 37.0)), int(state.get("fatigue", 0)), int(state.get("food_rations", 0)), int(state.get("water_rations", 0)), int(player.get("scrap")), wave]
+    var weapon_label := hud.get_node_or_null("PanelContainer/VBoxContainer/WeaponStats")
+    if weapon_label:
+        var weapon: Dictionary = player.get_weapon_state()
+        weapon_label.text = "WEAPON %s  |  %02d / %02d%s" % [String(weapon.get("name", "NONE")).to_upper(), int(weapon.get("ammo_in_magazine", 0)), int(weapon.get("reserve_ammo", 0)), "  |  RELOADING" if bool(weapon.get("reloading", false)) else ""]
+
+func _on_hero_selected(index: int) -> void:
+    if is_instance_valid(player):
+        player.select_character(index - 1)
