@@ -42,7 +42,7 @@ test('API serves the UI and connects health, project, engine and diagnostics rou
     const afterfallPage = await fetch(base + '/afterfall/');
     assert.equal(afterfallPage.status, 200);
     assert.match(await afterfallPage.text(), /AFTERFALL/);
-    for (const route of ['/afterfall/afterfall.css', '/afterfall/afterfall.js']) {
+    for (const route of ['/afterfall/afterfall.css', '/afterfall/save-system.js', '/afterfall/afterfall.js']) {
       const asset = await fetch(base + route);
       assert.equal(asset.status, 200, route);
       assert.ok((asset.headers.get('content-type') || '').startsWith(route.endsWith('.css') ? 'text/css' : 'text/javascript'));

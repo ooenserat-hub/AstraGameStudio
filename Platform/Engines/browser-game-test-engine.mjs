@@ -261,6 +261,7 @@ export class BrowserGameTestEngine {
               timeout: 5000,
             });
             if (beforeTouch) {
+              await page.waitForTimeout(100);
               const afterTouch = await page.evaluate(() => window.__ASTRA_GAME_TEST__.snapshot());
               touchAssertions.push({ key: 'touchPointerControl', expected: 'player position responds', actual: { dx: afterTouch.player.x - beforeTouch.player.x, dy: afterTouch.player.y - beforeTouch.player.y }, passed: Math.abs(afterTouch.player.x - beforeTouch.player.x) > 5 || Math.abs(afterTouch.player.y - beforeTouch.player.y) > 5 });
             }

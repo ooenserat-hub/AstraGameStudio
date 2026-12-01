@@ -59,6 +59,7 @@ const STATIC_FILES = new Map([
   ['/afterfall/', ['../../Games/Afterfall/index.html', 'text/html; charset=utf-8']],
   ['/afterfall.css', ['../../Games/Afterfall/afterfall.css', 'text/css; charset=utf-8']],
   ['/afterfall.js', ['../../Games/Afterfall/afterfall.js', 'text/javascript; charset=utf-8']],
+  ['/afterfall/save-system.js', ['../../Games/Afterfall/save-system.js', 'text/javascript; charset=utf-8']],
   ['/afterfall/afterfall.css', ['../../Games/Afterfall/afterfall.css', 'text/css; charset=utf-8']],
   ['/afterfall/afterfall.js', ['../../Games/Afterfall/afterfall.js', 'text/javascript; charset=utf-8']],
   ['/scene/', ['../../Games/SceneRuntime/index.html', 'text/html; charset=utf-8']],
