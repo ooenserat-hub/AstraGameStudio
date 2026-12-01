@@ -13,6 +13,7 @@ signal region_unloaded(cell: Vector2i)
 
 var _target: Node3D
 var _biome_ids: Array[String] = []
+var _macro_regions: Array[Dictionary] = []
 var _regions: Dictionary = {}
 var _last_center := Vector2i(2147483647, 2147483647)
 var _refresh_timer := 0.0
@@ -74,6 +75,7 @@ func _resolve_target() -> void:
 
 func _load_biome_catalog() -> void:
     _biome_ids.clear()
+    _macro_regions.clear()
     if FileAccess.file_exists(manifest_path):
         var file := FileAccess.open(manifest_path, FileAccess.READ)
         if file:
@@ -90,6 +92,11 @@ func _load_biome_catalog() -> void:
                     for value in catalog:
                         if value is String and not value.is_empty():
                             _biome_ids.append(value)
+                var macro_catalog = parsed.get("macro_regions", [])
+                if macro_catalog is Array:
+                    for value in macro_catalog:
+                        if value is Dictionary and value.has("biomes") and value.biomes is Array and not value.biomes.is_empty():
+                            _macro_regions.append(value)
     if _biome_ids.is_empty():
         _biome_ids = ["grassland", "temperate_forest", "sand_desert", "alpine", "wetland", "dense_urban"]
 
@@ -141,6 +148,10 @@ func _create_region(cell: Vector2i, near_player: bool) -> void:
     root.add_child(terrain)
     root.set_meta("terrain_subdivisions", 0)
     _build_biome_features(root, cell, biome_id, near_player)
+    var road_network := AfterfallWorldRoadNetwork.new()
+    road_network.name = "RoadNetwork"
+    root.add_child(road_network)
+    road_network.configure(cell, region_size, Callable(self, "_height_at"), near_player)
     _update_region_detail(cell, root, near_player)
     region_loaded.emit(cell, biome_id)
 
@@ -174,6 +185,9 @@ func _update_region_detail(cell: Vector2i, root: Node3D, near_player: bool) -> v
         elif is_instance_valid(floor_body):
             root.remove_child(floor_body)
             floor_body.free()
+    var road_network := root.get_node_or_null("RoadNetwork") as AfterfallWorldRoadNetwork
+    if is_instance_valid(road_network):
+        road_network.set_collision_enabled(near_player)
 
 func _build_terrain_mesh(cell: Vector2i, subdivisions: int = 16) -> ArrayMesh:
     subdivisions = clampi(subdivisions, 4, 64)
@@ -254,6 +268,19 @@ func _height_at(world_x: float, world_z: float) -> float:
 func _biome_for_cell(cell: Vector2i) -> String:
     var macro_x := floori(float(cell.x) / 4.0)
     var macro_z := floori(float(cell.y) / 4.0)
+    if _macro_regions.size() >= 9:
+        # The first nine manifest macro-regions form a stable 3x3 world atlas.
+        # Each macro-region spans 4x4 streamed cells (1,024m per side).
+        var atlas_x := posmod(macro_x, 3)
+        var atlas_z := posmod(macro_z, 3)
+        var macro_index := atlas_z * 3 + atlas_x
+        var macro_region: Dictionary = _macro_regions[macro_index]
+        var regional_biomes: Array = macro_region.get("biomes", [])
+        if not regional_biomes.is_empty():
+            var local_x := posmod(cell.x, 4)
+            var local_z := posmod(cell.y, 4)
+            var local_hash: int = absi(local_x * 73856093 + local_z * 19349663)
+            return String(regional_biomes[local_hash % regional_biomes.size()])
     var hash_value: int = absi(macro_x * 73856093 + macro_z * 19349663)
     return _biome_ids[hash_value % _biome_ids.size()]
 

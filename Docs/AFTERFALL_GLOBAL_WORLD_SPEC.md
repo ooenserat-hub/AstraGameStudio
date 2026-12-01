@@ -149,7 +149,7 @@ The current Afterfall 3D project is an early procedural survival slice. This mil
 - Heights are sampled in world coordinates, so neighboring meshes share identical edge heights regardless of region creation order.
 - The starter area retains its existing smooth flattening blend.
 - `terrain_continuity_test.gd` verifies 17 shared border vertices and samples a 2 km area for elevated terrain.
-- This is procedural terrain geometry, not authored landmarks, cave interiors, road networks, or final art. Mobile frame-time and memory budgets still require profiling on a real Android device.
+- This is procedural terrain geometry, not authored landmarks, cave interiors, or final art. Mobile frame-time and memory budgets still require profiling on a real Android device.
 
 ## 14. Runtime terrain LOD and collision streaming
 
@@ -160,3 +160,13 @@ The current Afterfall 3D project is an early procedural survival slice. This mil
 - The runtime test checks near/far vertex budgets, collision presence/absence, and promotion of a previously prefetched region.
 - The continuity test checks matching heights at every shared near/far edge coordinate.
 - This is a geometry and collision workload reduction, not a measured Android FPS guarantee. Device profiling remains a release gate.
+
+## 15. Deterministic road network and collision streaming
+
+- Each streamed region owns a deterministic road-network component generated from integer cell coordinates; no random per-load road placement is used.
+- East-west corridors occupy rows whose Z cell coordinate is divisible by three. North-south corridors occupy columns whose X cell coordinate is divisible by three. The shared world-space corridor center therefore remains identical on both sides of a region boundary.
+- Each road strip is six metres wide and sampled at 32 longitudinal intervals per region. Both road edges sample the same world-space terrain height function used by the terrain generator, with a small surface offset to avoid z-fighting.
+- Road chunks terminate exactly on region boundaries. Adjacent chunks are checked for matching boundary vertex coordinates and heights.
+- Road render geometry remains resident with its region, while trimesh road collision exists only inside the active radius and is created/released during promotion/demotion.
+- Runtime checks cover deterministic corridor presence, road mesh vertex budget, active/prefetch collision allocation, promotion/demotion, and cross-region boundary continuity.
+- This milestone supplies connected procedural road corridors only. It does not yet claim terrain-grade routing, road shoulders/markings, bridges, tunnels, vehicle handling, traffic, or mission routing; those require separate implementation and tests.
