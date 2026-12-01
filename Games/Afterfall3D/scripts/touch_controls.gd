@@ -18,6 +18,7 @@ var water_center := Vector2.ZERO
 var traversal_center := Vector2.ZERO
 var parachute_center := Vector2.ZERO
 var descend_center := Vector2.ZERO
+var vehicle_center := Vector2.ZERO
 var action_fingers: Dictionary = {}
 
 func _ready() -> void:
@@ -43,6 +44,7 @@ func _update_layout() -> void:
     traversal_center = Vector2(size.x * 0.44, size.y - 110)
     parachute_center = Vector2(size.x * 0.44, size.y - 200)
     descend_center = Vector2(size.x * 0.44, size.y - 35)
+    vehicle_center = Vector2(size.x * 0.57, size.y * 0.5)
 
 func _input(event: InputEvent) -> void:
     if event is InputEventScreenTouch:
@@ -85,6 +87,8 @@ func _input(event: InputEvent) -> void:
             queue_redraw()
 
 func _action_at(position: Vector2) -> StringName:
+    if position.distance_to(vehicle_center) < 42.0:
+        return &"vehicle_interact"
     if position.distance_to(attack_center) < 68.0:
         return &"attack"
     if position.distance_to(fire_center) < 58.0:
@@ -155,6 +159,7 @@ func _draw() -> void:
     _draw_button(traversal_center, 36.0, "CLIMB", Color(0.28, 0.42, 0.36, 0.55))
     _draw_button(parachute_center, 32.0, "JUMP", Color(0.32, 0.42, 0.58, 0.55))
     _draw_button(descend_center, 30.0, "DOWN", Color(0.38, 0.32, 0.25, 0.55))
+    _draw_button(vehicle_center, 38.0, "DRIVE", Color(0.48, 0.38, 0.16, 0.58))
 
 func _draw_button(center: Vector2, radius: float, label: String, fill: Color) -> void:
     draw_circle(center, radius, fill)

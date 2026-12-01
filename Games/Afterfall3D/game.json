@@ -1,7 +1,7 @@
 {
   "id": "afterfall-3d",
   "name": "Afterfall - Survival Protocol 3D",
-  "description": "Android-first 3D survival game with eight selectable original survivors, eight infected archetypes, and a connected streamed world.",
+  "description": "Android-first 3D survival game with eight selectable original survivors, eight infected archetypes, a connected streamed world, explorable landmark blockouts, and a first drivable ground vehicle.",
   "runtime": "godot-4",
   "engineVersion": "4.7.2-stable",
   "project": "Games/Afterfall3D/project.godot",
@@ -21,6 +21,7 @@
     "scripts/touch_controls.gd",
     "scripts/aim_controller.gd",
     "scripts/traversal_engine.gd",
+    "scripts/ground_vehicle.gd",
     "scripts/world_region_streamer.gd",
     "world/world_manifest.json"
   ],

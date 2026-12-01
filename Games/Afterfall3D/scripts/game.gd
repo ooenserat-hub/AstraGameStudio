@@ -4,6 +4,7 @@ const PLAYER_SCRIPT = preload("res://scripts/player.gd")
 const INFECTED_SCRIPT = preload("res://scripts/infected.gd")
 const SCRAP_SCRIPT = preload("res://scripts/scrap_pickup.gd")
 const TOUCH_SCRIPT = preload("res://scripts/touch_controls.gd")
+const GROUND_VEHICLE_SCRIPT = preload("res://scripts/ground_vehicle.gd")
 const CHARACTER_FACTORY = preload("res://scripts/character_factory.gd")
 const WEAPON_PICKUP_SCRIPT = preload("res://scripts/weapon_pickup.gd")
 
@@ -21,6 +22,7 @@ func _ready() -> void:
     _build_world()
     _spawn_weapon_pickups()
     _build_player()
+    _spawn_ground_vehicle()
     _build_camera()
     _build_hud()
     _start_wave()
@@ -62,6 +64,7 @@ func _configure_input() -> void:
     _bind_key("reload_weapon", KEY_Q)
     _bind_key("weapon_next", KEY_E)
     _bind_key("weapon_previous", KEY_Z)
+    _bind_key("vehicle_interact", KEY_G)
     for aim_action in ["aim_left", "aim_right", "aim_up", "aim_down"]:
         if not InputMap.has_action(aim_action):
             InputMap.add_action(aim_action)
@@ -237,6 +240,14 @@ func _build_player() -> void:
     player.connect("weapon_shot", Callable(self, "_on_weapon_shot"))
     player.connect("player_died", Callable(self, "_on_player_died"))
 
+func _spawn_ground_vehicle() -> void:
+    var vehicle := CharacterBody3D.new()
+    vehicle.set_script(GROUND_VEHICLE_SCRIPT)
+    vehicle.name = "FieldUtilityVehicle"
+    vehicle.position = Vector3(-3.5, 0.72, 8.0)
+    vehicle.set_meta("vehicle_class", "light_utility")
+    add_child(vehicle)
+
 func _build_camera() -> void:
     camera = Camera3D.new()
     camera.position = Vector3(0, 25, 19)
@@ -293,7 +304,7 @@ func _build_hud() -> void:
     hero_select.item_selected.connect(_on_hero_selected)
     stack.add_child(hero_select)
     var hint := Label.new()
-    hint.text = "WASD MOVE • SPACE JUMP • J MELEE • X CLIMB / ZIP / ROPE • P PARACHUTE • C DESCEND • V DIVE • K FIRE • Q RELOAD"
+    hint.text = "WASD MOVE / DRIVE • G ENTER / EXIT VEHICLE • SPACE JUMP • J MELEE • X CLIMB / ROPE • P PARACHUTE • K FIRE • Q RELOAD"
     hint.add_theme_font_size_override("font_size", 12)
     stack.add_child(hint)
     var touch_controls := Control.new()
@@ -385,6 +396,9 @@ func _update_hud() -> void:
             status += "  |  O2 %02d%%" % int(round(float(traversal_state.get("oxygen", 0.0)) / maxf(1.0, float(traversal_state.get("max_oxygen", 25.0))) * 100.0))
         elif mode == "PARACHUTE":
             status = "PARACHUTE OPEN"
+        if is_instance_valid(player.active_vehicle) and player.active_vehicle.has_method("get_vehicle_state"):
+            var vehicle_state: Dictionary = player.active_vehicle.get_vehicle_state()
+            status = "DRIVING  %03d KM/H  |  G EXIT" % int(round(float(vehicle_state.get("speed_kph", 0.0))))
         traversal_label.text = status
 
 func _on_hero_selected(index: int) -> void:

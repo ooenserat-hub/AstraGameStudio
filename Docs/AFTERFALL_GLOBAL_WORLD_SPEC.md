@@ -204,3 +204,11 @@ The current Afterfall 3D project is an early procedural survival slice. The runt
 - The Petra-inspired facade was split into left/right wings and a lintel so the central entrance remains physically open instead of being blocked by one full-width wall.
 - The landmark runtime test now checks that every landmark has collision bodies and shapes, that colliders are tagged, and that the Petra entrance corridor remains free of blocking colliders.
 - Detailed interior layouts, stairs, ladders, destructible geometry, per-surface traversal tags, and final navigation baking remain future work.
+## 20. First ground-vehicle vertical slice
+
+- Added an original light utility vehicle runtime using a `CharacterBody3D` arcade-physics controller, a single chassis collider, and low-cost body/cabin/wheel visuals.
+- The vehicle is spawned into the real Afterfall main scene and registers itself in `ground_vehicles` for player proximity interaction.
+- Player entry hides the character mesh and disables the player capsule collider; exit restores both and places the player beside the vehicle.
+- Keyboard interaction is bound to G. Android touch controls expose a DRIVE interaction button. The existing movement joystick controls throttle, reverse, and steering.
+- The first runtime test verifies proximity entry, driver ownership, seated collision handling, forward acceleration, steering yaw, seat following, and safe exit.
+- This is an arcade handling prototype, not a realistic suspension/tyre simulation. It does not yet implement damage, fuel, drivetrain/gearbox, wheel suspension, vehicle audio, passengers, garage persistence, or water/air vehicles.

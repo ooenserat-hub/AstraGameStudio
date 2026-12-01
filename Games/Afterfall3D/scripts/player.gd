@@ -38,6 +38,8 @@ var survival: AfterfallSurvivalEngine
 var weapon_system: Node
 var traversal: Variant
 var water_contact_count := 0
+var active_vehicle: Node3D
+var body_collision: CollisionShape3D
 
 func _ready() -> void:
     health = max_health
@@ -77,6 +79,10 @@ func select_character(index: int) -> void:
 func _physics_process(delta: float) -> void:
     if dead:
         return
+    if is_instance_valid(active_vehicle):
+        return
+    if active_vehicle != null:
+        active_vehicle = null
     attack_timer = maxf(0.0, attack_timer - delta)
     weapon_system.tick(delta)
     invulnerability_timer = maxf(0.0, invulnerability_timer - delta)
@@ -120,6 +126,8 @@ func _physics_process(delta: float) -> void:
     if is_instance_valid(animator):
         animator.set_moving(moving)
     move_and_slide()
+    if Input.is_action_just_pressed("vehicle_interact"):
+        _try_vehicle_interaction()
     if Input.is_action_just_pressed("traversal_action") and not traversal_was_active and not traversal.is_active():
         _try_start_traversal()
     if Input.is_action_just_pressed("deploy_parachute"):
@@ -140,6 +148,44 @@ func _physics_process(delta: float) -> void:
         survival_changed.emit(survival.snapshot())
     if Input.is_action_just_pressed("use_water") and survival.consume_water():
         survival_changed.emit(survival.snapshot())
+
+func enter_vehicle(vehicle_node: Node3D) -> bool:
+    if dead or is_instance_valid(active_vehicle) or not is_instance_valid(vehicle_node):
+        return false
+    if traversal.is_active():
+        traversal.detach(self)
+    active_vehicle = vehicle_node
+    if is_instance_valid(model_root):
+        model_root.visible = false
+    if is_instance_valid(body_collision):
+        body_collision.set_deferred("disabled", true)
+    return true
+
+func exit_vehicle(exit_position: Vector3) -> void:
+    active_vehicle = null
+    global_position = exit_position
+    velocity = Vector3.ZERO
+    if is_instance_valid(model_root):
+        model_root.visible = true
+    if is_instance_valid(body_collision):
+        body_collision.set_deferred("disabled", false)
+
+func _try_vehicle_interaction() -> void:
+    if is_instance_valid(active_vehicle):
+        if active_vehicle.has_method("exit_driver"):
+            active_vehicle.exit_driver()
+        return
+    var nearest: Node3D
+    var nearest_distance := 4.8
+    for candidate in get_tree().get_nodes_in_group("ground_vehicles"):
+        if not candidate is Node3D or not candidate.has_method("enter_driver"):
+            continue
+        var distance := global_position.distance_to(candidate.global_position)
+        if distance < nearest_distance:
+            nearest = candidate
+            nearest_distance = distance
+    if is_instance_valid(nearest):
+        nearest.enter_driver(self)
 
 func _try_start_traversal() -> void:
     var origin := global_position + Vector3.UP * 1.1
@@ -224,9 +270,11 @@ func _build_body() -> void:
     var capsule_shape := CapsuleShape3D.new()
     capsule_shape.radius = 0.38
     capsule_shape.height = 1.75
+    shape.name = "PlayerCollision"
     shape.shape = capsule_shape
     shape.position.y = 0.88
     add_child(shape)
+    body_collision = shape
 
 func attack() -> void:
     if attack_timer > 0.0:

@@ -49,10 +49,26 @@ test('game manifest inventories every shipped Godot source file', async () => {
   assert.equal(manifest.id, 'afterfall-3d');
   assert.equal(manifest.runtime, 'godot-4');
   assert.equal(manifest.engineVersion, '4.7.2-stable');
-  for (const file of ['project.godot','scenes/main.tscn','scripts/game.gd','scripts/player.gd','scripts/infected.gd','scripts/scrap_pickup.gd','scripts/touch_controls.gd']) {
+  for (const file of ['project.godot','scenes/main.tscn','scripts/game.gd','scripts/player.gd','scripts/infected.gd','scripts/scrap_pickup.gd','scripts/touch_controls.gd','scripts/ground_vehicle.gd']) {
     assert.ok(manifest.assets.includes(file), file);
     assert.ok((await stat(path.join(GAME, file))).isFile(), file);
   }
+});
+
+test('first drivable field vehicle integrates with player entry, exit, keyboard and Android touch controls', async () => {
+  const [vehicle, player, game, touch, vehicleTest] = await Promise.all([
+    source('scripts/ground_vehicle.gd'),
+    source('scripts/player.gd'),
+    source('scripts/game.gd'),
+    source('scripts/touch_controls.gd'),
+    readFile(path.join(GAME, 'tests', 'ground_vehicle_runtime_test.gd'), 'utf8')
+  ]);
+  for (const token of ['func enter_driver(', 'func exit_driver()', 'func get_vehicle_state()', 'move_and_slide()', 'max_speed_mps', 'steering_rate']) assert.ok(vehicle.includes(token), token);
+  for (const token of ['func enter_vehicle(', 'func exit_vehicle(', 'func _try_vehicle_interaction(', 'active_vehicle']) assert.ok(player.includes(token), token);
+  assert.ok(game.includes('_spawn_ground_vehicle()'));
+  assert.ok(game.includes('_bind_key("vehicle_interact", KEY_G)'));
+  assert.ok(touch.includes('return &"vehicle_interact"'));
+  assert.ok(vehicleTest.includes('AFTERFALL_GROUND_VEHICLE_PASS'));
 });
 
 test('infected combat has a readable telegraph, resolved hit window and damage reaction', async () => {
@@ -135,4 +151,18 @@ test('combat feedback includes recoil recovery, muzzle flash, firing and reload 
   assert.ok(animator.includes('action_name == "reload"'));
   assert.ok(game.includes('func _on_weapon_shot(hit: bool)'));
   assert.ok(game.includes('HitMarker'));
+  assert.ok(weapons.includes('func _spawn_impact_feedback('));
+});
+
+test('mobile aim stick is independent from movement and weapon fire uses camera-relative aim', async () => {
+  const [aim, player, touch, game, manifestText] = await Promise.all([
+    source('scripts/aim_controller.gd'), source('scripts/player.gd'), source('scripts/touch_controls.gd'), source('scripts/game.gd'), source('game.json')
+  ]);
+  const manifest = JSON.parse(manifestText);
+  for (const token of ['func normalize_input(', 'func screen_to_world(', 'func choose_direction(']) assert.ok(aim.includes(token), token);
+  for (const token of ['var aim_finger := -1', 'var joystick_finger := -1', 'func _update_aim(', 'func _apply_aim_actions()', 'aim_vector = Vector2.ZERO']) assert.ok(touch.includes(token), token);
+  assert.ok(player.includes('AIM_CONTROLLER.choose_direction(aim_input'));
+  assert.ok(player.includes('weapon_system.fire(self, aim_direction)'));
+  assert.ok(manifest.assets.includes('scripts/aim_controller.gd'));
+  assert.ok(game.includes('InputMap.add_action(aim_action)'));
 });
