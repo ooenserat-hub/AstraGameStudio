@@ -1,4 +1,4 @@
-﻿extends CharacterBody3D
+extends CharacterBody3D
 class_name DeadZoneInfected
 
 signal defeated(position: Vector3)
@@ -29,6 +29,9 @@ var _investigate_timer := 0.0
 var _last_known_target_position := Vector3.ZERO
 var _search_phase := 0.0
 var _hurt_reaction_cooldown := 0.0
+var attack_variant := "scratch"
+var _attack_damage_scale := 1.0
+var _attack_range_bonus := 0.0
 var pack_slot_radius := 2.25
 var knockback := Vector3.ZERO
 var dodge_timer := 0.0
@@ -48,6 +51,34 @@ func configure_character(data: Dictionary) -> void:
     attack_damage = int(data.damage)
     attack_interval = 1.1 if data.role != "Alpha" else 0.82
     attack_range = 1.55 if data.role != "Brute" else 1.9
+    attack_windup = 0.32
+    attack_variant = "scratch"
+    _attack_damage_scale = 1.0
+    _attack_range_bonus = 0.0
+    match character_id:
+        "the_abomination":
+            attack_variant = "heavy_slam"
+            attack_windup = 0.62
+            attack_interval = 1.55
+            _attack_damage_scale = 1.35
+            _attack_range_bonus = 0.2
+        "the_revenant":
+            attack_variant = "pursuit_lunge"
+            attack_windup = 0.24
+            attack_interval = 0.92
+            _attack_damage_scale = 1.12
+            _attack_range_bonus = 0.15
+        "grave_matriarch":
+            attack_variant = "alpha_strike"
+            attack_windup = 0.46
+            attack_interval = 1.22
+            _attack_damage_scale = 1.18
+            _attack_range_bonus = 0.25
+        "night_stalker":
+            attack_variant = "ambush_swipe"
+            attack_windup = 0.22
+            attack_interval = 1.28
+            _attack_damage_scale = 1.08
 
 func _ready() -> void:
     health = max_health
@@ -62,6 +93,8 @@ func _ready() -> void:
 func _physics_process(delta: float) -> void:
     if dead:
         return
+    attack_timer = maxf(0.0, attack_timer - delta)
+    _hurt_reaction_cooldown = maxf(0.0, _hurt_reaction_cooldown - delta)
     _update_perception(delta)
     if ai_state == "idle":
         velocity.x = move_toward(velocity.x, 0.0, move_speed * delta * 4.0)
@@ -84,8 +117,6 @@ func _physics_process(delta: float) -> void:
         if not is_instance_valid(target):
             ai_state = "idle"
             return
-        attack_timer = maxf(0.0, attack_timer - delta)
-        _hurt_reaction_cooldown = maxf(0.0, _hurt_reaction_cooldown - delta)
         var offset: Vector3 = target.global_position - global_position
         var flat := Vector3(offset.x, 0.0, offset.z)
         var distance := flat.length()
@@ -225,19 +256,35 @@ func _begin_dodge(to_target: Vector3) -> bool:
     windup_timer = 0.0
     return true
 
-func _begin_attack() -> void:
+func _begin_attack() -> bool:
+    if dead or windup_timer > 0.0 or attack_timer > 0.0 or not is_instance_valid(target):
+        return false
     attack_timer = attack_interval
     windup_timer = attack_windup
+    var to_target := target.global_position - global_position
+    to_target.y = 0.0
+    if to_target.length_squared() > 0.001:
+        rotation.y = atan2(-to_target.normalized().x, -to_target.normalized().z)
     if is_instance_valid(animator):
         animator.play_action("attack")
+    return true
 
-func _resolve_attack() -> void:
-    if not is_instance_valid(target) or not target.has_method("take_damage"):
-        return
+func _resolve_attack() -> bool:
+    if dead or not is_instance_valid(target) or not target.has_method("take_damage"):
+        return false
     var offset: Vector3 = target.global_position - global_position
-    var distance := Vector2(offset.x, offset.z).length()
-    if distance <= attack_range + 0.35:
-        target.take_damage(attack_damage)
+    var flat := Vector3(offset.x, 0.0, offset.z)
+    var distance := flat.length()
+    if distance > attack_range + _attack_range_bonus or distance < 0.01:
+        return false
+    var forward := -global_basis.z
+    if forward.normalized().dot(flat.normalized()) < 0.2:
+        return false
+    if not _can_see_target():
+        return false
+    var final_damage := maxi(1, roundi(float(attack_damage) * _attack_damage_scale))
+    target.take_damage(final_damage)
+    return true
 
 func _steer_around_obstacles(direction: Vector3) -> Vector3:
     var space := get_world_3d().direct_space_state
@@ -263,21 +310,27 @@ func _steer_around_obstacles(direction: Vector3) -> Vector3:
     return (direction + side * (1.0 if int(get_instance_id()) % 2 == 0 else -1.0) * 0.55).normalized()
 
 func take_damage(amount: int) -> void:
-    if dead or (character_id == "the_revenant" and dodge_timer > 0.05):
+    if dead or amount <= 0 or (character_id == "the_revenant" and dodge_timer > 0.05):
         return
-    health -= amount
+    health = maxi(0, health - amount)
     var away := global_position - (target.global_position if is_instance_valid(target) else global_position)
     away.y = 0.0
     if away.length_squared() > 0.001:
-        knockback += away.normalized() * 2.8
-    if is_instance_valid(animator):
-        animator.play_action("hurt")
+        var resistance := 0.42 if character_id == "the_abomination" else 1.0
+        var impact_strength := clampf(float(amount) / 24.0, 0.55, 1.5) * 2.8 * resistance
+        knockback += away.normalized() * impact_strength
+        knockback = knockback.limit_length(5.2)
     if health <= 0:
         dead = true
         if is_instance_valid(animator):
             animator.play_action("death")
         _begin_death_lifecycle()
         defeated.emit(global_position)
+        return
+    if _hurt_reaction_cooldown <= 0.0:
+        _hurt_reaction_cooldown = 0.32
+        if is_instance_valid(animator):
+            animator.play_action("hurt")
 
 func _build_body() -> void:
     var model := CHARACTER_FACTORY.build_enemy_model(character_id)
