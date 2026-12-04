@@ -1,0 +1,201 @@
+extends CharacterBody3D
+class_name AfterfallInfected
+
+signal defeated(position: Vector3)
+
+@export var move_speed := 2.45
+@export var max_health := 70
+@export var attack_damage := 9
+@export var attack_interval := 1.1
+@export var attack_range := 1.55
+@export var attack_windup := 0.32
+@export_range(0.5, 5.0, 0.05) var death_cleanup_delay := 2.25
+
+const CHARACTER_FACTORY = preload("res://scripts/character_factory.gd")
+var character_id := "hollow_man"
+var character_name := "The Hollow Man"
+var health := 70
+var attack_timer := 0.0
+var windup_timer := 0.0
+var target: Node3D
+var dead := false
+var knockback := Vector3.ZERO
+var dodge_timer := 0.0
+var dodge_cooldown := 0.0
+var dodge_direction := Vector3.ZERO
+var body_material: StandardMaterial3D
+var animator: Node
+var _death_cleanup_tween: Tween
+var _death_finalized := false
+
+func configure_character(data: Dictionary) -> void:
+    character_id = String(data.id)
+    character_name = String(data.name)
+    max_health = int(data.health)
+    health = max_health
+    move_speed = float(data.speed)
+    attack_damage = int(data.damage)
+    attack_interval = 1.1 if data.role != "Alpha" else 0.82
+    attack_range = 1.55 if data.role != "Brute" else 1.9
+
+func _ready() -> void:
+    health = max_health
+    add_to_group("infected")
+    _build_body()
+
+func _physics_process(delta: float) -> void:
+    if dead or not is_instance_valid(target):
+        return
+    attack_timer = maxf(0.0, attack_timer - delta)
+    var offset: Vector3 = target.global_position - global_position
+    var flat := Vector3(offset.x, 0.0, offset.z)
+    var distance := flat.length()
+    dodge_cooldown = maxf(0.0, dodge_cooldown - delta)
+    if character_id == "the_revenant" and dodge_timer <= 0.0 and dodge_cooldown <= 0.0 and distance > attack_range + 1.0 and distance < 12.0 and randf() < delta * 0.18:
+        _begin_dodge(flat)
+    if dodge_timer > 0.0:
+        dodge_timer = maxf(0.0, dodge_timer - delta)
+        velocity.x = dodge_direction.x * move_speed * 1.55
+        velocity.z = dodge_direction.z * move_speed * 1.55
+        if dodge_timer <= 0.0:
+            dodge_direction = Vector3.ZERO
+    elif windup_timer > 0.0:
+        windup_timer = maxf(0.0, windup_timer - delta)
+        velocity.x = move_toward(velocity.x, 0.0, move_speed * delta * 5.0)
+        velocity.z = move_toward(velocity.z, 0.0, move_speed * delta * 5.0)
+        if windup_timer <= 0.0:
+            _resolve_attack()
+    elif distance > attack_range:
+        var direction := _steer_around_obstacles(flat.normalized())
+        velocity.x = direction.x * move_speed
+        velocity.z = direction.z * move_speed
+        rotation.y = atan2(-direction.x, -direction.z)
+    else:
+        velocity.x = move_toward(velocity.x, 0.0, move_speed * delta * 4.0)
+        velocity.z = move_toward(velocity.z, 0.0, move_speed * delta * 4.0)
+        if attack_timer <= 0.0:
+            _begin_attack()
+    if is_instance_valid(animator):
+        var is_moving := Vector2(velocity.x, velocity.z).length() > 0.12
+        animator.set_moving(is_moving)
+        if animator.has_method("set_sprinting"):
+            animator.set_sprinting(character_id == "the_revenant" and is_moving and distance > 5.0 and windup_timer <= 0.0)
+    velocity.x += knockback.x
+    velocity.z += knockback.z
+    knockback = knockback.move_toward(Vector3.ZERO, delta * 12.0)
+    velocity.y = 0.0
+    move_and_slide()
+
+func _begin_dodge(to_target: Vector3) -> bool:
+    if character_id != "the_revenant" or dodge_timer > 0.0 or dodge_cooldown > 0.0 or not is_instance_valid(animator):
+        return false
+    var flat := Vector3(to_target.x, 0.0, to_target.z)
+    if flat.length_squared() < 0.001 or not animator.play_action("dodge"):
+        return false
+    var side := Vector3(-flat.z, 0.0, flat.x).normalized()
+    if int(get_instance_id()) % 2 == 0:
+        side = -side
+    dodge_direction = side
+    var authored_duration := float(animator.get_action_duration("dodge"))
+    dodge_timer = clampf(authored_duration, 0.45, 0.9)
+    dodge_cooldown = 4.2
+    windup_timer = 0.0
+    return true
+
+func _begin_attack() -> void:
+    attack_timer = attack_interval
+    windup_timer = attack_windup
+    if is_instance_valid(animator):
+        animator.play_action("attack")
+
+func _resolve_attack() -> void:
+    if not is_instance_valid(target) or not target.has_method("take_damage"):
+        return
+    var offset: Vector3 = target.global_position - global_position
+    var distance := Vector2(offset.x, offset.z).length()
+    if distance <= attack_range + 0.35:
+        target.take_damage(attack_damage)
+
+func _steer_around_obstacles(direction: Vector3) -> Vector3:
+    var space := get_world_3d().direct_space_state
+    var origin := global_position + Vector3(0, 0.7, 0)
+    var exclude_list: Array[RID] = [get_rid()]
+    if is_instance_valid(target) and target is CollisionObject3D:
+        exclude_list.append((target as CollisionObject3D).get_rid())
+    var forward_query := PhysicsRayQueryParameters3D.create(origin, origin + direction * 1.8)
+    forward_query.exclude = exclude_list
+    if space.intersect_ray(forward_query).is_empty():
+        return direction
+    var side := Vector3(-direction.z, 0.0, direction.x)
+    var left_query := PhysicsRayQueryParameters3D.create(origin, origin + (direction + side * 0.9).normalized() * 2.2)
+    left_query.exclude = exclude_list
+    var right_query := PhysicsRayQueryParameters3D.create(origin, origin + (direction - side * 0.9).normalized() * 2.2)
+    right_query.exclude = exclude_list
+    var left_clear := space.intersect_ray(left_query).is_empty()
+    var right_clear := space.intersect_ray(right_query).is_empty()
+    if left_clear and not right_clear:
+        return (direction + side * 0.9).normalized()
+    if right_clear and not left_clear:
+        return (direction - side * 0.9).normalized()
+    return (direction + side * (1.0 if int(get_instance_id()) % 2 == 0 else -1.0) * 0.55).normalized()
+
+func take_damage(amount: int) -> void:
+    if dead or (character_id == "the_revenant" and dodge_timer > 0.05):
+        return
+    health -= amount
+    var away := global_position - (target.global_position if is_instance_valid(target) else global_position)
+    away.y = 0.0
+    if away.length_squared() > 0.001:
+        knockback += away.normalized() * 2.8
+    if is_instance_valid(animator):
+        animator.play_action("hurt")
+    if health <= 0:
+        dead = true
+        if is_instance_valid(animator):
+            animator.play_action("death")
+        _begin_death_lifecycle()
+        defeated.emit(global_position)
+
+func _build_body() -> void:
+    var model := CHARACTER_FACTORY.build_enemy_model(character_id)
+    add_child(model)
+    animator = model.get_node_or_null("Animator")
+    var shape := CollisionShape3D.new()
+    var capsule_shape := CapsuleShape3D.new()
+    capsule_shape.radius = 0.40
+    capsule_shape.height = 1.65
+    shape.shape = capsule_shape
+    shape.position.y = 0.82
+    add_child(shape)
+
+func _begin_death_lifecycle() -> void:
+    windup_timer = 0.0
+    attack_timer = 0.0
+    velocity = Vector3.ZERO
+    knockback = Vector3.ZERO
+    remove_from_group("infected")
+    set_collision_layer(0)
+    set_collision_mask(0)
+    for child in find_children("*", "CollisionShape3D", true, false):
+        (child as CollisionShape3D).set_deferred("disabled", true)
+    if is_instance_valid(animator) and animator.has_signal("action_finished"):
+        animator.action_finished.connect(_on_animation_action_finished)
+    var animation_duration := 0.0
+    if is_instance_valid(animator) and animator.has_method("get_action_duration"):
+        animation_duration = float(animator.get_action_duration("death"))
+    var safe_cleanup_delay := maxf(death_cleanup_delay, animation_duration + 0.25)
+    _death_cleanup_tween = create_tween()
+    _death_cleanup_tween.tween_interval(safe_cleanup_delay)
+    _death_cleanup_tween.tween_callback(_finalize_death)
+
+func _on_animation_action_finished(action: String) -> void:
+    if dead and action == "death":
+        _finalize_death()
+
+func _finalize_death() -> void:
+    if _death_finalized:
+        return
+    _death_finalized = true
+    if is_instance_valid(_death_cleanup_tween):
+        _death_cleanup_tween.kill()
+    queue_free()

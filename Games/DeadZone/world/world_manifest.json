@@ -1,0 +1,56 @@
+{
+  "schema_version": 1,
+  "world_id": "afterfall_global_world",
+  "display_name": "Afterfall — The Connected World",
+  "topology": "connected_region_graph",
+  "coordinate_system": "world_meters",
+  "streaming": {
+    "region_size_meters": 256,
+    "active_radius_regions": 1,
+    "prefetch_radius_regions": 2,
+    "max_resident_region_roots": 25,
+    "persistent_state": true,
+    "far_terrain_mode": "low_cost_impostor"
+  },
+  "platform": {
+    "primary": "android",
+    "engine": "godot",
+    "engine_version": "4.7.2",
+    "renderer": "gl_compatibility"
+  },
+  "macro_regions": [
+    {"id":"green_scar","name":"The Green Scar","biomes":["temperate_forest","grassland","river_valley","abandoned_settlement"],"inspiration":"temperate woodland and river basins","missions":["first_shelter","river_crossing","missing_scout"]},
+    {"id":"high_divide","name":"The High Divide","biomes":["alpine","snowfield","rocky_cliff","mountain_forest"],"inspiration":"high mountain ranges","missions":["ridge_ascent","parachute_insertion","rope_rescue"]},
+    {"id":"red_expanse","name":"The Red Expanse","biomes":["sand_desert","rocky_desert","oasis","canyon"],"inspiration":"arid deserts and badlands","missions":["oasis_supply","dune_crossing","buried_station"]},
+    {"id":"stone_memory","name":"The Stone Memory","biomes":["sandstone_canyon","arid_hills","cave","archaeological_site"],"inspiration":"Petra and Wadi Musa, Jordan","missions":["lost_facade","ravine_rappel","archive_below"]},
+    {"id":"old_kingdom","name":"The Old Kingdom","biomes":["desert_plateau","limestone_cave","river_edge","archaeological_site"],"inspiration":"Giza plateau and Nile landscape, Egypt","missions":["plateau_survey","sealed_chamber","night_expedition"]},
+    {"id":"drowned_metropolis","name":"The Drowned Metropolis","biomes":["dense_urban","river_city","subway_tunnel","rooftop","flooded_district"],"inspiration":"Paris and London urban/river corridors","missions":["bridge_to_bridge","subway_signal","rooftop_extraction"]},
+    {"id":"ash_frontier","name":"The Ash Frontier","biomes":["volcanic_field","black_sand_coast","geothermal","storm_island"],"inspiration":"volcanic islands and coastal storm zones","missions":["ash_run","coastal_beacon","coolant_recovery"]},
+    {"id":"deep_wild","name":"The Deep Wild","biomes":["tropical_rainforest","wetland","mangrove","river_delta","underwater_cave"],"inspiration":"equatorial rainforest and delta systems","missions":["canopy_route","mire_signal","sunken_cache"]},
+    {"id":"white_silence","name":"The White Silence","biomes":["arctic_tundra","glacier","frozen_lake","blizzard"],"inspiration":"arctic and subarctic wilderness","missions":["whiteout_rescue","ice_traverse","last_warmth"]}
+  ],
+  "biome_catalog": [
+    "temperate_forest","tropical_rainforest","pine_forest","grassland","alpine","snowfield","arctic_tundra","sand_desert","rocky_desert","oasis","canyon","plateau","river","river_valley","lake","waterfall","wetland","swamp","mangrove","river_delta","coast","island","ocean","underwater_cave","volcanic_field","geothermal","dense_urban","river_city","subway_tunnel","rooftop","flooded_district","archaeological_site","cave"
+  ],
+  "landmarks": [
+    {"id":"petra_inspired","name":"Stone Memory","country":"Jordan","reference":"Petra and Wadi Musa","macro_region_id":"stone_memory","anchor_cell":[1,1],"structure":"petra_facade"},
+    {"id":"giza_inspired","name":"Old Kingdom","country":"Egypt","reference":"Giza plateau","macro_region_id":"old_kingdom","anchor_cell":[1,1],"structure":"giza_pyramids"},
+    {"id":"paris_inspired","name":"Drowned Metropolis — West","country":"France","reference":"Paris and Seine corridor","macro_region_id":"drowned_metropolis","anchor_cell":[0,1],"structure":"paris_tower_bridge"},
+    {"id":"london_inspired","name":"Drowned Metropolis — East","country":"United Kingdom","reference":"London and Thames corridor","macro_region_id":"drowned_metropolis","anchor_cell":[3,2],"structure":"london_clock_bridge"},
+    {"id":"rome_inspired","name":"The Buried Forum","country":"Italy","reference":"Rome archaeological and urban layers","macro_region_id":"green_scar","anchor_cell":[2,2],"structure":"roman_forum"}
+  ],
+  "ecology": {
+    "flora": ["trees","shrubs","grass","wildflowers","roses","medicinal_plants","toxic_plants","mushrooms","moss","reeds"],
+    "small_fauna": ["frogs","butterflies","beetles","dragonflies","songbirds","fish"],
+    "wildlife_profiles": ["forest","mountain","desert","wetland","coastal","arctic","urban_edge"],
+    "simulation_rules": ["habitat_gated_spawn","time_of_day","weather_response","seasonal_variation","resource_regrowth"]
+  },
+  "traversal_features": ["parachute","helicopter_fast_rope","rock_climbing","rappelling","zipline","swimming","diving","parkour","vaulting","gliding","ground_vehicles","water_vehicles","air_vehicles"],
+  "content_policy": {
+    "original_world_layouts": true,
+    "licensed_assets_only": true,
+    "no_copied_franchise_characters": true,
+    "respect_real_world_cultural_context": true
+  },
+  "status": "streaming_runtime_and_landmark_blockouts; regional_art_and_missions_in_progress"
+}
