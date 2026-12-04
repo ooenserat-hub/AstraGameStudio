@@ -41,6 +41,9 @@ var body_material: StandardMaterial3D
 var animator: Node
 var _death_cleanup_tween: Tween
 var _death_finalized := false
+@export var hit_flash_enabled := true
+var _hit_flash_material: StandardMaterial3D
+var _hit_flash_tween: Tween
 
 func configure_character(data: Dictionary) -> void:
     character_id = String(data.id)
@@ -330,6 +333,7 @@ func take_damage(amount: int) -> void:
         _begin_death_lifecycle()
         defeated.emit(global_position)
         return
+    _trigger_hit_flash()
     if _hurt_reaction_cooldown <= 0.0:
         _hurt_reaction_cooldown = 0.32
         if is_instance_valid(animator):
@@ -342,6 +346,7 @@ func _build_body() -> void:
     var model := CHARACTER_FACTORY.build_enemy_model(character_id)
     add_child(model)
     animator = model.get_node_or_null("Animator")
+    _prepare_hit_flash(model)
     var shape := CollisionShape3D.new()
     var capsule_shape := CapsuleShape3D.new()
     capsule_shape.radius = 0.40
@@ -349,6 +354,39 @@ func _build_body() -> void:
     shape.shape = capsule_shape
     shape.position.y = 0.82
     add_child(shape)
+
+func _prepare_hit_flash(model: Node) -> void:
+    if not hit_flash_enabled:
+        return
+    _hit_flash_material = StandardMaterial3D.new()
+    _hit_flash_material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+    _hit_flash_material.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+    _hit_flash_material.albedo_color = Color(1.0, 0.12, 0.055, 0.0)
+    _hit_flash_material.emission_enabled = true
+    _hit_flash_material.emission = Color(1.0, 0.08, 0.025)
+    _hit_flash_material.emission_energy_multiplier = 0.7
+    for mesh_node in model.find_children("*", "GeometryInstance3D", true, false):
+        var geometry := mesh_node as GeometryInstance3D
+        if geometry != null:
+            geometry.material_overlay = _hit_flash_material
+
+func _trigger_hit_flash() -> void:
+    if not hit_flash_enabled or not is_instance_valid(_hit_flash_material):
+        return
+    if is_instance_valid(_hit_flash_tween):
+        _hit_flash_tween.kill()
+    _hit_flash_material.albedo_color.a = 0.0
+    _hit_flash_tween = create_tween()
+    _hit_flash_tween.tween_property(_hit_flash_material, "albedo_color:a", 0.52, 0.045)
+    _hit_flash_tween.tween_property(_hit_flash_material, "albedo_color:a", 0.0, 0.17)
+
+func set_hit_flash_enabled(enabled: bool) -> void:
+    hit_flash_enabled = enabled
+    if not enabled:
+        if is_instance_valid(_hit_flash_tween):
+            _hit_flash_tween.kill()
+        if is_instance_valid(_hit_flash_material):
+            _hit_flash_material.albedo_color.a = 0.0
 
 func _begin_death_lifecycle() -> void:
     windup_timer = 0.0

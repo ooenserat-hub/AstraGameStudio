@@ -34,6 +34,12 @@ func _run() -> void:
     world.add_child(brute)
     await physics_frame
     assert(brute.attack_variant == "heavy_slam", "Abomination must use its heavy slam profile")
+    assert(is_instance_valid(brute._hit_flash_material), "Infected model must receive an isolated hit-flash overlay")
+    brute._trigger_hit_flash()
+    assert(is_instance_valid(brute._hit_flash_tween), "Hit flash must use a bounded reusable tween")
+    brute.set_hit_flash_enabled(false)
+    assert(is_zero_approx(brute._hit_flash_material.albedo_color.a), "Disabling hit flash must clear the overlay immediately")
+    brute.set_hit_flash_enabled(true)
     assert(brute.attack_windup > 0.5, "Heavy slam must have a readable telegraph")
     assert(brute._begin_attack(), "Brute must begin an attack when ready")
     assert(not brute._begin_attack(), "Attack cooldown must prevent a second windup")
@@ -66,8 +72,12 @@ func _run() -> void:
     assert(revenant.attack_variant == "pursuit_lunge", "Revenant must use pursuit lunge profile")
     assert(revenant.attack_windup < 0.3, "Revenant attack must resolve faster than heavy archetypes")
 
-    world.free()
+    brute.target = null
+    brute.animator = null
+    recorder.free()
     revenant.free()
+    world.free()
+    await process_frame
     await process_frame
     print("INFECTED_COMBAT_FEEL_PASS | telegraph=PASS cooldown=PASS range_revalidation=PASS archetype_damage=PASS hurt_throttle=PASS death_priority=PASS")
     quit(0)
