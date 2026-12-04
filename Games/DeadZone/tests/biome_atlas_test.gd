@@ -36,5 +36,5 @@ func _run() -> void:
     assert(streamer._biome_for_cell(Vector2i(12, 0)) == "temperate_forest", "repeated atlas coordinates must preserve biome identity")
     streamer.queue_free()
     await process_frame
-    print("AFTERFALL_BIOME_ATLAS_PASS macro_regions=9 cells=144 deterministic=verified")
+    print("DEAD_ZONE_BIOME_ATLAS_PASS macro_regions=9 cells=144 deterministic=verified")
     quit(0)

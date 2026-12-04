@@ -1,5 +1,5 @@
 extends Node3D
-class_name AfterfallWorldRoadNetwork
+class_name DeadZoneWorldRoadNetwork
 
 const ROAD_WIDTH := 6.0
 const ROAD_SURFACE_OFFSET := 0.18

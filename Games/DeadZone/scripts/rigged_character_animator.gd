@@ -1,5 +1,5 @@
 extends Node
-class_name AfterfallRiggedCharacterAnimator
+class_name DeadZoneRiggedCharacterAnimator
 
 signal action_finished(action: String)
 

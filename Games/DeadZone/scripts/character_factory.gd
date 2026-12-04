@@ -1,5 +1,5 @@
 extends RefCounted
-class_name AfterfallCharacterFactory
+class_name DeadZoneCharacterFactory
 
 const CHARACTER_ASSET_ADAPTER = preload("res://scripts/character_asset_adapter.gd")
 

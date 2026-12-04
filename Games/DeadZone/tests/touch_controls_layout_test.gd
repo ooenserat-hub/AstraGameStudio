@@ -9,7 +9,7 @@ func _initialize() -> void:
     _check_layout(Vector2(1920.0, 1080.0), "full_hd", failures)
     _check_layout(Vector2(360.0, 800.0), "portrait_fallback", failures)
     if failures.is_empty():
-        print("AFTERFALL_TOUCH_LAYOUT_PASS profiles=4 bounds=verified overlaps=verified")
+        print("DEAD_ZONE_TOUCH_LAYOUT_PASS profiles=4 bounds=verified overlaps=verified")
         quit(0)
     else:
         for failure in failures:

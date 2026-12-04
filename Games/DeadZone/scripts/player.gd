@@ -1,5 +1,5 @@
 extends CharacterBody3D
-class_name AfterfallPlayer
+class_name DeadZonePlayer
 
 signal health_changed(current: int, maximum: int)
 signal scrap_changed(total: int)
@@ -34,7 +34,7 @@ var aim_direction := Vector3.FORWARD
 var dead := false
 var animator: Node
 var model_root: Node3D
-var survival: AfterfallSurvivalEngine
+var survival: DeadZoneSurvivalEngine
 var weapon_system: Node
 var traversal: Variant
 var _water_contacts: Dictionary = {}

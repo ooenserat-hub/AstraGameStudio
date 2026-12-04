@@ -1,5 +1,5 @@
 extends RefCounted
-class_name AfterfallSurvivalEngine
+class_name DeadZoneSurvivalEngine
 
 const MAX_NEED := 100.0
 const NORMAL_BODY_TEMPERATURE := 37.0

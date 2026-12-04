@@ -46,5 +46,5 @@ func _run() -> void:
 
     body.free()
     await process_frame
-    print("AFTERFALL_TRAVERSAL_STATE_MACHINE_PASS")
+    print("DEAD_ZONE_TRAVERSAL_STATE_MACHINE_PASS")
     quit()

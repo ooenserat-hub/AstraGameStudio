@@ -1,5 +1,5 @@
 extends RefCounted
-class_name AfterfallAimController
+class_name DeadZoneAimController
 
 static func normalize_input(value: Vector2, deadzone: float = 0.18) -> Vector2:
     if value.length() <= deadzone:

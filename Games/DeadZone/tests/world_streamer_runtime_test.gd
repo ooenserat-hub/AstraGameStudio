@@ -43,7 +43,7 @@ func _run() -> void:
     assert(is_equal_approx(terrain_bounds.size.z, 256.0), "terrain depth must match region size")
     assert(terrain.mesh.surface_get_arrays(0)[Mesh.ARRAY_VERTEX].size() == 16 * 16 * 6, "active LOD must use 16 subdivisions")
     assert(is_instance_valid(origin_region.get_node_or_null("RegionGroundCollision")), "active region must have terrain collision")
-    var origin_roads := origin_region.get_node_or_null("RoadNetwork") as AfterfallWorldRoadNetwork
+    var origin_roads := origin_region.get_node_or_null("RoadNetwork") as DeadZoneWorldRoadNetwork
     assert(is_instance_valid(origin_roads), "region must own a road network")
     assert(origin_roads.get_segment_count() == 2, "origin region must contain crossing east-west and north-south road segments")
     assert(origin_roads.get_road_mesh().surface_get_arrays(0)[Mesh.ARRAY_VERTEX].size() == 32 * 6 * 2, "crossing road geometry must contain two 32-step strips")
@@ -54,7 +54,7 @@ func _run() -> void:
     var far_terrain := far_region.get_node_or_null("ProceduralTerrain") as MeshInstance3D
     assert(far_terrain.mesh.surface_get_arrays(0)[Mesh.ARRAY_VERTEX].size() == 8 * 8 * 6, "far LOD must use 8 subdivisions")
     assert(far_region.get_node_or_null("RegionGroundCollision") == null, "far region must not allocate terrain collision")
-    var far_roads := far_region.get_node_or_null("RoadNetwork") as AfterfallWorldRoadNetwork
+    var far_roads := far_region.get_node_or_null("RoadNetwork") as DeadZoneWorldRoadNetwork
     assert(is_instance_valid(far_roads) and far_roads.get_segment_count() == 1, "prefetch region must retain deterministic road geometry")
     assert(far_roads.get_node_or_null("RoadCollision") == null, "prefetch region must not allocate road collision")
 
@@ -76,7 +76,7 @@ func _run() -> void:
     var promoted_region := _find_region(streamer, Vector2i(5, 0))
     assert(is_instance_valid(promoted_region), "prefetched cell 5 must remain resident")
     assert(is_instance_valid(promoted_region.get_node_or_null("RegionGroundCollision")), "prefetched region must gain terrain collision when promoted to active")
-    var promoted_roads := promoted_region.get_node_or_null("RoadNetwork") as AfterfallWorldRoadNetwork
+    var promoted_roads := promoted_region.get_node_or_null("RoadNetwork") as DeadZoneWorldRoadNetwork
     assert(is_instance_valid(promoted_roads.get_node_or_null("RoadCollision")), "prefetched road must gain collision when promoted to active")
     var promoted_terrain := promoted_region.get_node_or_null("ProceduralTerrain") as MeshInstance3D
     assert(promoted_terrain.mesh.surface_get_arrays(0)[Mesh.ARRAY_VERTEX].size() == 16 * 16 * 6, "promoted region must rebuild to active LOD")
@@ -87,12 +87,12 @@ func _run() -> void:
     var demoted_region := _find_region(streamer, Vector2i(3, 0))
     assert(is_instance_valid(demoted_region), "cell 3 must remain in the prefetch window")
     assert(demoted_region.get_node_or_null("RegionGroundCollision") == null, "demoted region must release terrain collision")
-    var demoted_roads := demoted_region.get_node_or_null("RoadNetwork") as AfterfallWorldRoadNetwork
+    var demoted_roads := demoted_region.get_node_or_null("RoadNetwork") as DeadZoneWorldRoadNetwork
     assert(demoted_roads.get_node_or_null("RoadCollision") == null, "demoted region must release road collision")
     var demoted_terrain := demoted_region.get_node_or_null("ProceduralTerrain") as MeshInstance3D
     assert(demoted_terrain.mesh.surface_get_arrays(0)[Mesh.ARRAY_VERTEX].size() == 8 * 8 * 6, "demoted region must rebuild to far LOD")
 
     scene.queue_free()
     await process_frame
-    print("AFTERFALL_WORLD_STREAMER_RUNTIME_PASS lod=verified terrain_collision=verified road_collision=verified promotion=verified demotion=verified")
+    print("DEAD_ZONE_WORLD_STREAMER_RUNTIME_PASS lod=verified terrain_collision=verified road_collision=verified promotion=verified demotion=verified")
     quit(0)

@@ -35,5 +35,5 @@ func _initialize() -> void:
     state.fatigue = 90.0
     assert(state.movement_multiplier() < 1.0, "high fatigue must reduce movement speed")
 
-    print("AFTERFALL_SURVIVAL_TESTS=PASS")
+    print("DEAD_ZONE_SURVIVAL_TESTS=PASS")
     quit(0)

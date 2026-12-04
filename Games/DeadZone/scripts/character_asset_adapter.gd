@@ -1,5 +1,5 @@
 extends RefCounted
-class_name AfterfallCharacterAssetAdapter
+class_name DeadZoneCharacterAssetAdapter
 
 const MALE_MODEL: PackedScene = preload("res://assets/third_party/quaternius_universal_base/Superhero_Male_FullBody.gltf")
 const FEMALE_MODEL: PackedScene = preload("res://assets/third_party/quaternius_universal_base/Superhero_Female_FullBody.gltf")

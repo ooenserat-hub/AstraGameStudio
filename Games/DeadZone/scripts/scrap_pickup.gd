@@ -1,5 +1,5 @@
 extends Area3D
-class_name AfterfallScrap
+class_name DeadZoneScrap
 
 var amount := 5
 var spin := 0.0

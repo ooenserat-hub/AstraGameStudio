@@ -33,5 +33,5 @@ func _run() -> void:
     desert.queue_free()
     streamer.queue_free()
     await process_frame
-    print("AFTERFALL_BIOME_ECOLOGY_PASS flowers=verified frogs=verified habitat_gating=verified")
+    print("DEAD_ZONE_BIOME_ECOLOGY_PASS flowers=verified frogs=verified habitat_gating=verified")
     quit(0)

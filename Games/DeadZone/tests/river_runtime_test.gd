@@ -52,5 +52,5 @@ func _run() -> void:
     east_region.free()
     streamer.free()
     await process_frame
-    print("AFTERFALL_RIVER_RUNTIME_PASS curved_mesh=verified adjacent_seam=verified swim_volumes=verified")
+    print("DEAD_ZONE_RIVER_RUNTIME_PASS curved_mesh=verified adjacent_seam=verified swim_volumes=verified")
     quit(0)

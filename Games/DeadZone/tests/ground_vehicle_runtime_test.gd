@@ -80,5 +80,5 @@ func _run() -> void:
     vehicle.queue_free()
     floor_body.queue_free()
     await process_frame
-    print("AFTERFALL_GROUND_VEHICLE_PASS entry=verified acceleration=verified_steering_axis=verified seat_follow=verified exit=verified")
+    print("DEAD_ZONE_GROUND_VEHICLE_PASS entry=verified acceleration=verified_steering_axis=verified seat_follow=verified exit=verified")
     quit(0)

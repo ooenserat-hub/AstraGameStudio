@@ -1,5 +1,5 @@
 extends Node
-class_name AfterfallTraversalEngine
+class_name DeadZoneTraversalEngine
 
 signal mode_changed(previous_mode: int, current_mode: int)
 signal traversal_completed(mode: int)

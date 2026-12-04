@@ -1,5 +1,5 @@
 extends Node3D
-class_name AfterfallWorldRegionStreamer
+class_name DeadZoneWorldRegionStreamer
 
 signal region_loaded(cell: Vector2i, biome_id: String)
 signal region_unloaded(cell: Vector2i)
@@ -157,7 +157,7 @@ func _create_region(cell: Vector2i, near_player: bool) -> void:
     root.add_child(terrain)
     root.set_meta("terrain_subdivisions", 0)
     _build_biome_features(root, cell, biome_id, near_player)
-    var road_network := AfterfallWorldRoadNetwork.new()
+    var road_network := DeadZoneWorldRoadNetwork.new()
     road_network.name = "RoadNetwork"
     root.add_child(road_network)
     road_network.configure(cell, region_size, Callable(self, "_height_at"), near_player)
@@ -194,7 +194,7 @@ func _update_region_detail(cell: Vector2i, root: Node3D, near_player: bool) -> v
         elif is_instance_valid(floor_body):
             root.remove_child(floor_body)
             floor_body.free()
-    var road_network := root.get_node_or_null("RoadNetwork") as AfterfallWorldRoadNetwork
+    var road_network := root.get_node_or_null("RoadNetwork") as DeadZoneWorldRoadNetwork
     if is_instance_valid(road_network):
         road_network.set_collision_enabled(near_player)
 

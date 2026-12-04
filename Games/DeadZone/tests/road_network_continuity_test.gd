@@ -3,7 +3,7 @@ extends SceneTree
 func _height_at(world_x: float, world_z: float) -> float:
     return sin(world_x * 0.013) * 4.0 + cos(world_z * 0.017) * 2.5
 
-func _edge_vertices(road: AfterfallWorldRoadNetwork, world_x: float) -> Array[Vector3]:
+func _edge_vertices(road: DeadZoneWorldRoadNetwork, world_x: float) -> Array[Vector3]:
     var result: Array[Vector3] = []
     var vertices: PackedVector3Array = road.get_road_mesh().surface_get_arrays(0)[Mesh.ARRAY_VERTEX]
     for local_vertex in vertices:
@@ -12,7 +12,7 @@ func _edge_vertices(road: AfterfallWorldRoadNetwork, world_x: float) -> Array[Ve
             result.append(world_vertex)
     return result
 
-func _edge_vertices_z(road: AfterfallWorldRoadNetwork, world_z: float) -> Array[Vector3]:
+func _edge_vertices_z(road: DeadZoneWorldRoadNetwork, world_z: float) -> Array[Vector3]:
     var result: Array[Vector3] = []
     var vertices: PackedVector3Array = road.get_road_mesh().surface_get_arrays(0)[Mesh.ARRAY_VERTEX]
     for local_vertex in vertices:
@@ -21,7 +21,7 @@ func _edge_vertices_z(road: AfterfallWorldRoadNetwork, world_z: float) -> Array[
             result.append(world_vertex)
     return result
 
-func _assert_shared_graph_node(first: AfterfallWorldRoadNetwork, second: AfterfallWorldRoadNetwork, node_id: String) -> void:
+func _assert_shared_graph_node(first: DeadZoneWorldRoadNetwork, second: DeadZoneWorldRoadNetwork, node_id: String) -> void:
     var first_nodes: Dictionary = first.get_navigation_graph()["nodes"]
     var second_nodes: Dictionary = second.get_navigation_graph()["nodes"]
     assert(first_nodes.has(node_id) and second_nodes.has(node_id), "adjacent road chunks must publish the same stable graph node ID")
@@ -33,8 +33,8 @@ func _initialize() -> void:
     call_deferred("_run")
 
 func _run() -> void:
-    var west := AfterfallWorldRoadNetwork.new()
-    var east := AfterfallWorldRoadNetwork.new()
+    var west := DeadZoneWorldRoadNetwork.new()
+    var east := DeadZoneWorldRoadNetwork.new()
     root.add_child(west)
     root.add_child(east)
     west.position = Vector3(128.0, 0.0, 128.0)
@@ -63,7 +63,7 @@ func _run() -> void:
                 break
         assert(found_match, "every west chunk boundary vertex must have a matching east chunk vertex")
 
-    var north := AfterfallWorldRoadNetwork.new()
+    var north := DeadZoneWorldRoadNetwork.new()
     root.add_child(north)
     north.position = Vector3(128.0, 0.0, 384.0)
     north.configure(Vector2i(0, 1), 256.0, Callable(self, "_height_at"), true)
@@ -89,5 +89,5 @@ func _run() -> void:
     east.queue_free()
     north.queue_free()
     await process_frame
-    print("AFTERFALL_ROAD_NETWORK_CONTINUITY_PASS horizontal_boundary=verified vertical_boundary=verified graph_connectivity=verified collision_lifecycle=verified")
+    print("DEAD_ZONE_ROAD_NETWORK_CONTINUITY_PASS horizontal_boundary=verified vertical_boundary=verified graph_connectivity=verified collision_lifecycle=verified")
     quit(0)

@@ -1,5 +1,5 @@
 extends CharacterBody3D
-class_name AfterfallInfected
+class_name DeadZoneInfected
 
 signal defeated(position: Vector3)
 

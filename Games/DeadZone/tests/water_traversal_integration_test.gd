@@ -40,5 +40,5 @@ func _run() -> void:
     assert(player.water_contact_count == 0, "extra exit notifications must not underflow water contact count")
     player.queue_free()
     await process_frame
-    print("AFTERFALL_WATER_TRAVERSAL_PASS overlap_refcount=verified swim_dive=verified oxygen=verified final_exit=verified")
+    print("DEAD_ZONE_WATER_TRAVERSAL_PASS overlap_refcount=verified swim_dive=verified oxygen=verified final_exit=verified")
     quit(0)

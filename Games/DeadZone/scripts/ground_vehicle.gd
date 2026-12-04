@@ -1,5 +1,5 @@
 extends CharacterBody3D
-class_name AfterfallGroundVehicle
+class_name DeadZoneGroundVehicle
 
 signal driver_changed(driver: Node3D)
 signal speed_changed(speed_mps: float)

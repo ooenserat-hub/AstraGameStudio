@@ -1,5 +1,5 @@
 extends Node3D
-class_name AfterfallWeaponSystem
+class_name DeadZoneWeaponSystem
 
 signal weapon_changed(state: Dictionary)
 signal shot_fired(weapon_id: String, hit: bool)

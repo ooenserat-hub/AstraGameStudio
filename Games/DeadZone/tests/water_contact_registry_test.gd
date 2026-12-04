@@ -56,5 +56,5 @@ func _run() -> void:
     streamer.free()
     player.free()
     await process_frame
-    print("AFTERFALL_WATER_CONTACT_REGISTRY_PASS dedupe=verified overlap=verified unload_release=verified")
+    print("DEAD_ZONE_WATER_CONTACT_REGISTRY_PASS dedupe=verified overlap=verified unload_release=verified")
     quit(0)

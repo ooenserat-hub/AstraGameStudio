@@ -1,5 +1,5 @@
 extends Area3D
-class_name AfterfallWeaponPickup
+class_name DeadZoneWeaponPickup
 
 @export var weapon_id := ""
 @export var ammo_class := ""

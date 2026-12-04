@@ -1,5 +1,5 @@
 extends RefCounted
-class_name AfterfallAnimationRetargeter
+class_name DeadZoneAnimationRetargeter
 
 const CLIP_SCENES := [
     preload("res://assets/third_party/kinemiq_cc0/GLB/Action_dance.glb"),

@@ -46,8 +46,8 @@ func _run() -> void:
     _check(damage >= 8, "starvation and dehydration cause health damage")
 
     if failures > 0:
-        push_error("AFTERFALL_SURVIVAL_TESTS=FAIL count=" + str(failures))
+        push_error("DEAD_ZONE_SURVIVAL_TESTS=FAIL count=" + str(failures))
         quit(1)
     else:
-        print("AFTERFALL_SURVIVAL_TESTS=PASS checks=16")
+        print("DEAD_ZONE_SURVIVAL_TESTS=PASS checks=16")
         quit(0)

@@ -58,5 +58,5 @@ func _run() -> void:
     non_anchor.queue_free()
     repeated_atlas.queue_free()
     await process_frame
-    print("AFTERFALL_LANDMARK_RUNTIME_PASS landmarks=5 mesh_geometry=verified anchor_uniqueness=verified metadata=verified")
+    print("DEAD_ZONE_LANDMARK_RUNTIME_PASS landmarks=5 mesh_geometry=verified anchor_uniqueness=verified metadata=verified")
     quit(0)

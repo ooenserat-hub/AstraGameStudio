@@ -37,5 +37,5 @@ func _run() -> void:
     assert(mountain_range > 20.0, "terrain must include elevated mountain formations")
     streamer.queue_free()
     await process_frame
-    print("AFTERFALL_TERRAIN_CONTINUITY_PASS mixed_lod_edges=verified mountains=verified")
+    print("DEAD_ZONE_TERRAIN_CONTINUITY_PASS mixed_lod_edges=verified mountains=verified")
     quit(0)
