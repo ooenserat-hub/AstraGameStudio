@@ -43,6 +43,22 @@ func _run_tests() -> void:
     root.add_child(infected)
     var infected_result: Dictionary = infected.configure(infected_player, infected_skeleton, true)
     assert(infected_result.success)
+    var attack_variants := {
+        "heavy_slam":"Punch_hook_right_2",
+        "pursuit_lunge":"Punch_cross_right_2",
+        "alpha_strike":"Sword_slash",
+        "ambush_swipe":"Punch_jab_left_2"
+    }
+    for variant in attack_variants:
+        assert(infected.play_attack_variant(variant), "Rigged infected attack variant must be supported: " + variant)
+        assert(infected_player.current_animation == attack_variants[variant], "Attack variant must play its mapped clip: " + variant)
+        infected._on_animation_finished(infected_player.current_animation)
+    assert(infected.play_hit_reaction(8.0), "Light infected hit must have a dedicated reaction")
+    assert(infected_player.current_animation == "Hit_to_the_chest", "Light hit must use chest impact clip")
+    infected._on_animation_finished(infected_player.current_animation)
+    assert(infected.play_hit_reaction(22.0), "Heavy infected hit must have a dedicated reaction")
+    assert(infected_player.current_animation == "Hit_knockback", "Heavy hit must use knockback clip")
+    infected._on_animation_finished(infected_player.current_animation)
     assert(infected.play_action("attack"), "Infected scratch must be supported")
     assert(infected_player.current_animation == "Strike_zombie_scratch")
     infected.set_moving(true)

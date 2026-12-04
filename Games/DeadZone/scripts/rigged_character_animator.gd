@@ -8,6 +8,7 @@ const LOCOMOTION := {"hero_idle":"Idle_relaxed","hero_walk":"Walk_forwards","inf
 const TRAVERSAL_CLIPS := {"climb":"Move_climb_up_1_m"}
 const HERO_ACTIONS := {"attack":"Punch_jab_left_2","hurt":"Hit_knockback","death":"Death_fall_backwards"}
 const INFECTED_ACTIONS := {"attack":"Strike_zombie_scratch","hurt":"Hit_knockback","death":"Death_fall_backwards","dodge":"Dodge_roll","get_up":"Move_get_up_from_the_ground"}
+const INFECTED_ATTACK_VARIANTS := {"scratch":"Strike_zombie_scratch","heavy_slam":"Punch_hook_right_2","pursuit_lunge":"Punch_cross_right_2","alpha_strike":"Sword_slash","ambush_swipe":"Punch_jab_left_2"}
 const KINEMIQ_LOCOMOTION := {"hero_idle":"Idle_relaxed","hero_walk":"Walk_forwards","infected_idle":"Idle_zombie","infected_walk":"Walk_zombie_forwards","infected_sprint":"Run_sprint"}
 
 const QUATERNIUS_LOCOMOTION := {"hero_idle":"Idle_Loop","hero_walk":"Jog_Fwd_Loop","infected_idle":"ual2/Zombie_Idle_Loop","infected_walk":"ual2/Zombie_Walk_Fwd_Loop"}
@@ -201,6 +202,33 @@ func play_action(action: String) -> bool:
         return false
     action_active = true
     active_action = action
+    _play_clip(clip, false)
+    return true
+
+func play_attack_variant(variant: String) -> bool:
+    if not infected or profile != "kinemiq":
+        last_rejection = "unsupported_attack_variant:" + variant
+        return false
+    if not INFECTED_ATTACK_VARIANTS.has(variant):
+        last_rejection = "unsupported_attack_variant:" + variant
+        return false
+    var clip := String(INFECTED_ATTACK_VARIANTS[variant])
+    if not _has_clip(clip):
+        last_rejection = "missing_attack_variant_clip:" + clip
+        return false
+    action_active = true
+    active_action = "attack"
+    _play_clip(clip, false)
+    return true
+
+func play_hit_reaction(impact: float) -> bool:
+    if not infected or profile != "kinemiq":
+        return play_action("hurt")
+    var clip := "Hit_knockback" if impact >= 16.0 else "Hit_to_the_chest"
+    if not _has_clip(clip):
+        return play_action("hurt")
+    action_active = true
+    active_action = "hurt"
     _play_clip(clip, false)
     return true
 

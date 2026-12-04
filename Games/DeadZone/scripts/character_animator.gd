@@ -160,6 +160,16 @@ func configure_quaternius(animation_player: AnimationPlayer, skeleton: Skeleton3
         rigged_controller = null
     return result
 
+func play_attack_variant(variant: String) -> bool:
+    if is_instance_valid(rigged_controller) and rigged_controller.has_method("play_attack_variant"):
+        return bool(rigged_controller.play_attack_variant(variant))
+    return play_action("attack")
+
+func play_hit_reaction(impact: float) -> bool:
+    if is_instance_valid(rigged_controller) and rigged_controller.has_method("play_hit_reaction"):
+        return bool(rigged_controller.play_hit_reaction(impact))
+    return play_action("hurt")
+
 func get_action_duration(action: String) -> float:
     if is_instance_valid(rigged_controller):
         return float(rigged_controller.get_action_duration(action))

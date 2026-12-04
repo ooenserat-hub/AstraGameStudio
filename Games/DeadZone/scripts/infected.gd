@@ -266,7 +266,10 @@ func _begin_attack() -> bool:
     if to_target.length_squared() > 0.001:
         rotation.y = atan2(-to_target.normalized().x, -to_target.normalized().z)
     if is_instance_valid(animator):
-        animator.play_action("attack")
+        if animator.has_method("play_attack_variant"):
+            animator.play_attack_variant(attack_variant)
+        else:
+            animator.play_action("attack")
     return true
 
 func _resolve_attack() -> bool:
@@ -330,7 +333,10 @@ func take_damage(amount: int) -> void:
     if _hurt_reaction_cooldown <= 0.0:
         _hurt_reaction_cooldown = 0.32
         if is_instance_valid(animator):
-            animator.play_action("hurt")
+            if animator.has_method("play_hit_reaction"):
+                animator.play_hit_reaction(float(amount))
+            else:
+                animator.play_action("hurt")
 
 func _build_body() -> void:
     var model := CHARACTER_FACTORY.build_enemy_model(character_id)
