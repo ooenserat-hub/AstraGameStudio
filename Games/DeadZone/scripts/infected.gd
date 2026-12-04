@@ -28,6 +28,8 @@ var _lost_sight_timer := 0.0
 var _investigate_timer := 0.0
 var _last_known_target_position := Vector3.ZERO
 var _search_phase := 0.0
+var _hurt_reaction_cooldown := 0.0
+var pack_slot_radius := 2.25
 var knockback := Vector3.ZERO
 var dodge_timer := 0.0
 var dodge_cooldown := 0.0
@@ -83,6 +85,7 @@ func _physics_process(delta: float) -> void:
             ai_state = "idle"
             return
         attack_timer = maxf(0.0, attack_timer - delta)
+        _hurt_reaction_cooldown = maxf(0.0, _hurt_reaction_cooldown - delta)
         var offset: Vector3 = target.global_position - global_position
         var flat := Vector3(offset.x, 0.0, offset.z)
         var distance := flat.length()
@@ -103,7 +106,11 @@ func _physics_process(delta: float) -> void:
                 _resolve_attack()
         elif distance > attack_range:
             ai_state = "chase"
-            var direction := _steer_around_obstacles(flat.normalized())
+            var flank_position := _get_pack_flank_position()
+            var flank_offset := flank_position - global_position
+            flank_offset.y = 0.0
+            var chase_vector := flank_offset if flank_offset.length() > 0.15 else flat
+            var direction := _steer_around_obstacles(chase_vector.normalized())
             velocity.x = direction.x * move_speed
             velocity.z = direction.z * move_speed
             rotation.y = atan2(-direction.x, -direction.z)
@@ -159,6 +166,28 @@ func _can_see_target() -> bool:
     var hit := get_world_3d().direct_space_state.intersect_ray(query)
     return hit.is_empty() or hit.get("collider") == target
 
+func _get_pack_flank_position() -> Vector3:
+    if not is_instance_valid(target):
+        return global_position
+    var pack: Array[Node3D] = []
+    for candidate in get_tree().get_nodes_in_group("infected"):
+        if candidate == self or not candidate is Node3D or not is_instance_valid(candidate):
+            continue
+        if candidate.get("dead") == true or candidate.get("target") != target:
+            continue
+        if candidate.global_position.distance_to(target.global_position) <= 14.0:
+            pack.append(candidate as Node3D)
+    pack.append(self)
+    pack.sort_custom(func(a: Node3D, b: Node3D) -> bool: return a.get_instance_id() < b.get_instance_id())
+    var slot := pack.find(self)
+    var count := maxi(1, pack.size())
+    var radius := pack_slot_radius
+    if character_id == "the_revenant":
+        radius = 3.4
+    elif character_id.to_lower().contains("brute"):
+        radius = 1.55
+    var angle := TAU * float(slot) / float(count) + float(count % 2) * 0.18
+    return target.global_position + Vector3(cos(angle) * radius, 0.0, sin(angle) * radius)
 func _move_toward_point(point: Vector3, speed: float, delta: float) -> void:
     var offset := point - global_position
     var flat := Vector3(offset.x, 0.0, offset.z)
