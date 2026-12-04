@@ -1,4 +1,4 @@
-extends Node3D
+﻿extends Node3D
 class_name DeadZoneWeaponSystem
 
 signal weapon_changed(state: Dictionary)
@@ -93,6 +93,9 @@ func fire(origin_actor: Node3D, facing: Vector3) -> bool:
         if target != null and target.is_in_group("infected") and target.has_method("take_damage"):
             target.take_damage(int(weapon.damage))
             hit = true
+    for infected in get_tree().get_nodes_in_group("infected"):
+        if infected.has_method("hear_noise"):
+            infected.hear_noise(origin, 36.0)
     shot_fired.emit(String(weapon.id), hit)
     weapon_changed.emit(snapshot())
     return true

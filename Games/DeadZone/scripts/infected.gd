@@ -1,4 +1,4 @@
-extends CharacterBody3D
+﻿extends CharacterBody3D
 class_name DeadZoneInfected
 
 signal defeated(position: Vector3)
@@ -19,6 +19,15 @@ var attack_timer := 0.0
 var windup_timer := 0.0
 var target: Node3D
 var dead := false
+var ai_state := "idle"
+var sight_range := 24.0
+var sight_fov_degrees := 150.0
+var memory_duration := 5.5
+var investigate_duration := 4.0
+var _lost_sight_timer := 0.0
+var _investigate_timer := 0.0
+var _last_known_target_position := Vector3.ZERO
+var _search_phase := 0.0
 var knockback := Vector3.ZERO
 var dodge_timer := 0.0
 var dodge_cooldown := 0.0
@@ -42,50 +51,135 @@ func _ready() -> void:
     health = max_health
     add_to_group("infected")
     _build_body()
+    if is_instance_valid(target):
+        var initial_direction := target.global_position - global_position
+        initial_direction.y = 0.0
+        if initial_direction.length_squared() > 0.001:
+            rotation.y = atan2(-initial_direction.x, -initial_direction.z)
 
 func _physics_process(delta: float) -> void:
-    if dead or not is_instance_valid(target):
+    if dead:
         return
-    attack_timer = maxf(0.0, attack_timer - delta)
-    var offset: Vector3 = target.global_position - global_position
-    var flat := Vector3(offset.x, 0.0, offset.z)
-    var distance := flat.length()
-    dodge_cooldown = maxf(0.0, dodge_cooldown - delta)
-    if character_id == "the_revenant" and dodge_timer <= 0.0 and dodge_cooldown <= 0.0 and distance > attack_range + 1.0 and distance < 12.0 and randf() < delta * 0.18:
-        _begin_dodge(flat)
-    if dodge_timer > 0.0:
-        dodge_timer = maxf(0.0, dodge_timer - delta)
-        velocity.x = dodge_direction.x * move_speed * 1.55
-        velocity.z = dodge_direction.z * move_speed * 1.55
-        if dodge_timer <= 0.0:
-            dodge_direction = Vector3.ZERO
-    elif windup_timer > 0.0:
-        windup_timer = maxf(0.0, windup_timer - delta)
-        velocity.x = move_toward(velocity.x, 0.0, move_speed * delta * 5.0)
-        velocity.z = move_toward(velocity.z, 0.0, move_speed * delta * 5.0)
-        if windup_timer <= 0.0:
-            _resolve_attack()
-    elif distance > attack_range:
-        var direction := _steer_around_obstacles(flat.normalized())
-        velocity.x = direction.x * move_speed
-        velocity.z = direction.z * move_speed
-        rotation.y = atan2(-direction.x, -direction.z)
-    else:
+    _update_perception(delta)
+    if ai_state == "idle":
         velocity.x = move_toward(velocity.x, 0.0, move_speed * delta * 4.0)
         velocity.z = move_toward(velocity.z, 0.0, move_speed * delta * 4.0)
-        if attack_timer <= 0.0:
-            _begin_attack()
+    elif ai_state == "investigate":
+        _move_toward_point(_last_known_target_position, move_speed * 0.82, delta)
+        _investigate_timer = maxf(0.0, _investigate_timer - delta)
+        if global_position.distance_to(_last_known_target_position) < 1.25 or _investigate_timer <= 0.0:
+            ai_state = "search"
+            _search_phase = 0.0
+            _investigate_timer = investigate_duration
+    elif ai_state == "search":
+        _investigate_timer = maxf(0.0, _investigate_timer - delta)
+        _search_phase += delta * 1.8
+        var search_point := _last_known_target_position + Vector3(cos(_search_phase), 0.0, sin(_search_phase)) * 2.2
+        _move_toward_point(search_point, move_speed * 0.55, delta)
+        if _investigate_timer <= 0.0:
+            ai_state = "idle"
+    elif ai_state == "chase" or ai_state == "attack":
+        if not is_instance_valid(target):
+            ai_state = "idle"
+            return
+        attack_timer = maxf(0.0, attack_timer - delta)
+        var offset: Vector3 = target.global_position - global_position
+        var flat := Vector3(offset.x, 0.0, offset.z)
+        var distance := flat.length()
+        dodge_cooldown = maxf(0.0, dodge_cooldown - delta)
+        if character_id == "the_revenant" and dodge_timer <= 0.0 and dodge_cooldown <= 0.0 and distance > attack_range + 1.0 and distance < 12.0 and randf() < delta * 0.18:
+            _begin_dodge(flat)
+        if dodge_timer > 0.0:
+            dodge_timer = maxf(0.0, dodge_timer - delta)
+            velocity.x = dodge_direction.x * move_speed * 1.55
+            velocity.z = dodge_direction.z * move_speed * 1.55
+            if dodge_timer <= 0.0:
+                dodge_direction = Vector3.ZERO
+        elif windup_timer > 0.0:
+            windup_timer = maxf(0.0, windup_timer - delta)
+            velocity.x = move_toward(velocity.x, 0.0, move_speed * delta * 5.0)
+            velocity.z = move_toward(velocity.z, 0.0, move_speed * delta * 5.0)
+            if windup_timer <= 0.0:
+                _resolve_attack()
+        elif distance > attack_range:
+            ai_state = "chase"
+            var direction := _steer_around_obstacles(flat.normalized())
+            velocity.x = direction.x * move_speed
+            velocity.z = direction.z * move_speed
+            rotation.y = atan2(-direction.x, -direction.z)
+        else:
+            ai_state = "attack"
+            velocity.x = move_toward(velocity.x, 0.0, move_speed * delta * 4.0)
+            velocity.z = move_toward(velocity.z, 0.0, move_speed * delta * 4.0)
+            if attack_timer <= 0.0:
+                _begin_attack()
     if is_instance_valid(animator):
         var is_moving := Vector2(velocity.x, velocity.z).length() > 0.12
         animator.set_moving(is_moving)
         if animator.has_method("set_sprinting"):
-            animator.set_sprinting(character_id == "the_revenant" and is_moving and distance > 5.0 and windup_timer <= 0.0)
+            animator.set_sprinting(character_id == "the_revenant" and is_moving and ai_state == "chase" and windup_timer <= 0.0)
     velocity.x += knockback.x
     velocity.z += knockback.z
     knockback = knockback.move_toward(Vector3.ZERO, delta * 12.0)
     velocity.y = 0.0
     move_and_slide()
 
+func _update_perception(delta: float) -> void:
+    if not is_instance_valid(target):
+        ai_state = "idle"
+        return
+    if _can_see_target():
+        _last_known_target_position = target.global_position
+        _lost_sight_timer = memory_duration
+        ai_state = "attack" if Vector2(target.global_position.x - global_position.x, target.global_position.z - global_position.z).length() <= attack_range else "chase"
+        return
+    if ai_state == "chase" or ai_state == "attack":
+        _lost_sight_timer = maxf(0.0, _lost_sight_timer - delta)
+        if _lost_sight_timer <= 0.0:
+            ai_state = "investigate"
+            _investigate_timer = investigate_duration
+            windup_timer = 0.0
+    elif ai_state == "idle" and _last_known_target_position != Vector3.ZERO:
+        ai_state = "investigate"
+        _investigate_timer = investigate_duration
+
+func _can_see_target() -> bool:
+    if not is_instance_valid(target):
+        return false
+    var to_target := target.global_position + Vector3.UP * 0.9 - (global_position + Vector3.UP * 1.0)
+    var distance := to_target.length()
+    if distance > sight_range or distance < 0.01:
+        return false
+    var forward := -global_basis.z
+    var angle := rad_to_deg(acos(clampf(forward.normalized().dot(to_target.normalized()), -1.0, 1.0)))
+    if angle > sight_fov_degrees * 0.5:
+        return false
+    var query := PhysicsRayQueryParameters3D.create(global_position + Vector3.UP * 1.0, target.global_position + Vector3.UP * 0.9)
+    query.exclude = [get_rid()]
+    var hit := get_world_3d().direct_space_state.intersect_ray(query)
+    return hit.is_empty() or hit.get("collider") == target
+
+func _move_toward_point(point: Vector3, speed: float, delta: float) -> void:
+    var offset := point - global_position
+    var flat := Vector3(offset.x, 0.0, offset.z)
+    if flat.length() < 0.08:
+        velocity.x = move_toward(velocity.x, 0.0, speed * delta * 4.0)
+        velocity.z = move_toward(velocity.z, 0.0, speed * delta * 4.0)
+        return
+    var direction := _steer_around_obstacles(flat.normalized())
+    velocity.x = direction.x * speed
+    velocity.z = direction.z * speed
+    rotation.y = atan2(-direction.x, -direction.z)
+
+func hear_noise(noise_position: Vector3, radius: float) -> bool:
+    if dead or global_position.distance_to(noise_position) > radius:
+        return false
+    if ai_state == "idle" or ai_state == "search" or ai_state == "investigate":
+        _last_known_target_position = noise_position
+        _investigate_timer = investigate_duration
+        ai_state = "investigate"
+        return true
+    return false
 func _begin_dodge(to_target: Vector3) -> bool:
     if character_id != "the_revenant" or dodge_timer > 0.0 or dodge_cooldown > 0.0 or not is_instance_valid(animator):
         return false
